@@ -2,7 +2,7 @@
 
 YojanaSetu is an open-source, offline-first, voice-first web application that helps people in India discover government welfare schemes they may qualify for, understand why, prepare the documents they need, and apply through official channels.
 
-**Status:** Phase 0 (foundation and contracts), Phase 1 (deterministic rules core), and Phase 2 (FastAPI backend, SQLite/PostgreSQL persistence, mock-first adapters, integration tests) are complete. Phase 3 (React frontend and offline PWA) has not started, so there is no citizen-facing application yet.
+**Status:** Phase 0 (foundation and contracts), Phase 1 (deterministic rules core), Phase 2 (FastAPI backend, SQLite/PostgreSQL persistence, mock-first adapters, integration tests), and Phase 3 (React frontend, 23-language i18n, conversational intake, offline results, scheme detail, and accessibility tests) are complete. Phase 4 (voice, Workbox PWA caching, encrypted Dexie storage, checklists and PDF/print export) has not started.
 
 > YojanaSetu is an independent civic-tech project. It is not a government portal and is not affiliated with any government department. Always confirm scheme details on the official source linked in each scheme record.
 
@@ -23,7 +23,7 @@ The initial data scope is **Central Government schemes** and **Uttar Pradesh sta
 yojanasetu/
 ├── apps/
 │   ├── api/                  # yojanasetu-api: FastAPI service, rules engine, SQLAlchemy/Alembic DB, adapters, CLI, tests
-│   └── web/                  # @yojanasetu/web: offline PWA placeholder (Phase 3)
+│   └── web/                  # @yojanasetu/web: React + TypeScript citizen app (Vite, 23-language i18n)
 ├── packages/
 │   ├── rules-engine-ts/      # @yojanasetu/rules-engine: isomorphic TypeScript evaluator
 │   └── rules-schema/         # JSON Schemas, language registry, fixtures, contract tests
@@ -49,9 +49,10 @@ yojanasetu/
 | Backend API | `apps/api/app/`: FastAPI `/api/v1` endpoints for catalog, evaluation, intake extraction, explanations, voice, feedback, help centers, and aggregate analytics; OpenAPI export at `docs/openapi.json` |
 | Persistence and adapters | Synchronous SQLAlchemy 2.0 models with Alembic `0001_initial` (SQLite default, PostgreSQL opt-in); mock-first BHASHINI and language-model adapters with deterministic fallbacks; zero-PII feedback, help centers, and aggregate counters |
 | TypeScript engine | `packages/rules-engine-ts/src/`: matching `evaluateScheme` and `evaluateAll`, strict types, build output |
-| Seed records | 5 draft YAML schemes (2 Central, 3 Uttar Pradesh), each with English/Hindi copy, rules, clauses, documents, online/offline steps, safety note, and 7 QA cases (35 total) |
-| Verification | 69 pytest tests (including 53 backend integration tests), ruff lint, Vitest tests, and a cross-language parity test over every seeded QA case in `en` and `hi` |
-| Documentation | Architecture, eleven ADRs, privacy notes, risk register, OpenAPI contract, and Phase 0-7 tracker with Phase 2 completion evidence and Phase 3 entry criteria |
+| Citizen web app | `apps/web/`: mobile-first React 19 + TypeScript + Vite + Tailwind app with onboarding (`/`), conversational intake (`/intake`), deterministic browser results (`/results`), scheme detail with application helper and feedback (`/schemes/:slug`), in-browser rules evaluation, 23 selectable languages (native script) with lazy `en`/`hi`/`ta` bundles and RTL direction for Urdu/Sindhi/Kashmiri, `localStorage` persistence, and one-tap data deletion; zero environment variables required |
+| Seed records | 5 draft YAML schemes (2 Central, 3 Uttar Pradesh), each with English/Hindi copy, rules, clauses, documents, online/offline steps, safety note, and 7 QA cases (35 total); compiled into the web bundle at build time by `apps/web/scripts/sync-schemes.mjs` |
+| Verification | 69 pytest tests (including 53 backend integration tests), ruff lint, 47 TypeScript rules-engine tests with cross-language parity, and 30 frontend Vitest tests (onboarding, full farmer walkthrough, scheme detail, PII guardrails, and axe-core accessibility on four pages) |
+| Documentation | Architecture, fourteen ADRs, privacy notes, risk register, OpenAPI contract, and Phase 0-7 tracker with Phase 3 completion evidence and Phase 4 entry criteria |
 
 ### Seeded draft schemes
 
@@ -104,6 +105,21 @@ Set-Location ../..
 
 Expected: typecheck and build pass, and Vitest reports **47 passed** across 2 files, including parity for all 70 `(scheme, test_case, language)` outputs.
 
+Run the citizen web app checks from `apps/web` (no environment variables needed):
+
+```powershell
+Set-Location apps/web
+npm run dev        # http://localhost:5173, syncs schemes first
+npm run sync-data
+npx tsc --noEmit
+npm test
+npm run build
+npm run preview    # http://localhost:4173
+Set-Location ../..
+```
+
+Expected: `sync-data` reports 5 schemes and 23 languages, typecheck exits cleanly, Vitest reports **30 passed** across 5 files (including zero critical/serious axe violations on Onboarding, Intake, Results, and Scheme Detail), and the production build emits the app bundle plus lazy `hi` and `ta` locale chunks. `VITE_API_BASE_URL` is optional; without it the app runs fully offline and only calls an API if the user submits free text or feedback while a backend is reachable. See [apps/web/README.md](apps/web/README.md) for routes, storage keys, and the Phase 4 boundary (no service worker or Dexie yet).
+
 Run the Python CLI from `apps/api`, or from the root with `PYTHONPATH` set:
 
 ```powershell
@@ -136,12 +152,13 @@ Full semantics are in [ADR-007](docs/DECISIONS.md#adr-007-tri-state-zero-coercio
 - [Schema package notes](packages/rules-schema/README.md)
 - [TypeScript rules engine notes](packages/rules-engine-ts/README.md)
 - [Python API and rules engine notes](apps/api/README.md)
+- [Citizen web app notes](apps/web/README.md)
 
 ## Privacy and safety
 
 - Do not enter Aadhaar numbers, bank account numbers, PAN, phone numbers, OTPs, or passwords anywhere in YojanaSetu. The profile schema has no field for them and rejects unknown keys.
 - Never pay an agent or share an OTP to apply for a government scheme. YojanaSetu only points to official sources and never collects application fees.
-- The offline PWA path uses browser storage and no external services. The optional backend stores no citizen profiles, identifiers, or IP addresses; it keeps only aggregate counters, seeded help centers, and zero-PII feedback. Optional adapters remain disabled unless explicitly configured.
+- The web app stores non-PII answers in this browser's `localStorage` (`yojanasetu:v1`), checks free-text and feedback inputs for Aadhaar-like 12-digit numbers, PAN, and mobile numbers before any request, and deletes answers, consent, and queued feedback in one tap. The optional backend stores no citizen profiles, identifiers, or IP addresses; it keeps only aggregate counters, seeded help centers, and zero-PII feedback. Optional adapters remain disabled unless explicitly configured.
 - Draft scheme facts must be checked on the linked official source before relying on them.
 
 ## License

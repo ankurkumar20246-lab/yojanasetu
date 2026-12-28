@@ -1,0 +1,20 @@
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+
+export function Footer() {
+  const { t } = useTranslation();
+  return (
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <nav className="footer-nav" aria-label={t("footer.navLabel")}>
+          <Link to="/">{t("footer.home")}</Link>
+          <Link to="/intake">{t("footer.checkSchemes")}</Link>
+          <Link to="/results">{t("footer.results")}</Link>
+        </nav>
+        <p>{t("footer.note")}</p>
+        <p>{t("footer.privacy")}</p>
+        <p>{t("footer.offline")}</p>
+      </div>
+    </footer>
+  );
+}

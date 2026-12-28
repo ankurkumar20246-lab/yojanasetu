@@ -1,0 +1,1540 @@
+[
+  {
+    "id": "pm-jay",
+    "slug": "pm-jay",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "health",
+    "title": {
+      "en": "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM-JAY)",
+      "hi": "आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना (पीएम-जय)"
+    },
+    "summary": {
+      "en": "Health insurance cover for eligible families for secondary and tertiary hospitalisation, with eligibility determined by the official deprivation and occupational criteria.",
+      "hi": "पात्र परिवारों के लिए द्वितीयक और तृतीयक अस्पताल उपचार का स्वास्थ्य बीमा कवर, जिसकी पात्रता आधिकारिक वंचना और व्यवसाय संबंधी मानदंडों से तय होती है।"
+    },
+    "benefit_summary": {
+      "en": "Health cover of INR 5,00,000 per eligible family per year for secondary and tertiary care hospitalisation at empanelled hospitals. This is insurance cover, not a cash transfer.",
+      "hi": "सूचीबद्ध अस्पतालों में द्वितीयक और तृतीयक देखभाल के अस्पताल में भर्ती होने के लिए प्रति पात्र परिवार प्रति वर्ष ₹5,00,000 का स्वास्थ्य कवर। यह बीमा कवर है, नकद हस्तांतरण नहीं।"
+    },
+    "who_is_it_for": {
+      "en": "Families identified as eligible under the official PM-JAY criteria, with no cap on family size or age. This draft uses ration-card category and recorded area type as non-PII proxies; final eligibility requires verification against the official beneficiary list.",
+      "hi": "आधिकारिक पीएम-जय मानदंडों के अनुसार पात्र पहचाने गए परिवार, जिनमें परिवार के आकार या आयु की कोई सीमा नहीं है। यह प्रारूप राशन कार्ड श्रेणी और दर्ज क्षेत्र प्रकार को गैर-व्यक्तिगत जानकारी वाले प्रॉक्सी के रूप में उपयोग करता है; अंतिम पात्रता आधिकारिक लाभार्थी सूची से सत्यापित करनी होगी।"
+    },
+    "estimated_annual_benefit_inr": 500000,
+    "benefit_type": "insurance",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "in": [
+            {
+              "var": "ration_card_type"
+            },
+            [
+              "AAY",
+              "PHH",
+              "BPL"
+            ]
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "area_type"
+            },
+            [
+              "rural",
+              "urban"
+            ]
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "family_size"
+            },
+            1
+          ]
+        },
+        {
+          "!=": [
+            {
+              "var": "district"
+            },
+            ""
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "ration_card_eligible",
+        "field": "ration_card_type",
+        "condition": {
+          "in": [
+            {
+              "var": "ration_card_type"
+            },
+            [
+              "AAY",
+              "PHH",
+              "BPL"
+            ]
+          ]
+        },
+        "pass_reason_en": "Ration card category is recorded as AAY, PHH, or BPL, matching the draft eligibility proxy.",
+        "fail_reason_en": "Ration card category is not AAY, PHH, or BPL under the draft eligibility proxy.",
+        "pass_reason_hi": "राशन कार्ड श्रेणी AAY, PHH या BPL दर्ज है, जो प्रारूपिक पात्रता प्रॉक्सी से मेल खाती है।",
+        "fail_reason_hi": "राशन कार्ड श्रेणी प्रारूपिक पात्रता प्रॉक्सी के अनुसार AAY, PHH या BPL नहीं है।"
+      },
+      {
+        "id": "area_type_known",
+        "field": "area_type",
+        "condition": {
+          "in": [
+            {
+              "var": "area_type"
+            },
+            [
+              "rural",
+              "urban"
+            ]
+          ]
+        },
+        "pass_reason_en": "Residence area type is recorded as rural or urban so the applicable eligibility criterion can be selected.",
+        "fail_reason_en": "Residence area type is not recorded as rural or urban.",
+        "pass_reason_hi": "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज है, ताकि लागू पात्रता मानदंड चुना जा सके।",
+        "fail_reason_hi": "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज नहीं है।"
+      },
+      {
+        "id": "household_has_member",
+        "field": "family_size",
+        "condition": {
+          ">=": [
+            {
+              "var": "family_size"
+            },
+            1
+          ]
+        },
+        "pass_reason_en": "Household size is recorded as at least one member; PM-JAY does not cap family size.",
+        "fail_reason_en": "Household size is recorded as zero or an invalid value.",
+        "pass_reason_hi": "परिवार का आकार कम से कम एक सदस्य दर्ज है; पीएम-जय में परिवार के आकार की कोई सीमा नहीं है।",
+        "fail_reason_hi": "परिवार का आकार शून्य या अमान्य दर्ज है।"
+      },
+      {
+        "id": "district_recorded",
+        "field": "district",
+        "condition": {
+          "!=": [
+            {
+              "var": "district"
+            },
+            ""
+          ]
+        },
+        "pass_reason_en": "District is recorded so empanelled hospitals can be located for the action plan.",
+        "fail_reason_en": "District is blank.",
+        "pass_reason_hi": "ज़िला दर्ज है, ताकि कार्ययोजना के लिए सूचीबद्ध अस्पताल खोजे जा सकें।",
+        "fail_reason_hi": "ज़िला रिक्त है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "ration_card",
+        "name_en": "Ration card",
+        "name_hi": "राशन कार्ड",
+        "mandatory": true,
+        "note": "Used only to match the draft eligibility proxy. Do not upload it to YojanaSetu."
+      },
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "pmjay_card",
+        "name_en": "PM-JAY e-card or beneficiary identification",
+        "name_hi": "पीएम-जय ई-कार्ड या लाभार्थी पहचान",
+        "mandatory": false,
+        "note": "Create or check it only through the official PM-JAY portal or an authorised empanelled-hospital desk."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official PM-JAY portal at https://pmjay.gov.in/ and check the beneficiary-list link shown there.",
+        "Follow the portal's process to create or download the Ayushman card and keep the reference number issued.",
+        "Use the official portal to find empanelled hospitals; YojanaSetu does not submit applications or book treatment."
+      ],
+      "offline": [
+        "Visit the Ayushman Mitra desk at an empanelled hospital or a designated Common Service Centre for help with beneficiary verification.",
+        "Ask for a written acknowledgement and never share an OTP or pay a fee to create the card."
+      ]
+    },
+    "official_url": "https://pmjay.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current beneficiary-drive or card-creation dates.",
+    "source_url": "https://pmjay.gov.in/",
+    "last_verified": "2026-12-28",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to create or use a PM-JAY card. Treatment under PM-JAY is cashless at empanelled hospitals for covered services; verify any charge with the hospital and the official portal before paying.",
+    "test_cases": [
+      {
+        "name": "PHH family in a rural district is eligible",
+        "profile": {
+          "ration_card_type": "PHH",
+          "area_type": "rural",
+          "family_size": 4,
+          "district": "Lucknow"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundary with single-member AAY household in an urban district is eligible",
+        "profile": {
+          "ration_card_type": "AAY",
+          "area_type": "urban",
+          "family_size": 1,
+          "district": "Kanpur Nagar"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing district returns LIKELY",
+        "profile": {
+          "ration_card_type": "BPL",
+          "area_type": "rural",
+          "family_size": 3
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "district"
+        ]
+      },
+      {
+        "name": "Missing ration card returns NEED_MORE_INFO",
+        "profile": {
+          "area_type": "rural",
+          "family_size": 4,
+          "district": "Varanasi"
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "ration_card_type"
+        ]
+      },
+      {
+        "name": "APL ration card is not eligible",
+        "profile": {
+          "ration_card_type": "APL",
+          "area_type": "rural",
+          "family_size": 4,
+          "district": "Lucknow"
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Unknown area type is treated as missing and returns NEED_MORE_INFO",
+        "profile": {
+          "ration_card_type": "PHH",
+          "area_type": "unknown",
+          "family_size": 4,
+          "district": "Lucknow"
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "area_type"
+        ]
+      },
+      {
+        "name": "Empty profile returns NEED_MORE_INFO with all fields missing",
+        "profile": {},
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "area_type",
+          "district",
+          "family_size",
+          "ration_card_type"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pm-kisan",
+    "slug": "pm-kisan",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "farmer",
+    "title": {
+      "en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+      "hi": "प्रधानमंत्री किसान सम्मान निधि (पीएम-किसान)"
+    },
+    "summary": {
+      "en": "Income support for landholding farmer families, paid in instalments directly to bank accounts, subject to the exclusions in the official scheme guidelines.",
+      "hi": "भूमिधारक किसान परिवारों के लिए आय सहायता, जो आधिकारिक योजना दिशानिर्देशों में दिए गए अपवादों के अधीन किस्तों में सीधे बैंक खातों में दी जाती है।"
+    },
+    "benefit_summary": {
+      "en": "Income support of INR 6,000 per year in three four-monthly instalments of INR 2,000 each, credited by direct benefit transfer.",
+      "hi": "प्रति वर्ष ₹6,000 की आय सहायता, चार-चार महीने पर ₹2,000 की तीन किस्तों में, प्रत्यक्ष लाभ अंतरण द्वारा दी जाती है।"
+    },
+    "who_is_it_for": {
+      "en": "Adult landholding farmer families with cultivable land and a bank account enabled for direct benefit transfer, subject to the official exclusions. This draft checks only core profile fields; document-level exclusions such as income-tax payers and institutional landholders must be verified separately.",
+      "hi": "वयस्क भूमिधारक किसान परिवार, जिनके पास कृषि योग्य भूमि और प्रत्यक्ष लाभ अंतरण के लिए सक्षम बैंक खाता है, आधिकारिक अपवादों के अधीन। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; आयकर दाता और संस्थागत भूमिधारक जैसे दस्तावेज़-स्तरीय अपवाद अलग से सत्यापित करने होंगे।"
+    },
+    "estimated_annual_benefit_inr": 6000,
+    "benefit_type": "cash_dbt",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "occupation"
+            },
+            "farmer"
+          ]
+        },
+        {
+          ">": [
+            {
+              "var": "land_holding_hectares"
+            },
+            0
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "occupation_farmer",
+        "field": "occupation",
+        "condition": {
+          "==": [
+            {
+              "var": "occupation"
+            },
+            "farmer"
+          ]
+        },
+        "pass_reason_en": "Applicant's occupation is recorded as farmer.",
+        "fail_reason_en": "Applicant's occupation is not recorded as farmer.",
+        "pass_reason_hi": "आवेदक का व्यवसाय किसान दर्ज है।",
+        "fail_reason_hi": "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+      },
+      {
+        "id": "cultivable_land",
+        "field": "land_holding_hectares",
+        "condition": {
+          ">": [
+            {
+              "var": "land_holding_hectares"
+            },
+            0
+          ]
+        },
+        "pass_reason_en": "Applicant's recorded land holding is greater than zero hectares.",
+        "fail_reason_en": "Recorded land holding is zero hectares, so the applicant is not a landholding farmer.",
+        "pass_reason_hi": "आवेदक की दर्ज कृषि भूमि शून्य हेक्टेयर से अधिक है।",
+        "fail_reason_hi": "दर्ज कृषि भूमि शून्य हेक्टेयर है, इसलिए आवेदक भूमिधारक किसान नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for direct benefit transfer.",
+        "fail_reason_en": "Applicant does not have a bank account for direct benefit transfer.",
+        "pass_reason_hi": "प्रत्यक्ष लाभ अंतरण के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "प्रत्यक्ष लाभ अंतरण के लिए आवेदक का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant's bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Applicant's bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "land_record",
+        "name_en": "Land ownership or cultivation record",
+        "name_hi": "भूमि स्वामित्व या कृषि अभिलेख",
+        "mandatory": true,
+        "note": "Used by the official agency to confirm landholding status. Do not upload identity or bank numbers to YojanaSetu."
+      },
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official PM-KISAN portal at https://pmkisan.gov.in/ and use only the links shown there.",
+        "Complete the enrolment or e-KYC steps requested by the portal and keep the acknowledgement or reference number it issues.",
+        "Check instalment and bank-seeding status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Visit the local revenue office or Common Service Centre named in the official guidelines for help with enrolment or e-KYC.",
+        "Ask for a written acknowledgement and verify every entry before submission."
+      ]
+    },
+    "official_url": "https://pmkisan.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current enrolment and e-KYC dates.",
+    "source_url": "https://pmkisan.gov.in/",
+    "last_verified": "2026-12-28",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply. PM-KISAN never asks for a fee to release an instalment. Apply or check status only through the official portal or a government office you have independently verified.",
+    "test_cases": [
+      {
+        "name": "Farmer with land and DBT-ready bank account is eligible",
+        "profile": {
+          "age": 35,
+          "occupation": "farmer",
+          "land_holding_hectares": 1.2,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact age boundary of 18 passes",
+        "profile": {
+          "age": 18,
+          "occupation": "farmer",
+          "land_holding_hectares": 0.4,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing DBT flag returns LIKELY",
+        "profile": {
+          "age": 40,
+          "occupation": "farmer",
+          "land_holding_hectares": 1,
+          "has_bank_account": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "is_dbt_enabled"
+        ]
+      },
+      {
+        "name": "Missing land holding returns NEED_MORE_INFO",
+        "profile": {
+          "age": 45,
+          "occupation": "farmer",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "land_holding_hectares"
+        ]
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "age": 35,
+          "occupation": "salaried",
+          "land_holding_hectares": 1,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Zero land holding is not eligible",
+        "profile": {
+          "age": 35,
+          "occupation": "farmer",
+          "land_holding_hectares": 0,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Empty profile returns NEED_MORE_INFO with all fields missing",
+        "profile": {},
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "age",
+          "has_bank_account",
+          "is_dbt_enabled",
+          "land_holding_hectares",
+          "occupation"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "up-kanya-sumangala",
+    "slug": "up-kanya-sumangala",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "women",
+    "title": {
+      "en": "Mukhyamantri Kanya Sumangala Yojana",
+      "hi": "मुख्यमंत्री कन्या सुमंगला योजना"
+    },
+    "summary": {
+      "en": "Conditional cash assistance for girl children in Uttar Pradesh, paid in stages from birth through education, subject to family income and other official conditions.",
+      "hi": "उत्तर प्रदेश में बालिकाओं के लिए सशर्त नकद सहायता, जो जन्म से शिक्षा तक चरणों में दी जाती है, पारिवारिक आय और अन्य आधिकारिक शर्तों के अधीन।"
+    },
+    "benefit_summary": {
+      "en": "Stage-wise DBT assistance across the scheme's milestones. The total amount and stage-wise amounts are intentionally left unestimated here until they are verified against the current official order.",
+      "hi": "योजना के चरणों के अनुसार प्रत्यक्ष लाभ अंतरण सहायता। कुल राशि और चरण-वार राशि को यहाँ जानबूझकर अनुमानित नहीं किया गया है, जब तक वर्तमान आधिकारिक आदेश से सत्यापन न हो।"
+    },
+    "who_is_it_for": {
+      "en": "Girl children up to 25 years of age in families residing in Uttar Pradesh with annual household income up to INR 3,00,000, subject to official conditions on the number of daughters and other exclusions. The number of daughters is not stored in the non-PII profile and must be verified separately.",
+      "hi": "उत्तर प्रदेश में रहने वाले परिवारों की 25 वर्ष तक की बालिकाएँ, जिनकी वार्षिक पारिवारिक आय ₹3,00,000 तक है, बेटियों की संख्या और अन्य अपवादों की आधिकारिक शर्तों के अधीन। बेटियों की संख्या गैर-व्यक्तिगत प्रोफ़ाइल में संग्रहीत नहीं होती और अलग से सत्यापित करनी होगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "cash_dbt",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            300000
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "age"
+            },
+            25
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "girl_child",
+        "field": "gender",
+        "condition": {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as female, matching the girl-child scope of the scheme.",
+        "fail_reason_en": "Applicant is not recorded as female.",
+        "pass_reason_hi": "आवेदक स्त्री दर्ज है, जो योजना के बालिका-वर्ग के दायरे से मेल खाता है।",
+        "fail_reason_hi": "आवेदक स्त्री दर्ज नहीं है।"
+      },
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's family state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's family state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक के परिवार का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक के परिवार का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "income_up_to_3_lakh",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            300000
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 3,00,000 or less.",
+        "fail_reason_en": "Annual household income is above INR 3,00,000.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹3,00,000 या उससे कम है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय ₹3,00,000 से अधिक है।"
+      },
+      {
+        "id": "age_up_to_25",
+        "field": "age",
+        "condition": {
+          "<=": [
+            {
+              "var": "age"
+            },
+            25
+          ]
+        },
+        "pass_reason_en": "Applicant is 25 years of age or younger, within the draft age scope.",
+        "fail_reason_en": "Applicant is older than 25 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 25 वर्ष या उससे कम है, जो प्रारूपिक आयु-सीमा के भीतर है।",
+        "fail_reason_hi": "आवेदक की आयु 25 वर्ष से अधिक है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant or permitted guardian has a bank account for direct benefit transfer.",
+        "fail_reason_en": "Applicant or permitted guardian does not have a bank account for direct benefit transfer.",
+        "pass_reason_hi": "प्रत्यक्ष लाभ अंतरण के लिए आवेदक या अनुमत अभिभावक का बैंक खाता है।",
+        "fail_reason_hi": "प्रत्यक्ष लाभ अंतरण के लिए आवेदक या अनुमत अभिभावक का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "The bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "The bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "birth_certificate",
+        "name_en": "Birth certificate of the girl child",
+        "name_hi": "बालिका का जन्म प्रमाण पत्र",
+        "mandatory": true,
+        "note": "Used by the official agency to verify birth and age. Do not upload it to YojanaSetu."
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of family residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में परिवार के निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Family income certificate",
+        "name_hi": "परिवार का आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": "The official office may verify the certificate with the issuing authority."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook of the girl child or permitted guardian",
+        "name_hi": "बालिका या अनुमत अभिभावक का बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      },
+      {
+        "id": "school_record",
+        "name_en": "School or institution verification record for the relevant stage",
+        "name_hi": "संबंधित चरण के लिए विद्यालय या संस्थान का सत्यापन अभिलेख",
+        "mandatory": false,
+        "note": "Required at education-linked stages as stated on the official portal."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Kanya Sumangala portal at https://mksy.up.gov.in/ and use only the registration or status links shown there.",
+        "Complete the stage-appropriate registration on the official portal and keep the acknowledgement or application number.",
+        "Check the application status and next stage on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Visit the designated Anganwadi centre or Women and Child Development office named on the official portal for help with registration.",
+        "Ask for a written acknowledgement and confirm that the bank account belongs to the permitted beneficiary or guardian."
+      ]
+    },
+    "official_url": "https://mksy.up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current registration and verification dates.",
+    "source_url": "https://mksy.up.gov.in/",
+    "last_verified": "2026-12-28",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to register or receive an instalment. The scheme does not require a fee to release a stage payment. Verify any SMS or call through the official portal or the local Women and Child Development office.",
+    "test_cases": [
+      {
+        "name": "Girl child in a UP family within the income limit is eligible",
+        "profile": {
+          "gender": "female",
+          "state": "UP",
+          "annual_income_inr": 200000,
+          "age": 10,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 25 and income 300000 pass",
+        "profile": {
+          "gender": "female",
+          "state": "UP",
+          "annual_income_inr": 300000,
+          "age": 25,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank account returns LIKELY",
+        "profile": {
+          "gender": "female",
+          "state": "UP",
+          "annual_income_inr": 250000,
+          "age": 8,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing gender returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "annual_income_inr": 200000,
+          "age": 9,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "gender"
+        ]
+      },
+      {
+        "name": "Male applicant is outside the girl-child scope",
+        "profile": {
+          "gender": "male",
+          "state": "UP",
+          "annual_income_inr": 200000,
+          "age": 10,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Household income above INR 3 lakh is not eligible",
+        "profile": {
+          "gender": "female",
+          "state": "UP",
+          "annual_income_inr": 350000,
+          "age": 10,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant older than 25 is not eligible",
+        "profile": {
+          "gender": "female",
+          "state": "UP",
+          "annual_income_inr": 200000,
+          "age": 26,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-post-matric-scholarship",
+    "slug": "up-post-matric-scholarship",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "student",
+    "title": {
+      "en": "Uttar Pradesh Post-Matric Scholarship",
+      "hi": "उत्तर प्रदेश पोस्ट-मैट्रिक छात्रवृत्ति"
+    },
+    "summary": {
+      "en": "Scholarship and fee-reimbursement support for students in Uttar Pradesh pursuing eligible post-matric courses; category-specific income ceilings and award amounts are set by the official scholarship portal.",
+      "hi": "उत्तर प्रदेश में योग्य पोस्ट-मैट्रिक पाठ्यक्रमों में अध्ययनरत विद्यार्थियों के लिए छात्रवृत्ति और शुल्क प्रतिपूर्ति सहायता; श्रेणी-विशिष्ट आय सीमा और पुरस्कार राशि आधिकारिक छात्रवृत्ति पोर्टल द्वारा निर्धारित होती है।"
+    },
+    "benefit_summary": {
+      "en": "Scholarship, maintenance, and fee-reimbursement components vary by course, institution, and category. No reliable annual amount is estimated here; check the official scholarship portal for the applicable award.",
+      "hi": "छात्रवृत्ति, निर्वाह भत्ता और शुल्क प्रतिपूर्ति के घटक पाठ्यक्रम, संस्थान और श्रेणी के अनुसार भिन्न होते हैं। यहाँ कोई विश्वसनीय वार्षिक राशि अनुमानित नहीं की गई है; लागू पुरस्कार राशि आधिकारिक छात्रवृत्ति पोर्टल पर देखें।"
+    },
+    "who_is_it_for": {
+      "en": "Students domiciled in Uttar Pradesh enrolled in eligible post-matric courses (Class 11-12, diploma, undergraduate, or postgraduate) whose family income falls within the category-specific ceiling. This draft uses a broad income-range proxy up to INR 2.5 lakh; the exact ceiling depends on category and must be verified.",
+      "hi": "उत्तर प्रदेश के अधिवासी विद्यार्थी, जो योग्य पोस्ट-मैट्रिक पाठ्यक्रमों (कक्षा 11-12, डिप्लोमा, स्नातक या स्नातकोत्तर) में अध्ययनरत हैं और जिनके परिवार की आय श्रेणी-विशिष्ट सीमा के भीतर है। यह प्रारूप ₹2.5 लाख तक की व्यापक आय-श्रेणी प्रॉक्सी का उपयोग करता है; सटीक सीमा श्रेणी पर निर्भर करती है और सत्यापित करनी होगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "scholarship",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_student"
+            },
+            true
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "education_level"
+            },
+            [
+              "higher_secondary",
+              "diploma",
+              "graduate",
+              "postgraduate"
+            ]
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "annual_income_range"
+            },
+            [
+              "below_1_lakh",
+              "1_to_2_5_lakh"
+            ]
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Student's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Student's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "currently_student",
+        "field": "is_student",
+        "condition": {
+          "==": [
+            {
+              "var": "is_student"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as a currently enrolled student.",
+        "fail_reason_en": "Applicant is not recorded as a currently enrolled student.",
+        "pass_reason_hi": "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज है।",
+        "fail_reason_hi": "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज नहीं है।"
+      },
+      {
+        "id": "post_matric_level",
+        "field": "education_level",
+        "condition": {
+          "in": [
+            {
+              "var": "education_level"
+            },
+            [
+              "higher_secondary",
+              "diploma",
+              "graduate",
+              "postgraduate"
+            ]
+          ]
+        },
+        "pass_reason_en": "Education level is recorded as higher secondary, diploma, graduate, or postgraduate.",
+        "fail_reason_en": "Education level is not a recognised post-matric level under the draft rule.",
+        "pass_reason_hi": "शिक्षा स्तर उच्चतर माध्यमिक, डिप्लोमा, स्नातक या स्नातकोत्तर दर्ज है।",
+        "fail_reason_hi": "शिक्षा स्तर प्रारूपिक नियम के अनुसार मान्य पोस्ट-मैट्रिक स्तर नहीं है।"
+      },
+      {
+        "id": "income_within_draft_range",
+        "field": "annual_income_range",
+        "condition": {
+          "in": [
+            {
+              "var": "annual_income_range"
+            },
+            [
+              "below_1_lakh",
+              "1_to_2_5_lakh"
+            ]
+          ]
+        },
+        "pass_reason_en": "Family income range is recorded within the draft limit of up to INR 2.5 lakh.",
+        "fail_reason_en": "Family income range is above the draft limit, or the category-specific ceiling must be checked.",
+        "pass_reason_hi": "पारिवारिक आय श्रेणी ₹2.5 लाख तक की प्रारूपिक सीमा के भीतर दर्ज है।",
+        "fail_reason_hi": "पारिवारिक आय श्रेणी प्रारूपिक सीमा से अधिक है, या श्रेणी-विशिष्ट सीमा जाँचनी होगी।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Student has a bank account for scholarship disbursal.",
+        "fail_reason_en": "Student does not have a bank account for scholarship disbursal.",
+        "pass_reason_hi": "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता है।",
+        "fail_reason_hi": "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Student's bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Student's bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "विद्यार्थी का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "विद्यार्थी का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "previous_marksheet",
+        "name_en": "Mark sheet of the last qualifying examination",
+        "name_hi": "पिछली उत्तीर्ण परीक्षा की अंकतालिका",
+        "mandatory": true,
+        "note": "Upload documents only on the official scholarship portal, never to YojanaSetu."
+      },
+      {
+        "id": "fee_receipt",
+        "name_en": "Fee receipt or admission proof from the institution",
+        "name_hi": "संस्थान से शुल्क रसीद या प्रवेश प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Family income certificate",
+        "name_hi": "परिवार का आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": "The official portal or institution may verify it with the issuing authority."
+      },
+      {
+        "id": "domicile_certificate",
+        "name_en": "Uttar Pradesh domicile or residence certificate",
+        "name_hi": "उत्तर प्रदेश अधिवास या निवास प्रमाण पत्र",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "category_certificate",
+        "name_en": "Caste or category certificate, where applicable",
+        "name_hi": "जाति या श्रेणी प्रमाण पत्र, जहाँ लागू हो",
+        "mandatory": false,
+        "note": "Required only for category-specific schemes as stated on the official portal."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh scholarship portal at https://scholarship.up.gov.in/ and use only the fresh or renewal registration links shown there.",
+        "Complete registration and upload documents only on the official portal, then keep the registration number and acknowledgement.",
+        "Track verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Contact the scholarship cell of the recognised institution or the district social welfare office named on the official portal for help with registration or correction.",
+        "Ask for a written acknowledgement and confirm that the bank account is in the student's name as required by the official scheme."
+      ]
+    },
+    "official_url": "https://scholarship.up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current fresh and renewal registration dates.",
+    "source_url": "https://scholarship.up.gov.in/",
+    "last_verified": "2026-12-28",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a scholarship. Upload documents only on the official scholarship portal and verify any link or message through the institution or the portal before acting on it.",
+    "test_cases": [
+      {
+        "name": "UP postgraduate student within the income range is eligible",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "education_level": "postgraduate",
+          "annual_income_range": "1_to_2_5_lakh",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Boundary post-matric level and income range pass",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "education_level": "higher_secondary",
+          "annual_income_range": "1_to_2_5_lakh",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank account returns LIKELY",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "education_level": "diploma",
+          "annual_income_range": "below_1_lakh",
+          "is_dbt_enabled": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing student flag returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "education_level": "graduate",
+          "annual_income_range": "1_to_2_5_lakh",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "is_student"
+        ]
+      },
+      {
+        "name": "Applicant who is not a student is not eligible",
+        "profile": {
+          "state": "UP",
+          "is_student": false,
+          "education_level": "graduate",
+          "annual_income_range": "below_1_lakh",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft range is not eligible",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "education_level": "graduate",
+          "annual_income_range": "above_8_lakh",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Student outside Uttar Pradesh is not eligible",
+        "profile": {
+          "state": "MH",
+          "is_student": true,
+          "education_level": "graduate",
+          "annual_income_range": "below_1_lakh",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-vriddhavastha-pension",
+    "slug": "up-vriddhavastha-pension",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "senior_citizen",
+    "title": {
+      "en": "Uttar Pradesh Old Age Pension (Vriddhavastha Pension)",
+      "hi": "उत्तर प्रदेश वृद्धावस्था पेंशन"
+    },
+    "summary": {
+      "en": "Monthly social-security pension for older residents of Uttar Pradesh whose household income is within the official area-specific ceiling and who are not receiving a conflicting pension.",
+      "hi": "उत्तर प्रदेश के वृद्ध निवासियों के लिए मासिक सामाजिक सुरक्षा पेंशन, जिनकी पारिवारिक आय आधिकारिक क्षेत्र-विशिष्ट सीमा के भीतर है और जो किसी परस्पर विरोधी पेंशन का लाभ नहीं ले रहे हैं।"
+    },
+    "benefit_summary": {
+      "en": "Monthly pension credited by direct benefit transfer. The draft estimate is INR 12,000 per year (INR 1,000 per month) and must be confirmed against the current official order.",
+      "hi": "प्रत्यक्ष लाभ अंतरण द्वारा मासिक पेंशन। प्रारूपिक अनुमान प्रति वर्ष ₹12,000 (प्रति माह ₹1,000) है और इसे वर्तमान आधिकारिक आदेश से सत्यापित करना आवश्यक है।"
+    },
+    "who_is_it_for": {
+      "en": "Residents of Uttar Pradesh aged 60 or older with annual household income within the official ceiling of INR 46,080 in rural areas and INR 56,460 in urban areas. This draft applies the lower rural ceiling uniformly as a conservative placeholder until the area-specific rule is reviewed.",
+      "hi": "उत्तर प्रदेश के 60 वर्ष या अधिक आयु के निवासी, जिनकी वार्षिक पारिवारिक आय ग्रामीण क्षेत्रों में ₹46,080 और शहरी क्षेत्रों में ₹56,460 की आधिकारिक सीमा के भीतर है। क्षेत्र-विशिष्ट नियम की समीक्षा तक यह प्रारूप एकरूपता से निचली ग्रामीण सीमा लागू करता है।"
+    },
+    "estimated_annual_benefit_inr": 12000,
+    "benefit_type": "pension",
+    "mutually_exclusive_with": [
+      "up-widow-pension",
+      "up-divyangjan-pension"
+    ],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            60
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            46080
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "area_type"
+            },
+            [
+              "rural",
+              "urban"
+            ]
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_60_plus",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            60
+          ]
+        },
+        "pass_reason_en": "Applicant is 60 years of age or older.",
+        "fail_reason_en": "Applicant is under 60 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 60 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 60 वर्ष से कम है।"
+      },
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            46080
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 46,080 or less, within the conservative draft ceiling.",
+        "fail_reason_en": "Annual household income is above the conservative draft ceiling of INR 46,080, or the urban ceiling needs verification.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹46,080 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹46,080 से अधिक है, या शहरी सीमा सत्यापन की मांग करती है।"
+      },
+      {
+        "id": "area_type_known",
+        "field": "area_type",
+        "condition": {
+          "in": [
+            {
+              "var": "area_type"
+            },
+            [
+              "rural",
+              "urban"
+            ]
+          ]
+        },
+        "pass_reason_en": "Residence area type is recorded as rural or urban so the applicable income ceiling can be selected.",
+        "fail_reason_en": "Residence area type is not recorded as rural or urban.",
+        "pass_reason_hi": "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज है, ताकि लागू आय सीमा चुनी जा सके।",
+        "fail_reason_hi": "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for pension credit.",
+        "fail_reason_en": "Applicant does not have a bank account for pension credit.",
+        "pass_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant's bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Applicant's bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "age_proof",
+        "name_en": "Age proof such as voter card, ration card, or birth record",
+        "name_hi": "आयु प्रमाण, जैसे मतदाता कार्ड, राशन कार्ड या जन्म अभिलेख",
+        "mandatory": true,
+        "note": "Use the document only for official verification. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Income certificate issued by the competent authority",
+        "name_hi": "सक्षम प्राधिकारी द्वारा जारी आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": "The official office may verify the certificate with the issuing authority."
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh social pension portal at https://sspy-up.gov.in/ and use only the application or service links shown there.",
+        "Submit the pension application through the official link and keep the acknowledgement or reference number.",
+        "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Apply through the Gram Panchayat or the local municipal or block social welfare office as instructed on the official portal.",
+        "Ask for a written receipt and confirm that the bank details entered by the official office are correct."
+      ]
+    },
+    "official_url": "https://sspy-up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current application or verification dates.",
+    "source_url": "https://sspy-up.gov.in/",
+    "last_verified": "2026-12-28",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or continue a pension. Pension payments are credited only to the beneficiary's own bank account. Verify any door-to-door verification visit through the local office before sharing documents.",
+    "test_cases": [
+      {
+        "name": "Rural resident aged 65 within the income ceiling is eligible",
+        "profile": {
+          "age": 65,
+          "state": "UP",
+          "annual_income_inr": 40000,
+          "area_type": "rural",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 60 and income 46080 pass",
+        "profile": {
+          "age": 60,
+          "state": "UP",
+          "annual_income_inr": 46080,
+          "area_type": "rural",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account readiness returns LIKELY",
+        "profile": {
+          "age": 70,
+          "state": "UP",
+          "annual_income_inr": 30000,
+          "area_type": "urban",
+          "is_dbt_enabled": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing income returns NEED_MORE_INFO",
+        "profile": {
+          "age": 62,
+          "state": "UP",
+          "area_type": "rural",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr"
+        ]
+      },
+      {
+        "name": "Applicant under 60 is not eligible",
+        "profile": {
+          "age": 59,
+          "state": "UP",
+          "annual_income_inr": 30000,
+          "area_type": "rural",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant outside Uttar Pradesh is not eligible",
+        "profile": {
+          "age": 65,
+          "state": "MH",
+          "annual_income_inr": 30000,
+          "area_type": "rural",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "age": 65,
+          "state": "UP",
+          "annual_income_inr": 60000,
+          "area_type": "urban",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  }
+]

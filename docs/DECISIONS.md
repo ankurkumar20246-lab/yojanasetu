@@ -1,6 +1,6 @@
 # Architectural Decision Records
 
-Decisions accepted during Phases 0, 1, and 2. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
+Decisions accepted during Phases 0, 1, 2, and 3. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -15,6 +15,9 @@ Decisions accepted during Phases 0, 1, and 2. Each record states the context, th
 | [ADR-009](#adr-009-provider-agnostic-adapter-contracts) | Provider-agnostic BHASHINI and LLM adapter contracts with deterministic mock defaults | Accepted |
 | [ADR-010](#adr-010-privacy-preserving-aggregate-counters) | Privacy-preserving aggregate counters instead of event or profile storage | Accepted |
 | [ADR-011](#adr-011-idempotent-feedback-sync) | Idempotent feedback submission via client-generated report IDs | Accepted |
+| [ADR-012](#adr-012-build-time-yaml-to-json-bundling-for-the-web-app) | Build-time YAML-to-JSON scheme bundling for the browser | Accepted |
+| [ADR-013](#adr-013-23-language-i18n-with-lazy-locales-and-rtl-direction) | 23-language i18n with lazy locale bundles, English fallback, and RTL direction | Accepted |
+| [ADR-014](#adr-014-client-side-pii-guardrail-and-optional-api-fallbacks) | Client-side PII guardrail, optional API fallbacks, and offline feedback queue | Accepted |
 
 ## ADR-001: Project name YojanaSetu
 
@@ -214,3 +217,53 @@ Decisions accepted during Phases 0, 1, and 2. Each record states the context, th
 - The API distinguishes creation (201) from replay (200) so clients can tell whether their report was already recorded.
 - Clients that omit `client_report_id` accept at-least-once semantics; the PWA should always generate one.
 - Because replays return the original row, changing the payload for an existing ID does not edit a report; moderation state changes need a separate admin workflow.
+
+## ADR-012: Build-time YAML-to-JSON bundling for the web app
+
+- **Status:** Accepted
+- **Date:** 2026-12-28
+
+**Context.** The scheme records live as validated YAML files under `schemes/**/*.yaml` and the language registry lives in `packages/rules-schema/languages.json`. Browser bundles cannot parse YAML with Node's `fs`/`path` modules, and fetching scheme data at runtime would make a first visit depend on the network. The browser also needs the same rule clauses and localized copy that the Python engine validates.
+
+**Decision.** `apps/web/scripts/sync-schemes.mjs` walks `schemes/`, parses every `.yaml`/`.yml` file with the `yaml` package, checks required fields, localized `en`/`hi` copy, clause shapes, `.gov.in` official and source URLs, `YYYY-MM-DD` verification dates, and unique IDs/slugs, then writes `apps/web/src/generated/schemes.json` and `apps/web/src/generated/languages.json`. The script runs from `sync-data`, which is wired into `predev`, `prebuild`, and `pretest` so the committed snapshot cannot drift from the source records. The app imports the generated JSON statically (`src/lib/data.ts`) and evaluates with the browser-safe build of `@yojanasetu/rules-engine`, which has no Node built-ins; `packages/rules-engine-ts` gained a `prepare` script so its `dist/` build exists after `npm install`.
+
+**Consequences.**
+
+- The client bundle ships the validated scheme snapshot and needs no runtime fetch, filesystem access, or YAML parser, so results work offline on first load.
+- The generated JSON files are committed build inputs; editing a scheme YAML requires re-running `npm run sync-data` (or any npm script, which runs it automatically) and committing the refreshed snapshot.
+- `sync-schemes.mjs` checks structure and safety invariants but is not a full JSON Schema validator; the Python loader and Phase 0 schema tests remain the authoritative validation gate for scheme records.
+- Generated data is not edited by hand. Adding fields to the scheme schema requires updating both the sync script and `src/types/scheme.ts`.
+
+## ADR-013: 23-language i18n with lazy locales and RTL direction
+
+- **Status:** Accepted
+- **Date:** 2026-12-28
+
+**Context.** The onboarding screen must let a citizen pick English or any of the 22 Scheduled Languages in its own script, while Phase 3 only ships complete interface translations for English, Hindi, and Tamil. Bundling all 23 locales would inflate the main bundle on low-bandwidth phones, and showing a broken or half-translated screen would be worse than showing clear English. Urdu, Sindhi, and Kashmiri also need right-to-left layout.
+
+**Decision.** Use `i18next` + `react-i18next` with `fallbackLng: "en"`. `en.json` is imported statically; `hi.json` and `ta.json` are loaded with dynamic `import()` through `setI18nLanguage(code)` and registered on first use, so Vite emits them as separate chunks. The generated language registry drives the 23 selectable options (native names, codes, `rtl` flags) and stays on screen even when a locale file is absent. `AppProvider` always sets `<html lang>` to the chosen code and `dir="rtl"` for `ks`, `sd`, and `ur`, while switching i18next to English when no locale bundle exists; the top bar then shows a small notice that the language is not translated yet and English is being shown. A second notice explains that scheme names and descriptions fall back to English where translations are missing. All UI copy lives in `src/i18n/locales/{en,hi,ta}.json`, every layout uses logical CSS properties (`margin-inline`, `padding-inline`, `inset-inline-start`, `border-inline-start`) so RTL needs no separate stylesheet, and body text never drops below 16px. Native fonts are not downloaded: font stacks prefer locally installed Noto/script fonts so the app stays offline and CSP-clean.
+
+**Consequences.**
+
+- The first load and non-Hindi/Tamil users pay only for English copy; Hindi and Tamil add about 7 kB gzipped each and only when selected.
+- Selecting any of the 23 languages is always possible, and the interface honestly reports when it is showing English fallback text.
+- Adding a complete translation for another Scheduled Language means adding its JSON file, adding a lazy loader entry in `src/i18n/index.ts`, and updating the fallback expectation that only `en`/`hi`/`ta` carry a bundle.
+- Scheme copy and `application_steps`/document notes remain English/Hindi only in the bundled draft data; Tamil and other languages see English scheme text with the fallback notice.
+- Right-to-left support is structural (direction plus logical properties) and is covered by a unit assertion that `ur`, `sd`, and `ks` set `dir="rtl"`; visual RTL review with native readers remains a later-phase accessibility task.
+
+## ADR-014: Client-side PII guardrail and optional API fallbacks
+
+- **Status:** Accepted
+- **Date:** 2026-12-28
+
+**Context.** YojanaSetu never asks for Aadhaar, PAN, bank account, or phone numbers, but two free-text paths could still receive them by accident: the optional "type in your own words" intake box and the "Is this wrong?" feedback form. The first one may call `POST /api/v1/intake/extract` and the second `POST /api/v1/feedback`. Those calls must never be mandatory and must not leak identifiers when the optional backend is absent or slow.
+
+**Decision.** Answers live only in React state persisted to `localStorage` under `yojanasetu:v1` as an allow-listed, non-PII profile (`sanitizeProfile` keeps only the 20 schema field names with scalar values). Before either free-text path sends or queues anything, `containsSensitiveIdentifier` checks for any 12+ digit sequence (including spaced/dashed Aadhaar-like numbers), PAN-style `[A-Z]{5}\d{4}[A-Z]`, and 10-digit mobile numbers starting 6–9; matches show an inline warning and no network call is made. The optional API client in `src/services/api.ts` follows `docs/openapi.json` (camel/snake fields, 422 validation errors, 201 feedback creation) with a 4 second `AbortController` timeout and `VITE_API_BASE_URL` defaulting to `http://127.0.0.1:8000`. `ApiUnavailableError` and network failures degrade silently: the intake box explains the helper is unreachable and the question flow continues, the scheme detail page falls back to a deterministic plain-language summary built from the rules-engine result, and failed feedback submissions are stored in `localStorage` under `yojanasetu:feedback-queue:v1` with a stable `client_report_id` (ADR-011) and reported as queued. Resubmitting the same dialog reuses its report ID. One-tap "Delete my data" clears the profile, consent flag, and feedback queue but keeps language, reading options, and text-size preferences. A rejected 422 on feedback is shown as an error instead of being queued, because the server already refused the payload.
+
+**Consequences.**
+
+- No request leaves the browser unless the user types into an optional helper or feedback form, and even then obvious identifiers are blocked on the device first.
+- Eligibility, reasons, missing fields, benefit totals, and the default explanation never depend on the network or on any cloud account.
+- The guardrail is pattern-based and cannot catch every kind of personal detail; copy continues to instruct users not to enter identifiers, and the backend repeats PII validation server-side.
+- The offline feedback queue is a plain `localStorage` list and has no background sync in Phase 3; a later phase with a service worker can flush it when connectivity returns.
+- Clearing browsing storage removes local answers, so persistence beyond `localStorage` (encrypted Dexie) is tracked as Phase 4 work.

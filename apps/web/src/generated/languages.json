@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0.0",
+  "default_language": "en",
+  "core_languages": [
+    "en",
+    "hi",
+    "ta"
+  ],
+  "languages": [
+    {
+      "code": "en",
+      "english_name": "English",
+      "native_name": "English",
+      "script": "Latn",
+      "bhashini_code": "en",
+      "web_speech_code": "en-IN",
+      "rtl": false,
+      "tier": "core"
+    },
+    {
+      "code": "as",
+      "english_name": "Assamese",
+      "native_name": "অসমীয়া",
+      "script": "Beng",
+      "bhashini_code": "as",
+      "web_speech_code": "as-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "bn",
+      "english_name": "Bengali",
+      "native_name": "বাংলা",
+      "script": "Beng",
+      "bhashini_code": "bn",
+      "web_speech_code": "bn-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "brx",
+      "english_name": "Bodo",
+      "native_name": "बड़ो",
+      "script": "Deva",
+      "bhashini_code": "brx",
+      "web_speech_code": "brx-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "doi",
+      "english_name": "Dogri",
+      "native_name": "डोगरी",
+      "script": "Deva",
+      "bhashini_code": "doi",
+      "web_speech_code": "doi-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "gu",
+      "english_name": "Gujarati",
+      "native_name": "ગુજરાતી",
+      "script": "Gujr",
+      "bhashini_code": "gu",
+      "web_speech_code": "gu-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "hi",
+      "english_name": "Hindi",
+      "native_name": "हिन्दी",
+      "script": "Deva",
+      "bhashini_code": "hi",
+      "web_speech_code": "hi-IN",
+      "rtl": false,
+      "tier": "core"
+    },
+    {
+      "code": "kn",
+      "english_name": "Kannada",
+      "native_name": "ಕನ್ನಡ",
+      "script": "Knda",
+      "bhashini_code": "kn",
+      "web_speech_code": "kn-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "ks",
+      "english_name": "Kashmiri",
+      "native_name": "کٲشُر",
+      "script": "Arab",
+      "bhashini_code": "ks",
+      "web_speech_code": "ks-IN",
+      "rtl": true,
+      "tier": "lazy"
+    },
+    {
+      "code": "kok",
+      "english_name": "Konkani",
+      "native_name": "कोंकणी",
+      "script": "Deva",
+      "bhashini_code": "kok",
+      "web_speech_code": "kok-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "mai",
+      "english_name": "Maithili",
+      "native_name": "मैथिली",
+      "script": "Deva",
+      "bhashini_code": "mai",
+      "web_speech_code": "mai-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "ml",
+      "english_name": "Malayalam",
+      "native_name": "മലയാളം",
+      "script": "Mlym",
+      "bhashini_code": "ml",
+      "web_speech_code": "ml-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "mni",
+      "english_name": "Manipuri",
+      "native_name": "ꯃꯤꯇꯩꯂꯣꯟ",
+      "script": "Mtei",
+      "bhashini_code": "mni",
+      "web_speech_code": "mni-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "mr",
+      "english_name": "Marathi",
+      "native_name": "मराठी",
+      "script": "Deva",
+      "bhashini_code": "mr",
+      "web_speech_code": "mr-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "ne",
+      "english_name": "Nepali",
+      "native_name": "नेपाली",
+      "script": "Deva",
+      "bhashini_code": "ne",
+      "web_speech_code": "ne-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "or",
+      "english_name": "Odia",
+      "native_name": "ଓଡ଼ିଆ",
+      "script": "Orya",
+      "bhashini_code": "or",
+      "web_speech_code": "or-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "pa",
+      "english_name": "Punjabi",
+      "native_name": "ਪੰਜਾਬੀ",
+      "script": "Guru",
+      "bhashini_code": "pa",
+      "web_speech_code": "pa-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "sa",
+      "english_name": "Sanskrit",
+      "native_name": "संस्कृतम्",
+      "script": "Deva",
+      "bhashini_code": "sa",
+      "web_speech_code": "sa-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "sat",
+      "english_name": "Santali",
+      "native_name": "ᱥᱟᱱᱛᱟᱲᱤ",
+      "script": "Olck",
+      "bhashini_code": "sat",
+      "web_speech_code": "sat-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "sd",
+      "english_name": "Sindhi",
+      "native_name": "سنڌي",
+      "script": "Arab",
+      "bhashini_code": "sd",
+      "web_speech_code": "sd-IN",
+      "rtl": true,
+      "tier": "lazy"
+    },
+    {
+      "code": "ta",
+      "english_name": "Tamil",
+      "native_name": "தமிழ்",
+      "script": "Taml",
+      "bhashini_code": "ta",
+      "web_speech_code": "ta-IN",
+      "rtl": false,
+      "tier": "core"
+    },
+    {
+      "code": "te",
+      "english_name": "Telugu",
+      "native_name": "తెలుగు",
+      "script": "Telu",
+      "bhashini_code": "te",
+      "web_speech_code": "te-IN",
+      "rtl": false,
+      "tier": "lazy"
+    },
+    {
+      "code": "ur",
+      "english_name": "Urdu",
+      "native_name": "اردو",
+      "script": "Arab",
+      "bhashini_code": "ur",
+      "web_speech_code": "ur-IN",
+      "rtl": true,
+      "tier": "lazy"
+    }
+  ]
+}

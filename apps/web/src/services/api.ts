@@ -1,0 +1,205 @@
+/** Optional FastAPI client matching docs/openapi.json. Every call degrades silently to local evaluation. */
+
+import type { EvaluationResult, EvaluationStatus } from "@yojanasetu/rules-engine";
+import type { ProfileValue } from "../lib/profileFields";
+
+export const REQUEST_TIMEOUT_MS = 4000;
+
+function resolveApiBaseUrl(): string {
+  const configured: unknown = import.meta.env.VITE_API_BASE_URL;
+  if (typeof configured === "string" && configured.trim() !== "") {
+    return configured.trim().replace(/\/+$/, "");
+  }
+  return "http://127.0.0.1:8000";
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
+
+export class ApiUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ApiUnavailableError";
+  }
+}
+
+export class ApiValidationError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status = 422) {
+    super(message);
+    this.name = "ApiValidationError";
+    this.status = status;
+  }
+}
+
+export interface IntakeQuestionOption {
+  readonly value: string;
+  readonly label: string;
+}
+
+export interface IntakeQuestion {
+  readonly field: string;
+  readonly question: string;
+  readonly input_type: string;
+  readonly options: readonly IntakeQuestionOption[];
+  readonly allow_skip: boolean;
+  readonly skip_label: string;
+}
+
+export interface IntakeExtractRequest {
+  readonly text: string;
+  readonly current_profile: Readonly<Record<string, ProfileValue>>;
+  readonly lang: string;
+}
+
+export interface IntakeExtractResponse {
+  readonly extracted_fields: Readonly<Record<string, ProfileValue>>;
+  readonly merged_profile: Readonly<Record<string, ProfileValue>>;
+  readonly next_question: IntakeQuestion | null;
+  readonly missing_fields: readonly string[];
+  readonly progress_percent: number;
+  readonly degraded: boolean;
+  readonly follow_up_question?: string | null;
+}
+
+export interface ExplainRequest {
+  readonly evaluation_result: EvaluationResult;
+  readonly lang: string;
+}
+
+export interface ExplainResponse {
+  readonly scheme_id: string;
+  readonly scheme_title: string;
+  readonly status: EvaluationStatus;
+  readonly explanation: string;
+  readonly degraded: boolean;
+}
+
+export type FeedbackIssueType =
+  | "wrong_amount"
+  | "wrong_eligibility"
+  | "broken_link"
+  | "outdated_deadline"
+  | "translation_error"
+  | "other";
+
+export const FEEDBACK_ISSUE_TYPES: readonly FeedbackIssueType[] = [
+  "wrong_amount",
+  "wrong_eligibility",
+  "broken_link",
+  "outdated_deadline",
+  "translation_error",
+  "other",
+];
+
+export interface FeedbackCreateRequest {
+  readonly client_report_id?: string | null;
+  readonly scheme_id: string;
+  readonly issue_type: FeedbackIssueType;
+  readonly description: string;
+  readonly language: string;
+}
+
+export interface FeedbackResponse {
+  readonly id: string;
+  readonly client_report_id: string | null;
+  readonly scheme_id: string;
+  readonly issue_type: FeedbackIssueType;
+  readonly description: string;
+  readonly language: string;
+  readonly status: "pending" | "reviewed" | "resolved" | "dismissed";
+  readonly created_at: string;
+}
+
+interface JsonResult<T> {
+  readonly status: number;
+  readonly data: T;
+}
+
+async function readValidationMessage(response: Response): Promise<string> {
+  try {
+    const body: unknown = await response.json();
+    if (typeof body === "object" && body !== null && "detail" in body) {
+      const detail = body.detail;
+      if (typeof detail === "string") return detail;
+    }
+  } catch {
+    // Ignore malformed error bodies.
+  }
+  return "The request was not accepted.";
+}
+
+async function requestJson<T>(
+  path: string,
+  init: RequestInit,
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
+): Promise<JsonResult<T>> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        Accept: "application/json",
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...init.headers,
+      },
+    });
+  } catch {
+    throw new ApiUnavailableError("The optional service is not reachable.");
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (response.status === 422) {
+    throw new ApiValidationError(await readValidationMessage(response), 422);
+  }
+  if (!response.ok) {
+    throw new ApiUnavailableError(`The optional service returned ${response.status}.`);
+  }
+  try {
+    const data = (await response.json()) as T;
+    return { status: response.status, data };
+  } catch {
+    throw new ApiUnavailableError("The optional service returned an invalid response.");
+  }
+}
+
+/** POST /api/v1/intake/extract */
+export async function extractIntake(payload: IntakeExtractRequest): Promise<IntakeExtractResponse> {
+  const result = await requestJson<IntakeExtractResponse>("/api/v1/intake/extract", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return result.data;
+}
+
+/** POST /api/v1/explain */
+export async function explainResult(payload: ExplainRequest): Promise<ExplainResponse> {
+  const result = await requestJson<ExplainResponse>("/api/v1/explain", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return result.data;
+}
+
+/** POST /api/v1/feedback (201 create, 200 idempotent replay) */
+export async function submitFeedback(
+  payload: FeedbackCreateRequest,
+): Promise<{ status: number; report: FeedbackResponse }> {
+  const result = await requestJson<FeedbackResponse>("/api/v1/feedback", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return { status: result.status, report: result.data };
+}
+
+export function generateClientReportId(): string {
+  const cryptoApi = globalThis.crypto;
+  if (cryptoApi && typeof cryptoApi.randomUUID === "function") {
+    return cryptoApi.randomUUID();
+  }
+  return `report-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
