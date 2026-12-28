@@ -1,0 +1,140 @@
+id: pm-jay
+slug: pm-jay
+version: 1.0.0
+level: central
+state: ALL
+category: health
+title:
+  en: "Ayushman Bharat Pradhan Mantri Jan Arogya Yojana (PM-JAY)"
+  hi: "आयुष्मान भारत प्रधानमंत्री जन आरोग्य योजना (पीएम-जय)"
+summary:
+  en: "Health insurance cover for eligible families for secondary and tertiary hospitalisation, with eligibility determined by the official deprivation and occupational criteria."
+  hi: "पात्र परिवारों के लिए द्वितीयक और तृतीयक अस्पताल उपचार का स्वास्थ्य बीमा कवर, जिसकी पात्रता आधिकारिक वंचना और व्यवसाय संबंधी मानदंडों से तय होती है।"
+benefit_summary:
+  en: "Health cover of INR 5,00,000 per eligible family per year for secondary and tertiary care hospitalisation at empanelled hospitals. This is insurance cover, not a cash transfer."
+  hi: "सूचीबद्ध अस्पतालों में द्वितीयक और तृतीयक देखभाल के अस्पताल में भर्ती होने के लिए प्रति पात्र परिवार प्रति वर्ष ₹5,00,000 का स्वास्थ्य कवर। यह बीमा कवर है, नकद हस्तांतरण नहीं।"
+who_is_it_for:
+  en: "Families identified as eligible under the official PM-JAY criteria, with no cap on family size or age. This draft uses ration-card category and recorded area type as non-PII proxies; final eligibility requires verification against the official beneficiary list."
+  hi: "आधिकारिक पीएम-जय मानदंडों के अनुसार पात्र पहचाने गए परिवार, जिनमें परिवार के आकार या आयु की कोई सीमा नहीं है। यह प्रारूप राशन कार्ड श्रेणी और दर्ज क्षेत्र प्रकार को गैर-व्यक्तिगत जानकारी वाले प्रॉक्सी के रूप में उपयोग करता है; अंतिम पात्रता आधिकारिक लाभार्थी सूची से सत्यापित करनी होगी।"
+estimated_annual_benefit_inr: 500000
+benefit_type: insurance
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "in": [{ "var": "ration_card_type" }, ["AAY", "PHH", "BPL"]]
+    - "in": [{ "var": "area_type" }, ["rural", "urban"]]
+    - ">=": [{ "var": "family_size" }, 1]
+    - "!=": [{ "var": "district" }, ""]
+rule_clauses:
+  - id: ration_card_eligible
+    field: ration_card_type
+    condition:
+      "in": [{ "var": "ration_card_type" }, ["AAY", "PHH", "BPL"]]
+    pass_reason_en: "Ration card category is recorded as AAY, PHH, or BPL, matching the draft eligibility proxy."
+    fail_reason_en: "Ration card category is not AAY, PHH, or BPL under the draft eligibility proxy."
+    pass_reason_hi: "राशन कार्ड श्रेणी AAY, PHH या BPL दर्ज है, जो प्रारूपिक पात्रता प्रॉक्सी से मेल खाती है।"
+    fail_reason_hi: "राशन कार्ड श्रेणी प्रारूपिक पात्रता प्रॉक्सी के अनुसार AAY, PHH या BPL नहीं है।"
+  - id: area_type_known
+    field: area_type
+    condition:
+      "in": [{ "var": "area_type" }, ["rural", "urban"]]
+    pass_reason_en: "Residence area type is recorded as rural or urban so the applicable eligibility criterion can be selected."
+    fail_reason_en: "Residence area type is not recorded as rural or urban."
+    pass_reason_hi: "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज है, ताकि लागू पात्रता मानदंड चुना जा सके।"
+    fail_reason_hi: "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज नहीं है।"
+  - id: household_has_member
+    field: family_size
+    condition:
+      ">=": [{ "var": "family_size" }, 1]
+    pass_reason_en: "Household size is recorded as at least one member; PM-JAY does not cap family size."
+    fail_reason_en: "Household size is recorded as zero or an invalid value."
+    pass_reason_hi: "परिवार का आकार कम से कम एक सदस्य दर्ज है; पीएम-जय में परिवार के आकार की कोई सीमा नहीं है।"
+    fail_reason_hi: "परिवार का आकार शून्य या अमान्य दर्ज है।"
+  - id: district_recorded
+    field: district
+    condition:
+      "!=": [{ "var": "district" }, ""]
+    pass_reason_en: "District is recorded so empanelled hospitals can be located for the action plan."
+    fail_reason_en: "District is blank."
+    pass_reason_hi: "ज़िला दर्ज है, ताकि कार्ययोजना के लिए सूचीबद्ध अस्पताल खोजे जा सकें।"
+    fail_reason_hi: "ज़िला रिक्त है।"
+required_documents:
+  - id: ration_card
+    name_en: "Ration card"
+    name_hi: "राशन कार्ड"
+    mandatory: true
+    note: "Used only to match the draft eligibility proxy. Do not upload it to YojanaSetu."
+  - id: identity_proof
+    name_en: "Identity proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: pmjay_card
+    name_en: "PM-JAY e-card or beneficiary identification"
+    name_hi: "पीएम-जय ई-कार्ड या लाभार्थी पहचान"
+    mandatory: false
+    note: "Create or check it only through the official PM-JAY portal or an authorised empanelled-hospital desk."
+application_steps:
+  online:
+    - "Open the official PM-JAY portal at https://pmjay.gov.in/ and check the beneficiary-list link shown there."
+    - "Follow the portal's process to create or download the Ayushman card and keep the reference number issued."
+    - "Use the official portal to find empanelled hospitals; YojanaSetu does not submit applications or book treatment."
+  offline:
+    - "Visit the Ayushman Mitra desk at an empanelled hospital or a designated Common Service Centre for help with beneficiary verification."
+    - "Ask for a written acknowledgement and never share an OTP or pay a fee to create the card."
+official_url: "https://pmjay.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current beneficiary-drive or card-creation dates."
+source_url: "https://pmjay.gov.in/"
+last_verified: "2026-12-28"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to create or use a PM-JAY card. Treatment under PM-JAY is cashless at empanelled hospitals for covered services; verify any charge with the hospital and the official portal before paying."
+test_cases:
+  - name: "PHH family in a rural district is eligible"
+    profile:
+      ration_card_type: PHH
+      area_type: rural
+      family_size: 4
+      district: "Lucknow"
+    expected_status: ELIGIBLE
+  - name: "Exact boundary with single-member AAY household in an urban district is eligible"
+    profile:
+      ration_card_type: AAY
+      area_type: urban
+      family_size: 1
+      district: "Kanpur Nagar"
+    expected_status: ELIGIBLE
+  - name: "Missing district returns LIKELY"
+    profile:
+      ration_card_type: BPL
+      area_type: rural
+      family_size: 3
+    expected_status: LIKELY
+    expected_missing_fields: ["district"]
+  - name: "Missing ration card returns NEED_MORE_INFO"
+    profile:
+      area_type: rural
+      family_size: 4
+      district: "Varanasi"
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["ration_card_type"]
+  - name: "APL ration card is not eligible"
+    profile:
+      ration_card_type: APL
+      area_type: rural
+      family_size: 4
+      district: "Lucknow"
+    expected_status: NOT_ELIGIBLE
+  - name: "Unknown area type is treated as missing and returns NEED_MORE_INFO"
+    profile:
+      ration_card_type: PHH
+      area_type: unknown
+      family_size: 4
+      district: "Lucknow"
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["area_type"]
+  - name: "Empty profile returns NEED_MORE_INFO with all fields missing"
+    profile: {}
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["area_type", "district", "family_size", "ration_card_type"]

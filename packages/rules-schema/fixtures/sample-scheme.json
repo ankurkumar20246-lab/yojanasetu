@@ -127,7 +127,7 @@
   "safety_note": "This is a synthetic schema fixture, not a government scheme. Never share Aadhaar numbers, OTPs, bank account numbers, or money. Apply only through an official government portal or office that you have verified independently.",
   "test_cases": [
     {
-      "name": "All fixture rules pass, but the unverified record yields LIKELY",
+      "name": "All fixture rules pass; needs_verification stays true as metadata",
       "profile": {
         "age": 35,
         "occupation": "farmer",
@@ -135,7 +135,7 @@
         "land_holding_hectares": 1.5,
         "has_bank_account": true
       },
-      "expected_status": "LIKELY"
+      "expected_status": "ELIGIBLE"
     },
     {
       "name": "Exact boundary values pass: age 18, income 200000, land 2 hectares",
@@ -146,7 +146,7 @@
         "land_holding_hectares": 2,
         "has_bank_account": true
       },
-      "expected_status": "LIKELY"
+      "expected_status": "ELIGIBLE"
     },
     {
       "name": "Missing land holding returns NEED_MORE_INFO",

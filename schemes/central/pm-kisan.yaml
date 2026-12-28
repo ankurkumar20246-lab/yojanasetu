@@ -1,0 +1,154 @@
+id: pm-kisan
+slug: pm-kisan
+version: 1.0.0
+level: central
+state: ALL
+category: farmer
+title:
+  en: "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)"
+  hi: "प्रधानमंत्री किसान सम्मान निधि (पीएम-किसान)"
+summary:
+  en: "Income support for landholding farmer families, paid in instalments directly to bank accounts, subject to the exclusions in the official scheme guidelines."
+  hi: "भूमिधारक किसान परिवारों के लिए आय सहायता, जो आधिकारिक योजना दिशानिर्देशों में दिए गए अपवादों के अधीन किस्तों में सीधे बैंक खातों में दी जाती है।"
+benefit_summary:
+  en: "Income support of INR 6,000 per year in three four-monthly instalments of INR 2,000 each, credited by direct benefit transfer."
+  hi: "प्रति वर्ष ₹6,000 की आय सहायता, चार-चार महीने पर ₹2,000 की तीन किस्तों में, प्रत्यक्ष लाभ अंतरण द्वारा दी जाती है।"
+who_is_it_for:
+  en: "Adult landholding farmer families with cultivable land and a bank account enabled for direct benefit transfer, subject to the official exclusions. This draft checks only core profile fields; document-level exclusions such as income-tax payers and institutional landholders must be verified separately."
+  hi: "वयस्क भूमिधारक किसान परिवार, जिनके पास कृषि योग्य भूमि और प्रत्यक्ष लाभ अंतरण के लिए सक्षम बैंक खाता है, आधिकारिक अपवादों के अधीन। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; आयकर दाता और संस्थागत भूमिधारक जैसे दस्तावेज़-स्तरीय अपवाद अलग से सत्यापित करने होंगे।"
+estimated_annual_benefit_inr: 6000
+benefit_type: cash_dbt
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - ">=": [{ "var": "age" }, 18]
+    - "==": [{ "var": "occupation" }, "farmer"]
+    - ">": [{ "var": "land_holding_hectares" }, 0]
+    - "==": [{ "var": "has_bank_account" }, true]
+    - "==": [{ "var": "is_dbt_enabled" }, true]
+rule_clauses:
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: occupation_farmer
+    field: occupation
+    condition:
+      "==": [{ "var": "occupation" }, "farmer"]
+    pass_reason_en: "Applicant's occupation is recorded as farmer."
+    fail_reason_en: "Applicant's occupation is not recorded as farmer."
+    pass_reason_hi: "आवेदक का व्यवसाय किसान दर्ज है।"
+    fail_reason_hi: "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+  - id: cultivable_land
+    field: land_holding_hectares
+    condition:
+      ">": [{ "var": "land_holding_hectares" }, 0]
+    pass_reason_en: "Applicant's recorded land holding is greater than zero hectares."
+    fail_reason_en: "Recorded land holding is zero hectares, so the applicant is not a landholding farmer."
+    pass_reason_hi: "आवेदक की दर्ज कृषि भूमि शून्य हेक्टेयर से अधिक है।"
+    fail_reason_hi: "दर्ज कृषि भूमि शून्य हेक्टेयर है, इसलिए आवेदक भूमिधारक किसान नहीं है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for direct benefit transfer."
+    fail_reason_en: "Applicant does not have a bank account for direct benefit transfer."
+    pass_reason_hi: "प्रत्यक्ष लाभ अंतरण के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "प्रत्यक्ष लाभ अंतरण के लिए आवेदक का बैंक खाता नहीं है।"
+  - id: dbt_enabled
+    field: is_dbt_enabled
+    condition:
+      "==": [{ "var": "is_dbt_enabled" }, true]
+    pass_reason_en: "Applicant's bank account is enabled for direct benefit transfer."
+    fail_reason_en: "Applicant's bank account is not enabled for direct benefit transfer."
+    pass_reason_hi: "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।"
+    fail_reason_hi: "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+required_documents:
+  - id: land_record
+    name_en: "Land ownership or cultivation record"
+    name_hi: "भूमि स्वामित्व या कृषि अभिलेख"
+    mandatory: true
+    note: "Used by the official agency to confirm landholding status. Do not upload identity or bank numbers to YojanaSetu."
+  - id: identity_proof
+    name_en: "Identity proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+application_steps:
+  online:
+    - "Open the official PM-KISAN portal at https://pmkisan.gov.in/ and use only the links shown there."
+    - "Complete the enrolment or e-KYC steps requested by the portal and keep the acknowledgement or reference number it issues."
+    - "Check instalment and bank-seeding status on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Visit the local revenue office or Common Service Centre named in the official guidelines for help with enrolment or e-KYC."
+    - "Ask for a written acknowledgement and verify every entry before submission."
+official_url: "https://pmkisan.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current enrolment and e-KYC dates."
+source_url: "https://pmkisan.gov.in/"
+last_verified: "2026-12-28"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply. PM-KISAN never asks for a fee to release an instalment. Apply or check status only through the official portal or a government office you have independently verified."
+test_cases:
+  - name: "Farmer with land and DBT-ready bank account is eligible"
+    profile:
+      age: 35
+      occupation: farmer
+      land_holding_hectares: 1.2
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Exact age boundary of 18 passes"
+    profile:
+      age: 18
+      occupation: farmer
+      land_holding_hectares: 0.4
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Missing DBT flag returns LIKELY"
+    profile:
+      age: 40
+      occupation: farmer
+      land_holding_hectares: 1.0
+      has_bank_account: true
+    expected_status: LIKELY
+    expected_missing_fields: ["is_dbt_enabled"]
+  - name: "Missing land holding returns NEED_MORE_INFO"
+    profile:
+      age: 45
+      occupation: farmer
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["land_holding_hectares"]
+  - name: "Salaried applicant is not eligible"
+    profile:
+      age: 35
+      occupation: salaried
+      land_holding_hectares: 1.0
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Zero land holding is not eligible"
+    profile:
+      age: 35
+      occupation: farmer
+      land_holding_hectares: 0
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Empty profile returns NEED_MORE_INFO with all fields missing"
+    profile: {}
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["age", "has_bank_account", "is_dbt_enabled", "land_holding_hectares", "occupation"]

@@ -23,7 +23,7 @@ Qualitative planning register for Phase 0. Ratings are working judgements, not m
 - Enforce the 180-day policy in CI and loaders: `last_verified` older than 180 days marks a record stale, excludes it from verified counts, and forces a visible stale notice. At 151-180 days the record enters the re-verification queue.
 - Require `source_url`, `official_url`, `owner`, `version`, `safety_note`, and at least five embedded QA cases for every record; schema validation rejects incomplete records.
 - Run the Change Monitor against approved official sources with content hashing and diff summaries. Alerts create review tasks and never auto-merge or auto-bump `last_verified`.
-- Keep `needs_verification: true` until a second reviewer reads the official source. Rules that pass on an unverified record produce `LIKELY`, not `ELIGIBLE`. No route may bypass the engine to show an "eligible" label.
+- Keep `needs_verification: true` until a second reviewer reads the official source. The flag is copied onto every result and must drive a visible provisional-data warning and verification prompt; it does not replace the deterministic rule status. No route may bypass the engine to show an "eligible" label, and seeded drafts must not be published as verified facts.
 - Show `last_verified`, the official link, and the scheme version wherever a result is shown. Release snapshots are versioned in Git, so a faulty update can be reverted.
 - Add regression QA cases with every rule change; changing a rule without a failing-then-passing vector blocks merge.
 

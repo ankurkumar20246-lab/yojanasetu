@@ -94,12 +94,12 @@ flowchart LR
 
 - **One rule format.** `eligibility_rules` and clause `condition` values are pure JSON Logic objects. No arbitrary JavaScript, Python, time-dependent logic, randomness, or I/O is allowed.
 - **One operator subset.** Python and TypeScript implement the same documented operators with the same coercion rules. An operator unavailable in both engines cannot be used in scheme data.
-- **Missing data is explicit.** Before evaluating a clause, the engine checks whether its `field` is present and non-null. Missing fields are reported in `missing_fields`; they are never silently treated as zero or false.
-- **One result contract.** Both engines emit `evaluation-result.schema.json`. `confidence` is a deterministic completeness/coverage score, never a model probability.
-- **One status table.** `NEED_MORE_INFO`, `NOT_ELIGIBLE`, `LIKELY`, and `ELIGIBLE` follow the semantics in `packages/rules-schema/README.md`. `LIKELY` is also the outcome when all rules pass on a record with `needs_verification: true`.
-- **One shared corpus.** Phase 1 introduces golden vectors derived from embedded scheme QA cases and runs them against both engines in CI. Any difference fails the build.
+- **Missing data is explicit.** Before evaluating a clause, the engine treats an absent, `null`, `"unknown"`, or `"UNKNOWN"` field as `MISSING`. Missing fields are reported in `missing_fields`; they are never silently treated as zero or false. Comparisons with missing operands return `MISSING`, and `and`/`or` use strong Kleene three-valued logic.
+- **One result contract.** Both engines emit `evaluation-result.schema.json`. `confidence` is a deterministic completeness/coverage score, never a model probability. `needs_verification` is copied metadata and does not change status.
+- **One status table.** `NOT_ELIGIBLE` (any clause fails) takes precedence; otherwise all `PASS` is `ELIGIBLE` with confidence `1.0`; otherwise at least 70% passed with only secondary/readiness fields missing is `LIKELY`, else `NEED_MORE_INFO`. Confidence is passed/total rounded half-up to two decimals. See ADR-007.
+- **One shared corpus.** The Phase 1 engines evaluate every embedded scheme QA case in Python and TypeScript. A Vitest parity test compares every `(scheme, test_case)` pair in `en` and `hi`; any difference fails the build.
 
-The exact precedence for compound rules that mix `and`, `or`, and missing values is deliberately left to Phase 1, where it will be specified once and pinned by shared vectors.
+The tri-state precedence, zero-coercion rules, and keyword-level operator semantics are pinned by ADR-007 and shared Python/TypeScript tests.
 
 ## Trust boundaries and privacy
 

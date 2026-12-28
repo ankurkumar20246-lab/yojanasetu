@@ -27,7 +27,7 @@ This directory holds Rules-as-Code YAML records for **Uttar Pradesh state scheme
 - `eligibility_rules` is the only source of eligibility truth: a pure JSON Logic object over profile fields. Language models, translation services, and RAG output never decide eligibility.
 - `rule_clauses` explain outcomes atomically. Each clause tests one profile `field`; its condition must reference that field, and evaluators check for a missing or null value before evaluating. The conjunction of clauses must be logically equivalent to `eligibility_rules`.
 - Use only the JSON Logic operator subset implemented identically in the Python and TypeScript engines.
-- Include at least five `test_cases`: all-rules-pass (use `LIKELY` while the record is unverified), an exact boundary value, a missing-field case with `expected_missing_fields`, and at least two ineligible variations. Profiles must pass `profile.schema.json`.
+- Include at least five `test_cases`: all-rules-pass (`ELIGIBLE`), an exact boundary value, a non-secondary missing-field case (`NEED_MORE_INFO` with `expected_missing_fields`), a readiness-only gap (`LIKELY` where applicable), and at least two ineligible variations (`NOT_ELIGIBLE`). Keep `needs_verification: true` until review; it is copied as a provisional-data warning and does not change the status. Profiles must pass `profile.schema.json`.
 - Add or update a test case whenever a rule changes.
 
 ## Citation rules

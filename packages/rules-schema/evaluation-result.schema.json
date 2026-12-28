@@ -29,7 +29,7 @@
     "status": {
       "type": "string",
       "enum": ["ELIGIBLE", "LIKELY", "NOT_ELIGIBLE", "NEED_MORE_INFO"],
-      "description": "Deterministic outcome. NEED_MORE_INFO when required fields are absent and no clause has conclusively failed; NOT_ELIGIBLE when a required clause fails; LIKELY when every clause passes but the scheme record has needs_verification=true; ELIGIBLE when every clause passes on a verified record. Phase 1 pins exact precedence for compound rules."
+      "description": "Deterministic outcome. NOT_ELIGIBLE when any required clause fails, even if other clauses are missing; ELIGIBLE when every clause passes, with confidence 1.0; otherwise NEED_MORE_INFO, except LIKELY when at least 70% of clauses passed and every missing field is a secondary/readiness field (has_bank_account, is_dbt_enabled, district). needs_verification is copied metadata and does not change status."
     },
     "confidence": {
       "type": "number",
@@ -59,7 +59,7 @@
         "$ref": "#/$defs/profileField"
       },
       "uniqueItems": true,
-      "description": "Profile fields required to decide the rule that were absent or null. Order is deterministic."
+      "description": "Sorted, deduplicated profile fields whose value was absent, null, 'unknown', or 'UNKNOWN' when a clause was evaluated as MISSING."
     },
     "estimated_annual_benefit_inr": {
       "type": ["number", "null"],
@@ -84,7 +84,7 @@
     },
     "needs_verification": {
       "type": "boolean",
-      "description": "Copied from the evaluated scheme record. True means the result is provisional and LIKELY rather than ELIGIBLE."
+      "description": "Copied from the evaluated scheme record. True means the scheme facts, translations, URLs, or rules are still provisional and must be reviewed before production use; it does not change deterministic status."
     }
   },
   "$defs": {

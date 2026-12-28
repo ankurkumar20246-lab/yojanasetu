@@ -24,7 +24,7 @@ Canonical data contracts, language registry, fixtures, and validation tests for 
 
 - Eligibility truth is `eligibility_rules`, a pure JSON Logic object. Language models, RAG, and translation output never feed eligibility.
 - `rule_clauses` explain the result. Each clause tests exactly one profile `field` with a JSON Logic `condition`; evaluators check that the field is present and non-null before evaluating. Reasons are reviewed text (`pass_reason_en`, `fail_reason_en`, `pass_reason_hi`, `fail_reason_hi`).
-- Clause conditions must be logically equivalent to `eligibility_rules`. The Phase 1 validator will enforce this and run the embedded QA cases.
+- Clause conditions must be logically equivalent to `eligibility_rules`. Both Phase 1 engines evaluate the clauses, and every embedded QA case is checked by Python, TypeScript, and the cross-language parity test.
 - `test_cases.profile` embeds the same strict, non-PII profile shape as `profile.schema.json` so each scheme file validates on its own. A contract test keeps the field sets in sync.
 - Every fact, URL, amount, helpline, and deadline must come from the official source cited in `source_url`. Anything uncertain stays `needs_verification: true`.
 
@@ -32,12 +32,12 @@ Canonical data contracts, language registry, fixtures, and validation tests for 
 
 | Status | Meaning |
 | --- | --- |
-| `NEED_MORE_INFO` | A field required by an unresolved rule is missing or null, and no clause has conclusively failed |
-| `NOT_ELIGIBLE` | At least one required clause conclusively fails |
-| `LIKELY` | Every clause passes, but the scheme record has `needs_verification: true` |
-| `ELIGIBLE` | Every clause passes on a verified record (`needs_verification: false`) |
+| `NOT_ELIGIBLE` | At least one required clause conclusively fails; this takes precedence even when other clauses are `MISSING` |
+| `ELIGIBLE` | Every clause passes; `confidence` is `1.0` |
+| `LIKELY` | No clause failed, at least one clause is `MISSING`, at least 70% of clauses passed, and every missing field is a secondary/readiness field (`has_bank_account`, `is_dbt_enabled`, or `district`); `confidence` is passed/total rounded half-up to two decimals |
+| `NEED_MORE_INFO` | No clause failed, at least one clause is `MISSING`, and the `LIKELY` conditions are not met; `confidence` is passed/total rounded half-up to two decimals |
 
-`confidence` is a deterministic completeness and coverage score from the rules engine, not a model probability. Phase 1 must freeze the exact precedence for compound rules containing both `and` and `or`, then cover it with shared Python/TypeScript golden vectors.
+`needs_verification` is copied onto every result as a provisional-data warning and never changes the deterministic status. `confidence` is a deterministic completeness and coverage score from the rules engine, not a model probability. The zero-coercion tri-state semantics are pinned in ADR-007 and implemented identically in Python and TypeScript; shared vectors cover every seeded QA case in `en` and `hi`.
 
 ## Language registry
 

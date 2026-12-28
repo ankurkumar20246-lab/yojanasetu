@@ -147,7 +147,7 @@
     },
     "needs_verification": {
       "type": "boolean",
-      "description": "True while any fact, translation, URL, or rule is unreviewed or uncertain. Passing rules on an unverified record yields LIKELY, not ELIGIBLE."
+      "description": "True while any fact, translation, URL, or rule is unreviewed or uncertain. Copied to the evaluation result as a provisional-data warning; it does not change deterministic eligibility status."
     },
     "safety_note": {
       "$ref": "#/$defs/nonEmptyString",

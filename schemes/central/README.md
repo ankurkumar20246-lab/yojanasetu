@@ -25,7 +25,7 @@ This directory holds Rules-as-Code YAML records for **Central Government schemes
 - `eligibility_rules` is the only source of eligibility truth and must be a pure JSON Logic object over profile fields. No prose rules, no runtime code, no time or randomness, no external data, no language-model judgment.
 - `rule_clauses` are atomic explanations over one profile field each. Each clause's `field` must appear in its `condition`; the evaluator checks for missing/null fields before evaluating it. The conjunction of clause conditions must be logically equivalent to `eligibility_rules`.
 - Only use the cross-language JSON Logic operator subset approved for both evaluators. If an operator is not implemented identically in Python and TypeScript, it cannot be used.
-- Provide at least five `test_cases` covering: a fully eligible profile (or `LIKELY` when the record is unverified), an exact boundary value, missing information (`NEED_MORE_INFO` with `expected_missing_fields`), and at least two ineligible variations. Profiles must contain only the non-PII fields in `profile.schema.json`.
+- Provide at least five `test_cases` covering: a fully eligible profile (`ELIGIBLE`), an exact boundary value, missing information (`NEED_MORE_INFO` with `expected_missing_fields`), a readiness-only gap (`LIKELY` where applicable), and at least two ineligible variations (`NOT_ELIGIBLE`). Keep `needs_verification: true` until review; it is copied as a provisional-data warning and does not change the status. Profiles must contain only the non-PII fields in `profile.schema.json`.
 - A contributor changing a rule must add or update a test case that fails on the old rule.
 
 ## Citation rules

@@ -1,0 +1,184 @@
+id: up-kanya-sumangala
+slug: up-kanya-sumangala
+version: 1.0.0
+level: state
+state: UP
+category: women
+title:
+  en: "Mukhyamantri Kanya Sumangala Yojana"
+  hi: "मुख्यमंत्री कन्या सुमंगला योजना"
+summary:
+  en: "Conditional cash assistance for girl children in Uttar Pradesh, paid in stages from birth through education, subject to family income and other official conditions."
+  hi: "उत्तर प्रदेश में बालिकाओं के लिए सशर्त नकद सहायता, जो जन्म से शिक्षा तक चरणों में दी जाती है, पारिवारिक आय और अन्य आधिकारिक शर्तों के अधीन।"
+benefit_summary:
+  en: "Stage-wise DBT assistance across the scheme's milestones. The total amount and stage-wise amounts are intentionally left unestimated here until they are verified against the current official order."
+  hi: "योजना के चरणों के अनुसार प्रत्यक्ष लाभ अंतरण सहायता। कुल राशि और चरण-वार राशि को यहाँ जानबूझकर अनुमानित नहीं किया गया है, जब तक वर्तमान आधिकारिक आदेश से सत्यापन न हो।"
+who_is_it_for:
+  en: "Girl children up to 25 years of age in families residing in Uttar Pradesh with annual household income up to INR 3,00,000, subject to official conditions on the number of daughters and other exclusions. The number of daughters is not stored in the non-PII profile and must be verified separately."
+  hi: "उत्तर प्रदेश में रहने वाले परिवारों की 25 वर्ष तक की बालिकाएँ, जिनकी वार्षिक पारिवारिक आय ₹3,00,000 तक है, बेटियों की संख्या और अन्य अपवादों की आधिकारिक शर्तों के अधीन। बेटियों की संख्या गैर-व्यक्तिगत प्रोफ़ाइल में संग्रहीत नहीं होती और अलग से सत्यापित करनी होगी।"
+estimated_annual_benefit_inr: null
+benefit_type: cash_dbt
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "gender" }, "female"]
+    - "==": [{ "var": "state" }, "UP"]
+    - "<=": [{ "var": "annual_income_inr" }, 300000]
+    - "<=": [{ "var": "age" }, 25]
+    - "==": [{ "var": "has_bank_account" }, true]
+    - "==": [{ "var": "is_dbt_enabled" }, true]
+rule_clauses:
+  - id: girl_child
+    field: gender
+    condition:
+      "==": [{ "var": "gender" }, "female"]
+    pass_reason_en: "Applicant is recorded as female, matching the girl-child scope of the scheme."
+    fail_reason_en: "Applicant is not recorded as female."
+    pass_reason_hi: "आवेदक स्त्री दर्ज है, जो योजना के बालिका-वर्ग के दायरे से मेल खाता है।"
+    fail_reason_hi: "आवेदक स्त्री दर्ज नहीं है।"
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Applicant's family state is recorded as Uttar Pradesh."
+    fail_reason_en: "Applicant's family state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "आवेदक के परिवार का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "आवेदक के परिवार का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: income_up_to_3_lakh
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 300000]
+    pass_reason_en: "Annual household income is INR 3,00,000 or less."
+    fail_reason_en: "Annual household income is above INR 3,00,000."
+    pass_reason_hi: "वार्षिक पारिवारिक आय ₹3,00,000 या उससे कम है।"
+    fail_reason_hi: "वार्षिक पारिवारिक आय ₹3,00,000 से अधिक है।"
+  - id: age_up_to_25
+    field: age
+    condition:
+      "<=": [{ "var": "age" }, 25]
+    pass_reason_en: "Applicant is 25 years of age or younger, within the draft age scope."
+    fail_reason_en: "Applicant is older than 25 years of age."
+    pass_reason_hi: "आवेदक की आयु 25 वर्ष या उससे कम है, जो प्रारूपिक आयु-सीमा के भीतर है।"
+    fail_reason_hi: "आवेदक की आयु 25 वर्ष से अधिक है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant or permitted guardian has a bank account for direct benefit transfer."
+    fail_reason_en: "Applicant or permitted guardian does not have a bank account for direct benefit transfer."
+    pass_reason_hi: "प्रत्यक्ष लाभ अंतरण के लिए आवेदक या अनुमत अभिभावक का बैंक खाता है।"
+    fail_reason_hi: "प्रत्यक्ष लाभ अंतरण के लिए आवेदक या अनुमत अभिभावक का बैंक खाता नहीं है।"
+  - id: dbt_enabled
+    field: is_dbt_enabled
+    condition:
+      "==": [{ "var": "is_dbt_enabled" }, true]
+    pass_reason_en: "The bank account is enabled for direct benefit transfer."
+    fail_reason_en: "The bank account is not enabled for direct benefit transfer."
+    pass_reason_hi: "बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।"
+    fail_reason_hi: "बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+required_documents:
+  - id: birth_certificate
+    name_en: "Birth certificate of the girl child"
+    name_hi: "बालिका का जन्म प्रमाण पत्र"
+    mandatory: true
+    note: "Used by the official agency to verify birth and age. Do not upload it to YojanaSetu."
+  - id: residence_proof
+    name_en: "Proof of family residence in Uttar Pradesh"
+    name_hi: "उत्तर प्रदेश में परिवार के निवास का प्रमाण"
+    mandatory: true
+    note: null
+  - id: income_certificate
+    name_en: "Family income certificate"
+    name_hi: "परिवार का आय प्रमाण पत्र"
+    mandatory: true
+    note: "The official office may verify the certificate with the issuing authority."
+  - id: bank_passbook
+    name_en: "Bank account passbook of the girl child or permitted guardian"
+    name_hi: "बालिका या अनुमत अभिभावक का बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+  - id: school_record
+    name_en: "School or institution verification record for the relevant stage"
+    name_hi: "संबंधित चरण के लिए विद्यालय या संस्थान का सत्यापन अभिलेख"
+    mandatory: false
+    note: "Required at education-linked stages as stated on the official portal."
+application_steps:
+  online:
+    - "Open the official Kanya Sumangala portal at https://mksy.up.gov.in/ and use only the registration or status links shown there."
+    - "Complete the stage-appropriate registration on the official portal and keep the acknowledgement or application number."
+    - "Check the application status and next stage on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Visit the designated Anganwadi centre or Women and Child Development office named on the official portal for help with registration."
+    - "Ask for a written acknowledgement and confirm that the bank account belongs to the permitted beneficiary or guardian."
+official_url: "https://mksy.up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current registration and verification dates."
+source_url: "https://mksy.up.gov.in/"
+last_verified: "2026-12-28"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to register or receive an instalment. The scheme does not require a fee to release a stage payment. Verify any SMS or call through the official portal or the local Women and Child Development office."
+test_cases:
+  - name: "Girl child in a UP family within the income limit is eligible"
+    profile:
+      gender: female
+      state: UP
+      annual_income_inr: 200000
+      age: 10
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Exact boundaries of age 25 and income 300000 pass"
+    profile:
+      gender: female
+      state: UP
+      annual_income_inr: 300000
+      age: 25
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank account returns LIKELY"
+    profile:
+      gender: female
+      state: UP
+      annual_income_inr: 250000
+      age: 8
+      is_dbt_enabled: true
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing gender returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      annual_income_inr: 200000
+      age: 9
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["gender"]
+  - name: "Male applicant is outside the girl-child scope"
+    profile:
+      gender: male
+      state: UP
+      annual_income_inr: 200000
+      age: 10
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Household income above INR 3 lakh is not eligible"
+    profile:
+      gender: female
+      state: UP
+      annual_income_inr: 350000
+      age: 10
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant older than 25 is not eligible"
+    profile:
+      gender: female
+      state: UP
+      annual_income_inr: 200000
+      age: 26
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE

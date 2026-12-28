@@ -1,0 +1,189 @@
+id: up-post-matric-scholarship
+slug: up-post-matric-scholarship
+version: 1.0.0
+level: state
+state: UP
+category: student
+title:
+  en: "Uttar Pradesh Post-Matric Scholarship"
+  hi: "उत्तर प्रदेश पोस्ट-मैट्रिक छात्रवृत्ति"
+summary:
+  en: "Scholarship and fee-reimbursement support for students in Uttar Pradesh pursuing eligible post-matric courses; category-specific income ceilings and award amounts are set by the official scholarship portal."
+  hi: "उत्तर प्रदेश में योग्य पोस्ट-मैट्रिक पाठ्यक्रमों में अध्ययनरत विद्यार्थियों के लिए छात्रवृत्ति और शुल्क प्रतिपूर्ति सहायता; श्रेणी-विशिष्ट आय सीमा और पुरस्कार राशि आधिकारिक छात्रवृत्ति पोर्टल द्वारा निर्धारित होती है।"
+benefit_summary:
+  en: "Scholarship, maintenance, and fee-reimbursement components vary by course, institution, and category. No reliable annual amount is estimated here; check the official scholarship portal for the applicable award."
+  hi: "छात्रवृत्ति, निर्वाह भत्ता और शुल्क प्रतिपूर्ति के घटक पाठ्यक्रम, संस्थान और श्रेणी के अनुसार भिन्न होते हैं। यहाँ कोई विश्वसनीय वार्षिक राशि अनुमानित नहीं की गई है; लागू पुरस्कार राशि आधिकारिक छात्रवृत्ति पोर्टल पर देखें।"
+who_is_it_for:
+  en: "Students domiciled in Uttar Pradesh enrolled in eligible post-matric courses (Class 11-12, diploma, undergraduate, or postgraduate) whose family income falls within the category-specific ceiling. This draft uses a broad income-range proxy up to INR 2.5 lakh; the exact ceiling depends on category and must be verified."
+  hi: "उत्तर प्रदेश के अधिवासी विद्यार्थी, जो योग्य पोस्ट-मैट्रिक पाठ्यक्रमों (कक्षा 11-12, डिप्लोमा, स्नातक या स्नातकोत्तर) में अध्ययनरत हैं और जिनके परिवार की आय श्रेणी-विशिष्ट सीमा के भीतर है। यह प्रारूप ₹2.5 लाख तक की व्यापक आय-श्रेणी प्रॉक्सी का उपयोग करता है; सटीक सीमा श्रेणी पर निर्भर करती है और सत्यापित करनी होगी।"
+estimated_annual_benefit_inr: null
+benefit_type: scholarship
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - "==": [{ "var": "is_student" }, true]
+    - "in": [{ "var": "education_level" }, ["higher_secondary", "diploma", "graduate", "postgraduate"]]
+    - "in": [{ "var": "annual_income_range" }, ["below_1_lakh", "1_to_2_5_lakh"]]
+    - "==": [{ "var": "has_bank_account" }, true]
+    - "==": [{ "var": "is_dbt_enabled" }, true]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Student's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Student's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: currently_student
+    field: is_student
+    condition:
+      "==": [{ "var": "is_student" }, true]
+    pass_reason_en: "Applicant is recorded as a currently enrolled student."
+    fail_reason_en: "Applicant is not recorded as a currently enrolled student."
+    pass_reason_hi: "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज है।"
+    fail_reason_hi: "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज नहीं है।"
+  - id: post_matric_level
+    field: education_level
+    condition:
+      "in": [{ "var": "education_level" }, ["higher_secondary", "diploma", "graduate", "postgraduate"]]
+    pass_reason_en: "Education level is recorded as higher secondary, diploma, graduate, or postgraduate."
+    fail_reason_en: "Education level is not a recognised post-matric level under the draft rule."
+    pass_reason_hi: "शिक्षा स्तर उच्चतर माध्यमिक, डिप्लोमा, स्नातक या स्नातकोत्तर दर्ज है।"
+    fail_reason_hi: "शिक्षा स्तर प्रारूपिक नियम के अनुसार मान्य पोस्ट-मैट्रिक स्तर नहीं है।"
+  - id: income_within_draft_range
+    field: annual_income_range
+    condition:
+      "in": [{ "var": "annual_income_range" }, ["below_1_lakh", "1_to_2_5_lakh"]]
+    pass_reason_en: "Family income range is recorded within the draft limit of up to INR 2.5 lakh."
+    fail_reason_en: "Family income range is above the draft limit, or the category-specific ceiling must be checked."
+    pass_reason_hi: "पारिवारिक आय श्रेणी ₹2.5 लाख तक की प्रारूपिक सीमा के भीतर दर्ज है।"
+    fail_reason_hi: "पारिवारिक आय श्रेणी प्रारूपिक सीमा से अधिक है, या श्रेणी-विशिष्ट सीमा जाँचनी होगी।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Student has a bank account for scholarship disbursal."
+    fail_reason_en: "Student does not have a bank account for scholarship disbursal."
+    pass_reason_hi: "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता है।"
+    fail_reason_hi: "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता नहीं है।"
+  - id: dbt_enabled
+    field: is_dbt_enabled
+    condition:
+      "==": [{ "var": "is_dbt_enabled" }, true]
+    pass_reason_en: "Student's bank account is enabled for direct benefit transfer."
+    fail_reason_en: "Student's bank account is not enabled for direct benefit transfer."
+    pass_reason_hi: "विद्यार्थी का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।"
+    fail_reason_hi: "विद्यार्थी का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+required_documents:
+  - id: previous_marksheet
+    name_en: "Mark sheet of the last qualifying examination"
+    name_hi: "पिछली उत्तीर्ण परीक्षा की अंकतालिका"
+    mandatory: true
+    note: "Upload documents only on the official scholarship portal, never to YojanaSetu."
+  - id: fee_receipt
+    name_en: "Fee receipt or admission proof from the institution"
+    name_hi: "संस्थान से शुल्क रसीद या प्रवेश प्रमाण"
+    mandatory: true
+    note: null
+  - id: income_certificate
+    name_en: "Family income certificate"
+    name_hi: "परिवार का आय प्रमाण पत्र"
+    mandatory: true
+    note: "The official portal or institution may verify it with the issuing authority."
+  - id: domicile_certificate
+    name_en: "Uttar Pradesh domicile or residence certificate"
+    name_hi: "उत्तर प्रदेश अधिवास या निवास प्रमाण पत्र"
+    mandatory: true
+    note: null
+  - id: category_certificate
+    name_en: "Caste or category certificate, where applicable"
+    name_hi: "जाति या श्रेणी प्रमाण पत्र, जहाँ लागू हो"
+    mandatory: false
+    note: "Required only for category-specific schemes as stated on the official portal."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh scholarship portal at https://scholarship.up.gov.in/ and use only the fresh or renewal registration links shown there."
+    - "Complete registration and upload documents only on the official portal, then keep the registration number and acknowledgement."
+    - "Track verification and payment status on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Contact the scholarship cell of the recognised institution or the district social welfare office named on the official portal for help with registration or correction."
+    - "Ask for a written acknowledgement and confirm that the bank account is in the student's name as required by the official scheme."
+official_url: "https://scholarship.up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current fresh and renewal registration dates."
+source_url: "https://scholarship.up.gov.in/"
+last_verified: "2026-12-28"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a scholarship. Upload documents only on the official scholarship portal and verify any link or message through the institution or the portal before acting on it."
+test_cases:
+  - name: "UP postgraduate student within the income range is eligible"
+    profile:
+      state: UP
+      is_student: true
+      education_level: postgraduate
+      annual_income_range: "1_to_2_5_lakh"
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Boundary post-matric level and income range pass"
+    profile:
+      state: UP
+      is_student: true
+      education_level: higher_secondary
+      annual_income_range: "1_to_2_5_lakh"
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank account returns LIKELY"
+    profile:
+      state: UP
+      is_student: true
+      education_level: diploma
+      annual_income_range: below_1_lakh
+      is_dbt_enabled: true
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing student flag returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      education_level: graduate
+      annual_income_range: "1_to_2_5_lakh"
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["is_student"]
+  - name: "Applicant who is not a student is not eligible"
+    profile:
+      state: UP
+      is_student: false
+      education_level: graduate
+      annual_income_range: below_1_lakh
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft range is not eligible"
+    profile:
+      state: UP
+      is_student: true
+      education_level: graduate
+      annual_income_range: above_8_lakh
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Student outside Uttar Pradesh is not eligible"
+    profile:
+      state: MH
+      is_student: true
+      education_level: graduate
+      annual_income_range: below_1_lakh
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
