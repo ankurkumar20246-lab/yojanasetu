@@ -7,7 +7,7 @@ rules mirrored in ``packages/rules-engine-ts/src/json_logic.ts``.
 from __future__ import annotations
 
 import math
-from typing import Mapping
+from collections.abc import Mapping
 
 OPERATORS = frozenset(
     {"and", "or", "!", "==", "!=", "<", "<=", ">", ">=", "in", "var"}

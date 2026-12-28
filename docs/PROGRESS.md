@@ -1,10 +1,10 @@
 # Progress tracker
 
-**Current phase:** Phase 1 complete
-**Next phase:** Phase 2, not started
+**Current phase:** Phase 2 complete
+**Next phase:** Phase 3, not started
 **Last updated:** 2026-12-28
 
-Only Phases 0 and 1 are approved by this document. Scopes for Phases 2-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
+Only Phases 0, 1, and 2 are approved by this document. Scopes for Phases 3-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
 
 ## Phase tracker
 
@@ -12,11 +12,11 @@ Only Phases 0 and 1 are approved by this document. Scopes for Phases 2-7 are pla
 | --- | --- | --- | --- |
 | **0** | Foundation and canonical contracts | **Complete** | Monorepo scaffold; Draft 2020-12 schemas; language registry; fixtures; 5/5 contract tests passing; architecture, ADR, privacy, risk, and progress docs; single Phase 0 commit |
 | **1** | Deterministic rules core | **Complete** | Tri-state zero-coercion spec pinned in ADR-007; Python and TypeScript evaluators agree on every seeded `(scheme, test_case)` pair in `en` and `hi`; five validated Central/UP YAML seeds with 35 QA cases; Python, TypeScript, parity, and build gates green |
-| **2** | Scheme data pipeline and initial seed | Not started | YAML loader plus CI gates for schema, QA, citation fields, and 180-day freshness; reviewed seed records for Central and Uttar Pradesh with owners and verification dates |
-| **3** | Offline PWA foundation and intake | Not started | Installable offline PWA shell; encrypted Dexie storage; non-PII guided intake; bundled scheme snapshot; en/hi/ta interface; one-tap deletion with automated tests |
+| **2** | Backend API, persistence, and adapters | **Complete** | FastAPI `/api/v1` catalog, evaluation, intake, explain, voice, feedback, help-center, and analytics endpoints; SQLAlchemy 2.0 SQLite/PostgreSQL models with Alembic `0001_initial`; idempotent UP help-center seed; mock-first BHASHINI/LLM adapters with clean deterministic fallbacks; zero-PII persistence, security headers, and rate limiter; integration tests, OpenAPI export, and lint gates green |
+| **3** | React frontend and offline PWA foundation | Not started | Installable offline PWA shell; encrypted Dexie storage; non-PII guided intake; bundled scheme snapshot; en/hi/ta interface; optional API client that degrades to the local rules engine; one-tap deletion with automated tests |
 | **4** | Discovery, explainability, and action plan | Not started | Ranked matches; passed/failed reasons; missing-field prompts; document checklists and application steps; benefit stacking and conflict display; print-safe views |
 | **5** | Voice and multilingual access | Not started | Voice intake and read-aloud with browser fallback; opt-in BHASHINI adapter; lazy loading for non-core languages; verified right-to-left layouts for `ks`, `sd`, `ur` |
-| **6** | Optional backend, assistive extraction, and change monitor | Not started | FastAPI catalog/evaluation endpoints; PostgreSQL, Redis, and Celery Compose stack; consent-gated candidate extraction with confirmation; change-monitor review queue; no PII in logs |
+| **6** | Containers, CI, and change monitor | Not started | PostgreSQL, Redis, and Celery Compose stack under `infra/`; CI gates for schema, parity, API tests, and 180-day freshness; change-monitor review queue |
 | **7** | Hardening, accessibility, security, and release | Not started | WCAG 2.2 AA audit; low-end Android performance budgets met; privacy and legal review; threat model and incident runbook; end-to-end tests; license selected; release checklist signed off |
 
 ## Phase 0 completion evidence
@@ -108,21 +108,93 @@ docs/PROGRESS.md
 docs/RISKS.md
 ```
 
-## Phase 2 entry criteria
+## Phase 2 completion evidence
 
-Phase 2 (scheme data pipeline and initial seed) does not begin until every item below is true and recorded in the review thread or issue tracker.
+- **Scope:** FastAPI backend, SQLAlchemy 2.0 persistence (SQLite default, PostgreSQL opt-in), Alembic migrations, mock-first BHASHINI and LLM adapters, privacy-preserving aggregate metrics, zero-PII feedback and help-center storage, middleware, integration tests, OpenAPI export, and documentation. ADR-008 through ADR-011 record the Phase 2 decisions.
+- **Application:** `apps/api/app/main.py` exposes `create_app(settings, schemes, bhashini_adapter, llm_adapter)` with typed `AppContext` state, lifespan engine disposal, sanitized 422 validation errors (rejected values are never echoed), optional Sentry initialization only when `SENTRY_DSN` is set and `sentry_sdk` is installed, and CORS -> security headers -> rate limit -> routes middleware ordering.
+- **Endpoints under `/api/v1` (13 operations):** `GET /health`, `GET /languages`, `GET /schemes`, `GET /schemes/{slug}`, `POST /evaluate`, `POST /intake/extract`, `POST /explain`, `POST /voice/asr`, `POST /voice/tts`, `POST /voice/translate`, `POST /feedback`, `GET /help-centers`, and `GET /analytics/summary`. The exported contract is `docs/openapi.json`.
+- **Persistence (`apps/api/app/db/`, `apps/api/alembic/`):** synchronous SQLAlchemy 2.0 models for `feedback_reports`, `help_centers`, and `aggregate_metrics` with zero PII columns; Alembic revision `0001_initial` creates all three tables and supports downgrade/upgrade; `initialize_database` and the idempotent `seed_help_centers` cover local startup. The seed inserts seven UP entries: the official CM Helpline 1076, a flagged Social Welfare helpline placeholder, and flagged district welfare offices for Lucknow, Varanasi, Prayagraj, Kanpur Nagar, and Gorakhpur using maps search URLs and no invented local phone numbers or addresses.
+- **Adapters (`apps/api/app/adapters/`):** `BhashiniAdapter` (`asr`, `translate`, `tts`, `transliterate`) with deterministic `MockBhashiniAdapter` (tagged mock text and a valid silent WAV) and `HttpBhashiniAdapter`; `LLMAdapter` (`extract_profile_fields`, `explain_result`) with deterministic EN/HI `MockLLMAdapter` and `OpenAICompatibleLLMAdapter`. The HTTP LLM adapter retries once on invalid JSON or schema/PII violations, then degrades to `degraded=True` with a localized follow-up question; explanations never invent facts outside deterministic reasons. Eligibility is computed only by `apps/api/app/rules_engine/`.
+- **Services and routes:** `app/services/{catalog,intake,intake_questions,analytics,privacy,languages}.py`; routers in `app/routers/{catalog,eligibility,voice,community}.py`; strict Pydantic v2 schemas in `app/schemas.py` mirroring `packages/rules-schema/`; sliding-window rate limiter and security headers in `app/middleware.py`; optional `app/config.py` settings with local-first defaults.
+- **Frontend/PWA boundary:** no React frontend, Dexie storage, or service worker was added; `apps/web` remains the Phase 0 placeholder. No Docker or CI files were added to `infra/`.
 
-1. **Phase 1 sign-off.** A maintainer has reviewed ADR-007, the Python and TypeScript engines, the five draft YAML records, and the 35-case accuracy/parity results, with no unresolved blocking comment.
-2. **Clean verified baseline.** The working tree is clean on `main`, the Phase 1 commit exists, and the Phase 1 verification table above passes from a fresh checkout after installing Python packages (`PyYAML`, `jsonschema`, `pytest`) and workspace dev dependencies (`npm install` at the root).
-3. **Phase 2 scope frozen in writing.** The agreed scope is limited to the scheme data pipeline, CI gates, and reviewed seed records for Central and Uttar Pradesh. FastAPI endpoints, PWA UI, provider adapters, and change-monitor jobs remain out of scope.
-4. **Contract change control.** Any change to the profile, scheme, or evaluation-result schema shape requires an ADR and schema version bump. Editorial clarifications follow the existing versioning policy in `packages/rules-schema/README.md`.
-5. **Toolchain decision recorded.** Python 3.11+ with `PyYAML`, `jsonschema`, and `pytest`; Node.js 22+ with TypeScript, Vitest, and `yaml`; Windows PowerShell-compatible commands; no paid service required.
-6. **Seed review owners named.** Each seeded scheme has a named human data steward responsible for opening the official source, quoting the relevant order or guideline, correcting draft proxies (income ceilings, category-specific rules, exclusions, benefit amounts, helplines, deadlines), and deciding whether `needs_verification` can become `false`. The current `owner` value is a placeholder and is not sufficient for Phase 2 exit.
-7. **Equivalence and gate plan written.** Phase 2 will define and enforce clause-to-`eligibility_rules` logical equivalence, schema validation for YAML, embedded QA profile validation, citation checks, 180-day freshness in CI, and both-engine QA parity. Add or update a failing-then-passing vector for every rule change.
-8. **Phase 2 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 2 in progress with its agreed scope. No Phase 3 task may be merged during Phase 2.
+### Verification results
+
+| Command | Result |
+| --- | --- |
+| `python -m pytest` (repository root) | `69 passed` (53 Phase 2 + 11 Phase 1 + 5 Phase 0), zero warnings |
+| `ruff check apps/api` | `All checks passed!` |
+| `python apps/api/scripts/export_openapi.py` | Wrote `docs/openapi.json` with all `/api/v1` endpoints |
+| Alembic upgrade/downgrade/upgrade on temp SQLite | Covered by `test_alembic_upgrade_head_creates_all_three_tables_on_sqlite` |
+| Seed idempotency and official-helpline constraints | Covered by `test_seed_help_centers_is_idempotent_and_never_invents_local_contacts` |
+
+Phase 2 tests live in `apps/api/tests/conftest.py`, `test_api_core.py` (19 tests), `test_api_adapters.py` (20 tests), and `test_api_persistence_and_security.py` (14 tests). Every test runs against an isolated temporary SQLite database with `MOCK_MODE=true`; no test touches a repository database file or the network.
+
+### Files created or modified in Phase 2
+
+```text
+.env.example
+pytest.ini
+apps/api/pyproject.toml
+apps/api/README.md
+apps/api/alembic.ini
+apps/api/alembic/env.py
+apps/api/alembic/script.py.mako
+apps/api/alembic/versions/0001_initial.py
+apps/api/app/config.py
+apps/api/app/context.py
+apps/api/app/main.py
+apps/api/app/middleware.py
+apps/api/app/schemas.py
+apps/api/app/adapters/__init__.py
+apps/api/app/adapters/bhashini.py
+apps/api/app/adapters/llm.py
+apps/api/app/adapters/llm_base.py
+apps/api/app/adapters/mock_llm.py
+apps/api/app/db/__init__.py
+apps/api/app/db/base.py
+apps/api/app/db/models.py
+apps/api/app/db/session.py
+apps/api/app/db/seed.py
+apps/api/app/routers/__init__.py
+apps/api/app/routers/catalog.py
+apps/api/app/routers/community.py
+apps/api/app/routers/eligibility.py
+apps/api/app/routers/voice.py
+apps/api/app/services/__init__.py
+apps/api/app/services/analytics.py
+apps/api/app/services/catalog.py
+apps/api/app/services/intake.py
+apps/api/app/services/intake_questions.py
+apps/api/app/services/languages.py
+apps/api/app/services/privacy.py
+apps/api/app/rules_engine/*.py (lint-only import/StrEnum/cache cleanups)
+apps/api/scripts/export_openapi.py
+apps/api/tests/conftest.py
+apps/api/tests/test_api_core.py
+apps/api/tests/test_api_adapters.py
+apps/api/tests/test_api_persistence_and_security.py
+docs/DECISIONS.md
+docs/PROGRESS.md
+docs/ARCHITECTURE.md
+docs/openapi.json
+README.md
+```
+
+## Phase 3 entry criteria
+
+Phase 3 (React frontend and offline PWA foundation) does not begin until every item below is true and recorded in the review thread or issue tracker.
+
+1. **Phase 2 sign-off.** A maintainer has reviewed the Phase 2 endpoints, the zero-PII schema and seed data, the adapter contracts and fallbacks, the OpenAPI export, and the 53 new integration tests, with no unresolved blocking comment.
+2. **Clean verified baseline.** The working tree is clean on `main`, the Phase 2 commit exists, and `python -m pytest`, `ruff check apps/api`, and `python apps/api/scripts/export_openapi.py` pass from a fresh checkout after installing the Python dependencies in `apps/api/pyproject.toml` and running `npm install` at the root.
+3. **Phase 3 scope frozen in writing.** The agreed scope is limited to the React frontend and offline PWA under `apps/web`: installable app shell, encrypted Dexie storage, non-PII intake, bundled scheme snapshot, core en/hi/ta interface, local deterministic evaluation, and one-tap deletion. Docker/Compose files, CI workflows, change-monitor jobs, and scheme data edits remain out of scope.
+4. **API contract stability.** `docs/openapi.json` and the FastAPI schemas are the contract for any optional API client. Changes to endpoint shapes or the profile, scheme, or evaluation-result schemas require an ADR, a version bump where applicable, regenerated OpenAPI, and updated Python/TypeScript parity tests.
+5. **Local-first behavior.** The PWA must evaluate eligibility offline with `@yojanasetu/rules-engine` and the bundled scheme snapshot without calling the API. Any API call for intake extraction, explanations, voice, feedback, or analytics is optional and must degrade to the deterministic local path on failure or when unconfigured.
+6. **Privacy and accessibility plan.** The Phase 3 implementation plan names the storage-encryption approach, one-tap deletion tests, CSP/no-third-party-script policy, 44px touch targets, logical CSS properties for RTL, and WCAG 2.2 AA focus and contrast checks.
+7. **Phase 3 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 3 in progress with its agreed scope. No Phase 4 task may be merged during Phase 3.
 
 ## Working agreement
 
 - One phase or sub-phase per session, followed by the verification gate and review.
 - A phase is complete only when its exit gate above is met and recorded here with a verification result.
-- Do not start Phase 2 as part of Phase 1 close-out.
+- Do not start Phase 3 as part of Phase 2 close-out.

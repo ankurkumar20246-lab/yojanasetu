@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable, Mapping
 from datetime import date
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
-from typing import Iterable, Literal, Mapping, TypedDict, cast
+from typing import Literal, TypedDict, cast
 
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker
@@ -44,7 +45,7 @@ def schemes_dir() -> Path:
     return repo_root() / "schemes"
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_schema(filename: str) -> dict[str, object]:
     path = schema_dir() / filename
     with path.open(encoding="utf-8") as handle:

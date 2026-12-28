@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Phase 0 design baseline. Only contracts, fixtures, tests, and documentation exist. Runtime components described below are implemented in later phases.
+**Status:** Design baseline updated through Phase 2. Contracts, both rules engines, and the optional FastAPI backend (SQLite/PostgreSQL models, Alembic migration, mock-first adapters, zero-PII feedback/help-center/aggregate storage) exist. The React PWA, voice UI, and container stack described below are implemented in later phases.
 
 YojanaSetu has one product promise that shapes every technical choice: a citizen with a low-end phone and no reliable network must be able to find schemes, understand why they qualify, and know what to do next without any server deciding on their behalf. The system therefore has two execution paths that share one rules format:
 
@@ -59,7 +59,7 @@ flowchart LR
 | Offline PWA (`apps/web`) | Guided intake in core languages, local profile storage, scheme browsing, result explanations, document checklists, print/offline access | Deciding eligibility in UI code; collecting identifiers or payments |
 | TypeScript rules engine (`packages/rules-engine-ts`) | Pure JSON Logic evaluation, missing-field detection, reason assembly, result shaping | Network, storage, DOM, clock, randomness, language-model calls |
 | Canonical contracts (`packages/rules-schema`) | Profile, scheme, evaluation-result schemas; language registry; fixtures; schema tests | Scheme facts; runtime policy |
-| FastAPI service (`apps/api`) | Optional evaluation endpoint, scheme catalog, validated imports, admin review workflow, adapters | Being required for offline eligibility; logging profile payloads |
+| FastAPI service (`apps/api`) | Optional `/api/v1` evaluation, scheme catalog, intake extraction, grounded explanations, voice adapters, zero-PII feedback, seeded help centers, and aggregate-only analytics | Being required for offline eligibility; logging profile payloads; storing citizen profiles or identifiers |
 | BHASHINI adapter | Optional speech-to-text, text-to-speech, and translation for voice-first flows | Eligibility decisions; persisting voice data by default |
 | Optional LLM adapter | Assistive extraction of candidate profile fields from user-supplied text or documents for confirmation | Eligibility decisions, rule authoring, official copy generation without review |
 | RAG index | Retrieval of reviewed explanatory passages for assistive help | Adding facts, changing status, overriding reasons or citations |
@@ -122,7 +122,7 @@ YojanaSetu is not a government portal. The UI must identify it as an independent
 | Docker / self-hosted (optional) | Static PWA served from a container or CDN | FastAPI + PostgreSQL + Redis + Celery worker from `infra/` | Opt-in by environment |
 | Offline citizen use | Installed PWA with cached scheme snapshot | Not contacted | Not needed |
 
-The local path must work with zero environment variables. `infra/README.md` records the planned Compose topology; no containers are defined in Phase 0.
+The local path must work with zero environment variables. The API in `apps/api` already runs on SQLite with mock adapters and an in-memory rate limiter; the exported OpenAPI contract is `docs/openapi.json`. `infra/README.md` records the planned Compose topology; container definitions are not part of Phase 2.
 
 ## Related documents
 

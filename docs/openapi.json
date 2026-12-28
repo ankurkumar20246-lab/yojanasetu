@@ -1,0 +1,2516 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "YojanaSetu",
+    "description": "Optional local-first backend for YojanaSetu. Eligibility is computed only by the deterministic rules engine. No citizen profiles or identifying numbers are stored.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Health",
+        "description": "Report service status without touching any citizen data.",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/languages": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Languages",
+        "description": "Return the canonical language registry from ``packages/rules-schema``.",
+        "operationId": "languages_api_v1_languages_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Languages Api V1 Languages Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schemes": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "List Schemes",
+        "description": "List scheme summaries filtered by state, category, level, or text query.",
+        "operationId": "list_schemes_api_v1_schemes_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "name": "level",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 120
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemeListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/schemes/{slug}": {
+      "get": {
+        "tags": [
+          "catalog"
+        ],
+        "summary": "Get Scheme",
+        "description": "Return one localized scheme record with clauses, documents, and steps.",
+        "operationId": "get_scheme_api_v1_schemes__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "en",
+              "title": "Lang"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchemeDetailModel"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/evaluate": {
+      "post": {
+        "tags": [
+          "eligibility"
+        ],
+        "summary": "Evaluate",
+        "description": "Run the deterministic rules engine and record aggregate-only counters.",
+        "operationId": "evaluate_api_v1_evaluate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvaluateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/intake/extract": {
+      "post": {
+        "tags": [
+          "eligibility"
+        ],
+        "summary": "Extract Intake",
+        "description": "Extract non-PII profile fields from free text and pick the next question.",
+        "operationId": "extract_intake_api_v1_intake_extract_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IntakeExtractRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntakeExtractResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/explain": {
+      "post": {
+        "tags": [
+          "eligibility"
+        ],
+        "summary": "Explain",
+        "description": "Explain an already-decided result using only its deterministic reasons.",
+        "operationId": "explain_api_v1_explain_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/voice/asr": {
+      "post": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Voice Asr",
+        "description": "Transcribe base64 audio, falling back to browser speech on failure.",
+        "operationId": "voice_asr_api_v1_voice_asr_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AsrRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AsrResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/voice/tts": {
+      "post": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Voice Tts",
+        "description": "Synthesize speech, falling back to browser speech on adapter failure.",
+        "operationId": "voice_tts_api_v1_voice_tts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TtsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TtsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/voice/translate": {
+      "post": {
+        "tags": [
+          "voice"
+        ],
+        "summary": "Voice Translate",
+        "description": "Translate text, returning an empty degraded result so the client can fall back.",
+        "operationId": "voice_translate_api_v1_voice_translate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TranslateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TranslateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feedback": {
+      "post": {
+        "tags": [
+          "community"
+        ],
+        "summary": "Create Feedback",
+        "description": "Store a feedback report; replaying a ``client_report_id`` is idempotent.",
+        "operationId": "create_feedback_api_v1_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/help-centers": {
+      "get": {
+        "tags": [
+          "community"
+        ],
+        "summary": "List Help Centers",
+        "description": "Return seeded help centers filtered by state, district, or center type.",
+        "operationId": "list_help_centers_api_v1_help_centers_get",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "name": "district",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "District"
+            }
+          },
+          {
+            "name": "center_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Center Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HelpCenterListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/summary": {
+      "get": {
+        "tags": [
+          "community"
+        ],
+        "summary": "Get Analytics Summary",
+        "description": "Return aggregate-only top matched schemes and top blocking fields.",
+        "operationId": "get_analytics_summary_api_v1_analytics_summary_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyticsSummaryResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AnalyticsSummaryResponse": {
+        "properties": {
+          "top_matched_schemes": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeMatchMetricModel"
+            },
+            "type": "array",
+            "title": "Top Matched Schemes"
+          },
+          "top_blocking_fields": {
+            "items": {
+              "$ref": "#/components/schemas/BlockingFieldMetricModel"
+            },
+            "type": "array",
+            "title": "Top Blocking Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "top_matched_schemes",
+          "top_blocking_fields"
+        ],
+        "title": "AnalyticsSummaryResponse"
+      },
+      "ApplicationStepsModel": {
+        "properties": {
+          "online": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Online"
+          },
+          "offline": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Offline"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "online",
+          "offline"
+        ],
+        "title": "ApplicationStepsModel"
+      },
+      "AsrRequest": {
+        "properties": {
+          "audio_base64": {
+            "type": "string",
+            "maxLength": 10000000,
+            "minLength": 1,
+            "title": "Audio Base64"
+          },
+          "source_lang": {
+            "type": "string",
+            "title": "Source Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "audio_base64",
+          "source_lang"
+        ],
+        "title": "AsrRequest"
+      },
+      "AsrResponse": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded",
+            "default": false
+          },
+          "fallback_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "language"
+        ],
+        "title": "AsrResponse"
+      },
+      "BlockingFieldMetricModel": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "age",
+              "gender",
+              "marital_status",
+              "family_size",
+              "relationship_to_head",
+              "state",
+              "district",
+              "area_type",
+              "occupation",
+              "annual_income_inr",
+              "annual_income_range",
+              "ration_card_type",
+              "land_holding_hectares",
+              "social_category",
+              "has_disability",
+              "disability_percentage",
+              "education_level",
+              "is_student",
+              "has_bank_account",
+              "is_dbt_enabled"
+            ],
+            "title": "Field"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "count"
+        ],
+        "title": "BlockingFieldMetricModel"
+      },
+      "EvaluateRequest": {
+        "properties": {
+          "profile": {
+            "$ref": "#/components/schemas/ProfileModel"
+          },
+          "lang": {
+            "type": "string",
+            "title": "Lang",
+            "default": "en"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "profile"
+        ],
+        "title": "EvaluateRequest"
+      },
+      "EvaluateResponse": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationResultModel"
+            },
+            "type": "array",
+            "title": "Results"
+          },
+          "total_estimated_annual_benefit_inr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Total Estimated Annual Benefit Inr",
+            "ge": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "results",
+          "total_estimated_annual_benefit_inr"
+        ],
+        "title": "EvaluateResponse"
+      },
+      "EvaluationResultModel": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$",
+            "title": "Scheme Id"
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "title": "Slug"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ELIGIBLE",
+              "LIKELY",
+              "NOT_ELIGIBLE",
+              "NEED_MORE_INFO"
+            ],
+            "title": "Status"
+          },
+          "confidence": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Confidence"
+          },
+          "reasons_passed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons Passed"
+          },
+          "reasons_failed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons Failed"
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "age",
+                "gender",
+                "marital_status",
+                "family_size",
+                "relationship_to_head",
+                "state",
+                "district",
+                "area_type",
+                "occupation",
+                "annual_income_inr",
+                "annual_income_range",
+                "ration_card_type",
+                "land_holding_hectares",
+                "social_category",
+                "has_disability",
+                "disability_percentage",
+                "education_level",
+                "is_student",
+                "has_bank_account",
+                "is_dbt_enabled"
+              ]
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "estimated_annual_benefit_inr": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "ge": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Annual Benefit Inr"
+          },
+          "mutually_exclusive_conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mutually Exclusive Conflicts"
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https?://[^\\s]+$",
+            "title": "Source Url"
+          },
+          "last_verified": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Last Verified"
+          },
+          "needs_verification": {
+            "type": "boolean",
+            "title": "Needs Verification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "slug",
+          "status",
+          "confidence",
+          "reasons_passed",
+          "reasons_failed",
+          "missing_fields",
+          "estimated_annual_benefit_inr",
+          "mutually_exclusive_conflicts",
+          "source_url",
+          "last_verified",
+          "needs_verification"
+        ],
+        "title": "EvaluationResultModel",
+        "description": "Mirrors ``evaluation-result.schema.json`` for explain requests and responses."
+      },
+      "ExplainRequest": {
+        "properties": {
+          "evaluation_result": {
+            "$ref": "#/components/schemas/EvaluationResultModel"
+          },
+          "lang": {
+            "type": "string",
+            "title": "Lang",
+            "default": "en"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "evaluation_result"
+        ],
+        "title": "ExplainRequest"
+      },
+      "ExplainResponse": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "scheme_title": {
+            "type": "string",
+            "title": "Scheme Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ELIGIBLE",
+              "LIKELY",
+              "NOT_ELIGIBLE",
+              "NEED_MORE_INFO"
+            ],
+            "title": "Status"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "scheme_title",
+          "status",
+          "explanation",
+          "degraded"
+        ],
+        "title": "ExplainResponse"
+      },
+      "FeedbackCreateRequest": {
+        "properties": {
+          "client_report_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Report Id"
+          },
+          "scheme_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$",
+            "title": "Scheme Id"
+          },
+          "issue_type": {
+            "type": "string",
+            "enum": [
+              "wrong_amount",
+              "wrong_eligibility",
+              "broken_link",
+              "outdated_deadline",
+              "translation_error",
+              "other"
+            ],
+            "title": "Issue Type"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language",
+            "default": "en"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "issue_type",
+          "description"
+        ],
+        "title": "FeedbackCreateRequest"
+      },
+      "FeedbackResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "client_report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Report Id"
+          },
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "issue_type": {
+            "type": "string",
+            "enum": [
+              "wrong_amount",
+              "wrong_eligibility",
+              "broken_link",
+              "outdated_deadline",
+              "translation_error",
+              "other"
+            ],
+            "title": "Issue Type"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "reviewed",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "client_report_id",
+          "scheme_id",
+          "issue_type",
+          "description",
+          "language",
+          "status",
+          "created_at"
+        ],
+        "title": "FeedbackResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "app_name": {
+            "type": "string",
+            "title": "App Name"
+          },
+          "mock_mode": {
+            "type": "boolean",
+            "title": "Mock Mode"
+          },
+          "db_backend": {
+            "type": "string",
+            "title": "Db Backend"
+          },
+          "schemes_loaded": {
+            "type": "integer",
+            "title": "Schemes Loaded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "app_name",
+          "mock_mode",
+          "db_backend",
+          "schemes_loaded"
+        ],
+        "title": "HealthResponse"
+      },
+      "HelpCenterListResponse": {
+        "properties": {
+          "help_centers": {
+            "items": {
+              "$ref": "#/components/schemas/HelpCenterResponse"
+            },
+            "type": "array",
+            "title": "Help Centers"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "help_centers",
+          "total"
+        ],
+        "title": "HelpCenterListResponse"
+      },
+      "HelpCenterResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "center_type": {
+            "type": "string",
+            "enum": [
+              "csc",
+              "panchayat",
+              "block_office",
+              "district_welfare",
+              "helpline"
+            ],
+            "title": "Center Type"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "helpline": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Helpline"
+          },
+          "maps_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maps Url"
+          },
+          "services_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Services Note"
+          },
+          "needs_verification": {
+            "type": "boolean",
+            "title": "Needs Verification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "center_type",
+          "state",
+          "district",
+          "address",
+          "helpline",
+          "maps_url",
+          "services_note",
+          "needs_verification"
+        ],
+        "title": "HelpCenterResponse"
+      },
+      "IntakeExtractRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "current_profile": {
+            "$ref": "#/components/schemas/ProfileModel"
+          },
+          "lang": {
+            "type": "string",
+            "title": "Lang",
+            "default": "en"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "IntakeExtractRequest"
+      },
+      "IntakeExtractResponse": {
+        "properties": {
+          "extracted_fields": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Extracted Fields"
+          },
+          "merged_profile": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Merged Profile"
+          },
+          "next_question": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IntakeQuestionModel"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "missing_fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "age",
+                "gender",
+                "marital_status",
+                "family_size",
+                "relationship_to_head",
+                "state",
+                "district",
+                "area_type",
+                "occupation",
+                "annual_income_inr",
+                "annual_income_range",
+                "ration_card_type",
+                "land_holding_hectares",
+                "social_category",
+                "has_disability",
+                "disability_percentage",
+                "education_level",
+                "is_student",
+                "has_bank_account",
+                "is_dbt_enabled"
+              ]
+            },
+            "type": "array",
+            "title": "Missing Fields"
+          },
+          "progress_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Progress Percent"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded"
+          },
+          "follow_up_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Follow Up Question"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "extracted_fields",
+          "merged_profile",
+          "next_question",
+          "missing_fields",
+          "progress_percent",
+          "degraded"
+        ],
+        "title": "IntakeExtractResponse"
+      },
+      "IntakeOptionModel": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "IntakeOptionModel"
+      },
+      "IntakeQuestionModel": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "age",
+              "gender",
+              "marital_status",
+              "family_size",
+              "relationship_to_head",
+              "state",
+              "district",
+              "area_type",
+              "occupation",
+              "annual_income_inr",
+              "annual_income_range",
+              "ration_card_type",
+              "land_holding_hectares",
+              "social_category",
+              "has_disability",
+              "disability_percentage",
+              "education_level",
+              "is_student",
+              "has_bank_account",
+              "is_dbt_enabled"
+            ],
+            "title": "Field"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "integer",
+              "number",
+              "boolean",
+              "enum",
+              "text"
+            ],
+            "title": "Input Type"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/IntakeOptionModel"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "allow_skip": {
+            "type": "boolean",
+            "title": "Allow Skip"
+          },
+          "skip_label": {
+            "type": "string",
+            "title": "Skip Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "question",
+          "input_type",
+          "options",
+          "allow_skip",
+          "skip_label"
+        ],
+        "title": "IntakeQuestionModel"
+      },
+      "ProfileModel": {
+        "properties": {
+          "age": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "male",
+                  "female",
+                  "transgender",
+                  "other",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "marital_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "single",
+                  "married",
+                  "widowed",
+                  "divorced",
+                  "separated",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marital Status"
+          },
+          "family_size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 30.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Size"
+          },
+          "relationship_to_head": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "self",
+                  "spouse",
+                  "parent",
+                  "child",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relationship To Head"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2,
+                "minLength": 2,
+                "pattern": "^[A-Z]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "area_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "rural",
+                  "urban",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Area Type"
+          },
+          "occupation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "farmer",
+                  "agricultural_labourer",
+                  "student",
+                  "unorganised_worker",
+                  "self_employed",
+                  "small_business",
+                  "salaried",
+                  "unemployed",
+                  "homemaker",
+                  "retired",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occupation"
+          },
+          "annual_income_inr": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "ge": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Income Inr"
+          },
+          "annual_income_range": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "below_1_lakh",
+                  "1_to_2_5_lakh",
+                  "2_5_to_5_lakh",
+                  "5_to_8_lakh",
+                  "above_8_lakh",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annual Income Range"
+          },
+          "ration_card_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "AAY",
+                  "PHH",
+                  "BPL",
+                  "APL",
+                  "NONE",
+                  "UNKNOWN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ration Card Type"
+          },
+          "land_holding_hectares": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "ge": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land Holding Hectares"
+          },
+          "social_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "GEN",
+                  "OBC",
+                  "SC",
+                  "ST",
+                  "EWS",
+                  "MINORITY",
+                  "UNKNOWN"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Social Category"
+          },
+          "has_disability": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Disability"
+          },
+          "disability_percentage": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Disability Percentage"
+          },
+          "education_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "primary",
+                  "secondary",
+                  "higher_secondary",
+                  "diploma",
+                  "graduate",
+                  "postgraduate",
+                  "unknown"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Education Level"
+          },
+          "is_student": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Student"
+          },
+          "has_bank_account": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Has Bank Account"
+          },
+          "is_dbt_enabled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Dbt Enabled"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ProfileModel",
+        "description": "Non-PII citizen profile. Mirrors ``profile.schema.json`` strictly."
+      },
+      "SchemeClauseModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "age",
+              "gender",
+              "marital_status",
+              "family_size",
+              "relationship_to_head",
+              "state",
+              "district",
+              "area_type",
+              "occupation",
+              "annual_income_inr",
+              "annual_income_range",
+              "ration_card_type",
+              "land_holding_hectares",
+              "social_category",
+              "has_disability",
+              "disability_percentage",
+              "education_level",
+              "is_student",
+              "has_bank_account",
+              "is_dbt_enabled"
+            ],
+            "title": "Field"
+          },
+          "condition": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Condition"
+          },
+          "pass_reason": {
+            "type": "string",
+            "title": "Pass Reason"
+          },
+          "fail_reason": {
+            "type": "string",
+            "title": "Fail Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "field",
+          "condition",
+          "pass_reason",
+          "fail_reason"
+        ],
+        "title": "SchemeClauseModel"
+      },
+      "SchemeDetailModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "central",
+              "state"
+            ],
+            "title": "Level"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^(ALL|[A-Z]{2})$",
+            "title": "State"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "farmer",
+              "student",
+              "women",
+              "senior_citizen",
+              "disability",
+              "health",
+              "housing",
+              "unorganised_worker",
+              "small_business",
+              "financial_inclusion",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "benefit_summary": {
+            "type": "string",
+            "title": "Benefit Summary"
+          },
+          "who_is_it_for": {
+            "type": "string",
+            "title": "Who Is It For"
+          },
+          "estimated_annual_benefit_inr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Annual Benefit Inr"
+          },
+          "benefit_type": {
+            "type": "string",
+            "enum": [
+              "cash_dbt",
+              "insurance",
+              "subsidy",
+              "scholarship",
+              "pension",
+              "loan",
+              "in_kind"
+            ],
+            "title": "Benefit Type"
+          },
+          "mutually_exclusive_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mutually Exclusive With"
+          },
+          "official_url": {
+            "type": "string",
+            "title": "Official Url"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "last_verified": {
+            "type": "string",
+            "title": "Last Verified"
+          },
+          "needs_verification": {
+            "type": "boolean",
+            "title": "Needs Verification"
+          },
+          "rule_clauses": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeClauseModel"
+            },
+            "type": "array",
+            "title": "Rule Clauses"
+          },
+          "required_documents": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeDocumentModel"
+            },
+            "type": "array",
+            "title": "Required Documents"
+          },
+          "application_steps": {
+            "$ref": "#/components/schemas/ApplicationStepsModel"
+          },
+          "helpline": {
+            "type": "string",
+            "title": "Helpline"
+          },
+          "deadlines": {
+            "type": "string",
+            "title": "Deadlines"
+          },
+          "owner": {
+            "type": "string",
+            "title": "Owner"
+          },
+          "safety_note": {
+            "type": "string",
+            "title": "Safety Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "version",
+          "level",
+          "state",
+          "category",
+          "title",
+          "summary",
+          "benefit_summary",
+          "who_is_it_for",
+          "estimated_annual_benefit_inr",
+          "benefit_type",
+          "mutually_exclusive_with",
+          "official_url",
+          "source_url",
+          "last_verified",
+          "needs_verification",
+          "rule_clauses",
+          "required_documents",
+          "application_steps",
+          "helpline",
+          "deadlines",
+          "owner",
+          "safety_note"
+        ],
+        "title": "SchemeDetailModel"
+      },
+      "SchemeDocumentModel": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "mandatory": {
+            "type": "boolean",
+            "title": "Mandatory"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "mandatory",
+          "note"
+        ],
+        "title": "SchemeDocumentModel"
+      },
+      "SchemeListResponse": {
+        "properties": {
+          "schemes": {
+            "items": {
+              "$ref": "#/components/schemas/SchemeSummary"
+            },
+            "type": "array",
+            "title": "Schemes"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "schemes",
+          "total"
+        ],
+        "title": "SchemeListResponse"
+      },
+      "SchemeMatchMetricModel": {
+        "properties": {
+          "scheme_id": {
+            "type": "string",
+            "title": "Scheme Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ELIGIBLE",
+              "LIKELY",
+              "NOT_ELIGIBLE",
+              "NEED_MORE_INFO"
+            ],
+            "title": "Status"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "scheme_id",
+          "status",
+          "count"
+        ],
+        "title": "SchemeMatchMetricModel"
+      },
+      "SchemeSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "central",
+              "state"
+            ],
+            "title": "Level"
+          },
+          "state": {
+            "type": "string",
+            "pattern": "^(ALL|[A-Z]{2})$",
+            "title": "State"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "farmer",
+              "student",
+              "women",
+              "senior_citizen",
+              "disability",
+              "health",
+              "housing",
+              "unorganised_worker",
+              "small_business",
+              "financial_inclusion",
+              "other"
+            ],
+            "title": "Category"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "benefit_summary": {
+            "type": "string",
+            "title": "Benefit Summary"
+          },
+          "who_is_it_for": {
+            "type": "string",
+            "title": "Who Is It For"
+          },
+          "estimated_annual_benefit_inr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Annual Benefit Inr"
+          },
+          "benefit_type": {
+            "type": "string",
+            "enum": [
+              "cash_dbt",
+              "insurance",
+              "subsidy",
+              "scholarship",
+              "pension",
+              "loan",
+              "in_kind"
+            ],
+            "title": "Benefit Type"
+          },
+          "mutually_exclusive_with": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mutually Exclusive With"
+          },
+          "official_url": {
+            "type": "string",
+            "title": "Official Url"
+          },
+          "source_url": {
+            "type": "string",
+            "title": "Source Url"
+          },
+          "last_verified": {
+            "type": "string",
+            "title": "Last Verified"
+          },
+          "needs_verification": {
+            "type": "boolean",
+            "title": "Needs Verification"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "version",
+          "level",
+          "state",
+          "category",
+          "title",
+          "summary",
+          "benefit_summary",
+          "who_is_it_for",
+          "estimated_annual_benefit_inr",
+          "benefit_type",
+          "mutually_exclusive_with",
+          "official_url",
+          "source_url",
+          "last_verified",
+          "needs_verification"
+        ],
+        "title": "SchemeSummary"
+      },
+      "TranslateRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "source_lang": {
+            "type": "string",
+            "title": "Source Lang"
+          },
+          "target_lang": {
+            "type": "string",
+            "title": "Target Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "source_lang",
+          "target_lang"
+        ],
+        "title": "TranslateRequest"
+      },
+      "TranslateResponse": {
+        "properties": {
+          "translated_text": {
+            "type": "string",
+            "title": "Translated Text"
+          },
+          "source_lang": {
+            "type": "string",
+            "title": "Source Lang"
+          },
+          "target_lang": {
+            "type": "string",
+            "title": "Target Lang"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded",
+            "default": false
+          },
+          "fallback_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "translated_text",
+          "source_lang",
+          "target_lang"
+        ],
+        "title": "TranslateResponse"
+      },
+      "TtsRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "target_lang": {
+            "type": "string",
+            "title": "Target Lang"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text",
+          "target_lang"
+        ],
+        "title": "TtsRequest"
+      },
+      "TtsResponse": {
+        "properties": {
+          "audio_base64": {
+            "type": "string",
+            "title": "Audio Base64"
+          },
+          "audio_mime_type": {
+            "type": "string",
+            "title": "Audio Mime Type"
+          },
+          "language": {
+            "type": "string",
+            "title": "Language"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded",
+            "default": false
+          },
+          "fallback_mode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Mode"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "audio_base64",
+          "audio_mime_type",
+          "language"
+        ],
+        "title": "TtsResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

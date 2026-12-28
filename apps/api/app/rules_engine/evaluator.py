@@ -16,8 +16,9 @@ Status precedence (ADR-007):
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Mapping, TypedDict
+from collections.abc import Mapping
+from enum import StrEnum
+from typing import TypedDict
 
 from .json_logic import (
     RuleExpressionError,
@@ -42,7 +43,7 @@ __all__ = [
 ]
 
 
-class ClauseState(str, Enum):
+class ClauseState(StrEnum):
     """Possible outcomes of one atomic rule clause."""
 
     PASS = "PASS"

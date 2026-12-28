@@ -2,7 +2,7 @@
 
 YojanaSetu is an open-source, offline-first, voice-first web application that helps people in India discover government welfare schemes they may qualify for, understand why, prepare the documents they need, and apply through official channels.
 
-**Status:** Phase 0 (foundation and contracts) and Phase 1 (deterministic rules core) are complete. Phase 2 has not started. There is no citizen-facing application or FastAPI endpoint yet.
+**Status:** Phase 0 (foundation and contracts), Phase 1 (deterministic rules core), and Phase 2 (FastAPI backend, SQLite/PostgreSQL persistence, mock-first adapters, integration tests) are complete. Phase 3 (React frontend and offline PWA) has not started, so there is no citizen-facing application yet.
 
 > YojanaSetu is an independent civic-tech project. It is not a government portal and is not affiliated with any government department. Always confirm scheme details on the official source linked in each scheme record.
 
@@ -22,8 +22,8 @@ The initial data scope is **Central Government schemes** and **Uttar Pradesh sta
 ```text
 yojanasetu/
 ├── apps/
-│   ├── api/                  # yojanasetu-api: Python rules engine, tests, CLI (FastAPI starts in Phase 6)
-│   └── web/                  # @yojanasetu/web: offline PWA placeholder
+│   ├── api/                  # yojanasetu-api: FastAPI service, rules engine, SQLAlchemy/Alembic DB, adapters, CLI, tests
+│   └── web/                  # @yojanasetu/web: offline PWA placeholder (Phase 3)
 ├── packages/
 │   ├── rules-engine-ts/      # @yojanasetu/rules-engine: isomorphic TypeScript evaluator
 │   └── rules-schema/         # JSON Schemas, language registry, fixtures, contract tests
@@ -35,6 +35,7 @@ yojanasetu/
 ├── .editorconfig
 ├── .env.example
 ├── .gitignore
+├── pytest.ini                # Root pytest paths and third-party warning filters
 ├── package.json              # Root workspace manifest for @yojanasetu/* packages
 └── package-lock.json         # Workspace dependency lock (dev tooling only)
 ```
@@ -45,10 +46,12 @@ yojanasetu/
 | --- | --- |
 | Contracts | Draft 2020-12 schemas for citizen profiles, scheme records, and evaluation results; language registry with 23 languages |
 | Python engine | `apps/api/app/rules_engine/`: YAML loader and schema/freshness checks, tri-state evaluator, batch summary, accuracy metrics, CLI |
+| Backend API | `apps/api/app/`: FastAPI `/api/v1` endpoints for catalog, evaluation, intake extraction, explanations, voice, feedback, help centers, and aggregate analytics; OpenAPI export at `docs/openapi.json` |
+| Persistence and adapters | Synchronous SQLAlchemy 2.0 models with Alembic `0001_initial` (SQLite default, PostgreSQL opt-in); mock-first BHASHINI and language-model adapters with deterministic fallbacks; zero-PII feedback, help centers, and aggregate counters |
 | TypeScript engine | `packages/rules-engine-ts/src/`: matching `evaluateScheme` and `evaluateAll`, strict types, build output |
 | Seed records | 5 draft YAML schemes (2 Central, 3 Uttar Pradesh), each with English/Hindi copy, rules, clauses, documents, online/offline steps, safety note, and 7 QA cases (35 total) |
-| Verification | Python unit/contract tests, Vitest tests, and a cross-language parity test over every seeded QA case in `en` and `hi` |
-| Documentation | Architecture, seven ADRs, privacy notes, risk register, and Phase 0-7 tracker with Phase 2 entry criteria |
+| Verification | 69 pytest tests (including 53 backend integration tests), ruff lint, Vitest tests, and a cross-language parity test over every seeded QA case in `en` and `hi` |
+| Documentation | Architecture, eleven ADRs, privacy notes, risk register, OpenAPI contract, and Phase 0-7 tracker with Phase 2 completion evidence and Phase 3 entry criteria |
 
 ### Seeded draft schemes
 
@@ -64,17 +67,30 @@ All five records have `needs_verification: true` and need a named human review b
 
 ## Verify locally
 
-Requirements: Python 3.11+, Node.js 22+, and Git. No database, Redis, Docker, account, or external provider is required.
+Requirements: Python 3.11+, Node.js 22+, and Git. No database server, Redis, Docker, account, or external provider is required.
 
 From the repository root on Windows PowerShell:
 
 ```powershell
-python -m pip install "PyYAML>=6.0,<7.0" "jsonschema>=4.22" "pytest>=8"
+python -m pip install "fastapi>=0.115,<1.0" "uvicorn>=0.30,<1.0" "pydantic>=2.7,<3.0" "pydantic-settings>=2.4,<3.0" "SQLAlchemy>=2.0,<3.0" "alembic>=1.13,<2.0" "httpx>=0.27,<1.0" "PyYAML>=6.0,<7.0" "jsonschema>=4.22,<5.0" "pytest>=8.0,<10.0" "ruff>=0.6,<1.0"
 npm install
-pytest apps/api/tests/test_rules_engine.py packages/rules-schema/tests/test_schemas.py
+python -m pytest
+ruff check apps/api
+python apps/api/scripts/export_openapi.py
 ```
 
-Expected: **16 passed** (11 Phase 1 + 5 Phase 0). If `pytest` is not on `PATH`, use `python -m pytest` with the same paths.
+Expected: **69 passed** (53 Phase 2 backend + 11 Phase 1 rules engine + 5 Phase 0 contract tests), `All checks passed!`, and `docs/openapi.json` regenerated. The backend uses temporary SQLite databases in tests and mock adapters by default; no environment variables are needed.
+
+Run the API locally (optional; the offline PWA will not require it):
+
+```powershell
+Set-Location apps/api
+python -m alembic upgrade head
+python -m uvicorn app.main:app --reload
+Set-Location ../..
+```
+
+The API serves OpenAPI docs at `http://127.0.0.1:8000/docs` and stores only zero-PII feedback, seeded help centers, and aggregate counters in `yojanasetu.db`.
 
 Run the TypeScript checks from `packages/rules-engine-ts`:
 
@@ -115,6 +131,7 @@ Full semantics are in [ADR-007](docs/DECISIONS.md#adr-007-tri-state-zero-coercio
 - [Architectural decisions](docs/DECISIONS.md)
 - [Privacy and DPDP alignment notes](docs/PRIVACY.md)
 - [Risk register](docs/RISKS.md)
+- [OpenAPI contract](docs/openapi.json)
 - [Phase 0-7 progress tracker](docs/PROGRESS.md)
 - [Schema package notes](packages/rules-schema/README.md)
 - [TypeScript rules engine notes](packages/rules-engine-ts/README.md)
@@ -124,7 +141,7 @@ Full semantics are in [ADR-007](docs/DECISIONS.md#adr-007-tri-state-zero-coercio
 
 - Do not enter Aadhaar numbers, bank account numbers, PAN, phone numbers, OTPs, or passwords anywhere in YojanaSetu. The profile schema has no field for them and rejects unknown keys.
 - Never pay an agent or share an OTP to apply for a government scheme. YojanaSetu only points to official sources and never collects application fees.
-- The offline PWA path uses browser storage and no external services. Optional adapters remain disabled unless explicitly configured.
+- The offline PWA path uses browser storage and no external services. The optional backend stores no citizen profiles, identifiers, or IP addresses; it keeps only aggregate counters, seeded help centers, and zero-PII feedback. Optional adapters remain disabled unless explicitly configured.
 - Draft scheme facts must be checked on the linked official source before relying on them.
 
 ## License
