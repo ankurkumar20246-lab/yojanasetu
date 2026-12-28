@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:yojanasetu:schema:evaluation-result:1.0.0",
+  "title": "YojanaSetu Scheme Evaluation Result",
+  "description": "Shared evaluation contract produced identically by the Python and TypeScript rules engines. Contains no profile data and never includes free-form model output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scheme_id",
+    "slug",
+    "status",
+    "confidence",
+    "reasons_passed",
+    "reasons_failed",
+    "missing_fields",
+    "estimated_annual_benefit_inr",
+    "mutually_exclusive_conflicts",
+    "source_url",
+    "last_verified",
+    "needs_verification"
+  ],
+  "properties": {
+    "scheme_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "slug": {
+      "$ref": "#/$defs/slug"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ELIGIBLE", "LIKELY", "NOT_ELIGIBLE", "NEED_MORE_INFO"],
+      "description": "Deterministic outcome. NEED_MORE_INFO when required fields are absent and no clause has conclusively failed; NOT_ELIGIBLE when a required clause fails; LIKELY when every clause passes but the scheme record has needs_verification=true; ELIGIBLE when every clause passes on a verified record. Phase 1 pins exact precedence for compound rules."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Deterministic data-completeness and rule-coverage score computed by the rules engine. It is never a language-model probability."
+    },
+    "reasons_passed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Human-readable pass reasons for satisfied rule clauses in the requested locale."
+    },
+    "reasons_failed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Human-readable fail reasons for conclusively failed rule clauses in the requested locale."
+    },
+    "missing_fields": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/profileField"
+      },
+      "uniqueItems": true,
+      "description": "Profile fields required to decide the rule that were absent or null. Order is deterministic."
+    },
+    "estimated_annual_benefit_inr": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Copied from the evaluated scheme record; null when no reliable estimate exists."
+    },
+    "mutually_exclusive_conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "uniqueItems": true,
+      "description": "Scheme IDs that conflict with this scheme for the current profile or declared selections."
+    },
+    "source_url": {
+      "$ref": "#/$defs/httpUri",
+      "description": "Official source URL copied from the evaluated scheme record."
+    },
+    "last_verified": {
+      "$ref": "#/$defs/isoDate",
+      "description": "Verification date copied from the evaluated scheme record."
+    },
+    "needs_verification": {
+      "type": "boolean",
+      "description": "Copied from the evaluated scheme record. True means the result is provisional and LIKELY rather than ELIGIBLE."
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "httpUri": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "isoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "profileField": {
+      "type": "string",
+      "enum": [
+        "age",
+        "gender",
+        "marital_status",
+        "family_size",
+        "relationship_to_head",
+        "state",
+        "district",
+        "area_type",
+        "occupation",
+        "annual_income_inr",
+        "annual_income_range",
+        "ration_card_type",
+        "land_holding_hectares",
+        "social_category",
+        "has_disability",
+        "disability_percentage",
+        "education_level",
+        "is_student",
+        "has_bank_account",
+        "is_dbt_enabled"
+      ]
+    }
+  }
+}

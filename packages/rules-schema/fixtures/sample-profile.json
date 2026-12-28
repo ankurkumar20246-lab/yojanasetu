@@ -1,0 +1,22 @@
+{
+  "age": 34,
+  "gender": "female",
+  "marital_status": "married",
+  "family_size": 5,
+  "relationship_to_head": "self",
+  "state": "UP",
+  "district": "Lucknow",
+  "area_type": "rural",
+  "occupation": "farmer",
+  "annual_income_inr": 180000,
+  "annual_income_range": "1_to_2_5_lakh",
+  "ration_card_type": "PHH",
+  "land_holding_hectares": 1.2,
+  "social_category": "OBC",
+  "has_disability": false,
+  "disability_percentage": 0,
+  "education_level": "secondary",
+  "is_student": false,
+  "has_bank_account": true,
+  "is_dbt_enabled": true
+}

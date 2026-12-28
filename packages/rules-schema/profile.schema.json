@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:yojanasetu:schema:profile:1.0.0",
+  "title": "YojanaSetu Citizen Profile",
+  "description": "Non-PII eligibility inputs for one person. Every field is optional and nullable so partial intake can be evaluated. Additional properties are rejected so identity numbers, financial account numbers, or contact details cannot be stored in a profile by accident.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "age": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 120,
+      "description": "Age in completed years."
+    },
+    "gender": {
+      "type": ["string", "null"],
+      "enum": ["male", "female", "transgender", "other", "unknown", null],
+      "description": "Gender as self-declared by the citizen. Null means not answered."
+    },
+    "marital_status": {
+      "type": ["string", "null"],
+      "enum": ["single", "married", "widowed", "divorced", "separated", "unknown", null]
+    },
+    "family_size": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 30,
+      "description": "Number of people in the household."
+    },
+    "relationship_to_head": {
+      "type": ["string", "null"],
+      "enum": ["self", "spouse", "parent", "child", "other", null],
+      "description": "Relationship to the household head. Supports Family Mode without storing names."
+    },
+    "state": {
+      "type": ["string", "null"],
+      "pattern": "^[A-Z]{2}$",
+      "minLength": 2,
+      "maxLength": 2,
+      "description": "Two-letter Indian state or union territory code in uppercase, for example UP."
+    },
+    "district": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "\\S",
+      "description": "District name as entered by the citizen. Used only for scheme matching."
+    },
+    "area_type": {
+      "type": ["string", "null"],
+      "enum": ["rural", "urban", "unknown", null]
+    },
+    "occupation": {
+      "type": ["string", "null"],
+      "enum": [
+        "farmer",
+        "agricultural_labourer",
+        "student",
+        "unorganised_worker",
+        "self_employed",
+        "small_business",
+        "salaried",
+        "unemployed",
+        "homemaker",
+        "retired",
+        "other",
+        null
+      ]
+    },
+    "annual_income_inr": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Annual household income in Indian rupees, when known as a number."
+    },
+    "annual_income_range": {
+      "type": ["string", "null"],
+      "enum": [
+        "below_1_lakh",
+        "1_to_2_5_lakh",
+        "2_5_to_5_lakh",
+        "5_to_8_lakh",
+        "above_8_lakh",
+        "unknown",
+        null
+      ]
+    },
+    "ration_card_type": {
+      "type": ["string", "null"],
+      "enum": ["AAY", "PHH", "BPL", "APL", "NONE", "UNKNOWN", null]
+    },
+    "land_holding_hectares": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Agricultural land holding in hectares."
+    },
+    "social_category": {
+      "type": ["string", "null"],
+      "enum": ["GEN", "OBC", "SC", "ST", "EWS", "MINORITY", "UNKNOWN", null]
+    },
+    "has_disability": {
+      "type": ["boolean", "null"],
+      "description": "Whether the citizen has a self-declared disability. No medical proof is stored."
+    },
+    "disability_percentage": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Self-declared disability percentage, when known."
+    },
+    "education_level": {
+      "type": ["string", "null"],
+      "enum": [
+        "none",
+        "primary",
+        "secondary",
+        "higher_secondary",
+        "diploma",
+        "graduate",
+        "postgraduate",
+        "unknown",
+        null
+      ]
+    },
+    "is_student": {
+      "type": ["boolean", "null"]
+    },
+    "has_bank_account": {
+      "type": ["boolean", "null"],
+      "description": "Non-PII boolean only. Never store an account number."
+    },
+    "is_dbt_enabled": {
+      "type": ["boolean", "null"],
+      "description": "Whether the citizen's bank account is enabled for Direct Benefit Transfer. Non-PII boolean only."
+    }
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:yojanasetu:schema:scheme:1.0.0",
+  "title": "YojanaSetu Scheme Record",
+  "description": "Canonical scheme record stored as YAML or JSON. Eligibility is expressed only as deterministic JSON Logic; LLMs never decide eligibility. Every scheme carries citations, freshness metadata, and at least five embedded QA cases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "slug",
+    "version",
+    "level",
+    "state",
+    "category",
+    "title",
+    "summary",
+    "benefit_summary",
+    "who_is_it_for",
+    "estimated_annual_benefit_inr",
+    "benefit_type",
+    "mutually_exclusive_with",
+    "eligibility_rules",
+    "rule_clauses",
+    "required_documents",
+    "application_steps",
+    "official_url",
+    "helpline",
+    "deadlines",
+    "source_url",
+    "last_verified",
+    "owner",
+    "needs_verification",
+    "safety_note",
+    "test_cases"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/identifier",
+      "description": "Stable internal scheme identifier. Never reuse an ID for a different scheme."
+    },
+    "slug": {
+      "$ref": "#/$defs/slug"
+    },
+    "version": {
+      "$ref": "#/$defs/semver",
+      "description": "Semantic version of this scheme record. Bump on any rule, fact, or citation change."
+    },
+    "level": {
+      "type": "string",
+      "enum": ["central", "state"]
+    },
+    "state": {
+      "type": "string",
+      "pattern": "^(ALL|[A-Z]{2})$",
+      "description": "ALL for a Central scheme, otherwise the two-letter state code such as UP."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "farmer",
+        "student",
+        "women",
+        "senior_citizen",
+        "disability",
+        "health",
+        "housing",
+        "unorganised_worker",
+        "small_business",
+        "financial_inclusion",
+        "other"
+      ]
+    },
+    "title": {
+      "$ref": "#/$defs/localizedString"
+    },
+    "summary": {
+      "$ref": "#/$defs/localizedString"
+    },
+    "benefit_summary": {
+      "$ref": "#/$defs/localizedString"
+    },
+    "who_is_it_for": {
+      "$ref": "#/$defs/localizedString"
+    },
+    "estimated_annual_benefit_inr": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Estimated annual value in Indian rupees, or null when no reliable estimate exists. Never invent an amount."
+    },
+    "benefit_type": {
+      "type": "string",
+      "enum": ["cash_dbt", "insurance", "subsidy", "scholarship", "pension", "loan", "in_kind"]
+    },
+    "mutually_exclusive_with": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "uniqueItems": true,
+      "description": "Scheme IDs that cannot be availed together with this scheme. Use an empty array when there are no known conflicts."
+    },
+    "eligibility_rules": {
+      "$ref": "#/$defs/jsonLogicObject",
+      "description": "Complete deterministic eligibility rule as a pure JSON Logic expression object. This is the only source of eligibility truth."
+    },
+    "rule_clauses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/ruleClause"
+      },
+      "description": "Atomic clauses used to explain outcomes and identify missing fields. Clause conditions must together be logically equivalent to eligibility_rules."
+    },
+    "required_documents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/requiredDocument"
+      },
+      "uniqueItems": true
+    },
+    "application_steps": {
+      "$ref": "#/$defs/applicationSteps"
+    },
+    "official_url": {
+      "$ref": "#/$defs/httpUri",
+      "description": "Official application page or portal. Only verified government URLs may be published."
+    },
+    "helpline": {
+      "$ref": "#/$defs/nonEmptyString",
+      "description": "Official helpline text exactly as published by the source, or an explicit statement that none is published."
+    },
+    "deadlines": {
+      "$ref": "#/$defs/nonEmptyString",
+      "description": "Deadline text from the official source, or an explicit statement that no deadline is published."
+    },
+    "source_url": {
+      "$ref": "#/$defs/httpUri",
+      "description": "Primary official source for eligibility, benefits, documents, and dates."
+    },
+    "last_verified": {
+      "$ref": "#/$defs/isoDate",
+      "description": "Date on which a reviewer last opened and confirmed the cited source. Must be refreshed at least every 180 days."
+    },
+    "owner": {
+      "$ref": "#/$defs/nonEmptyString",
+      "description": "Named data steward or team accountable for re-verification."
+    },
+    "needs_verification": {
+      "type": "boolean",
+      "description": "True while any fact, translation, URL, or rule is unreviewed or uncertain. Passing rules on an unverified record yields LIKELY, not ELIGIBLE."
+    },
+    "safety_note": {
+      "$ref": "#/$defs/nonEmptyString",
+      "description": "Citizen-facing caution about fraud, payments, or documents. Must not be empty."
+    },
+    "test_cases": {
+      "type": "array",
+      "minItems": 5,
+      "items": {
+        "$ref": "#/$defs/testCase"
+      },
+      "description": "Embedded QA vectors. At least five cases must cover eligible, boundary, missing-information, and ineligible outcomes."
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "httpUri": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^\\s]+$"
+    },
+    "isoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "profileField": {
+      "type": "string",
+      "enum": [
+        "age",
+        "gender",
+        "marital_status",
+        "family_size",
+        "relationship_to_head",
+        "state",
+        "district",
+        "area_type",
+        "occupation",
+        "annual_income_inr",
+        "annual_income_range",
+        "ration_card_type",
+        "land_holding_hectares",
+        "social_category",
+        "has_disability",
+        "disability_percentage",
+        "education_level",
+        "is_student",
+        "has_bank_account",
+        "is_dbt_enabled"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Embedded copy of profile.schema.json for self-contained QA vectors. Keep in sync with profile.schema.json.",
+      "properties": {
+        "age": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 120
+        },
+        "gender": {
+          "type": ["string", "null"],
+          "enum": ["male", "female", "transgender", "other", "unknown", null]
+        },
+        "marital_status": {
+          "type": ["string", "null"],
+          "enum": ["single", "married", "widowed", "divorced", "separated", "unknown", null]
+        },
+        "family_size": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 30
+        },
+        "relationship_to_head": {
+          "type": ["string", "null"],
+          "enum": ["self", "spouse", "parent", "child", "other", null]
+        },
+        "state": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Z]{2}$",
+          "minLength": 2,
+          "maxLength": 2
+        },
+        "district": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "area_type": {
+          "type": ["string", "null"],
+          "enum": ["rural", "urban", "unknown", null]
+        },
+        "occupation": {
+          "type": ["string", "null"],
+          "enum": [
+            "farmer",
+            "agricultural_labourer",
+            "student",
+            "unorganised_worker",
+            "self_employed",
+            "small_business",
+            "salaried",
+            "unemployed",
+            "homemaker",
+            "retired",
+            "other",
+            null
+          ]
+        },
+        "annual_income_inr": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "annual_income_range": {
+          "type": ["string", "null"],
+          "enum": [
+            "below_1_lakh",
+            "1_to_2_5_lakh",
+            "2_5_to_5_lakh",
+            "5_to_8_lakh",
+            "above_8_lakh",
+            "unknown",
+            null
+          ]
+        },
+        "ration_card_type": {
+          "type": ["string", "null"],
+          "enum": ["AAY", "PHH", "BPL", "APL", "NONE", "UNKNOWN", null]
+        },
+        "land_holding_hectares": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "social_category": {
+          "type": ["string", "null"],
+          "enum": ["GEN", "OBC", "SC", "ST", "EWS", "MINORITY", "UNKNOWN", null]
+        },
+        "has_disability": {
+          "type": ["boolean", "null"]
+        },
+        "disability_percentage": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "education_level": {
+          "type": ["string", "null"],
+          "enum": [
+            "none",
+            "primary",
+            "secondary",
+            "higher_secondary",
+            "diploma",
+            "graduate",
+            "postgraduate",
+            "unknown",
+            null
+          ]
+        },
+        "is_student": {
+          "type": ["boolean", "null"]
+        },
+        "has_bank_account": {
+          "type": ["boolean", "null"]
+        },
+        "is_dbt_enabled": {
+          "type": ["boolean", "null"]
+        }
+      }
+    },
+    "jsonLogicObject": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "A pure JSON Logic expression object using only the documented, cross-language operator subset. No time, randomness, I/O, or custom operators."
+    },
+    "localizedString": {
+      "type": "object",
+      "required": ["en"],
+      "minProperties": 1,
+      "properties": {
+        "en": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "hi": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "ta": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      },
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/nonEmptyString"
+      },
+      "description": "Map of lowercase language tags to text. English is required; Hindi, Tamil, and other language tags are optional."
+    },
+    "ruleClause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "field",
+        "condition",
+        "pass_reason_en",
+        "fail_reason_en",
+        "pass_reason_hi",
+        "fail_reason_hi"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "field": {
+          "$ref": "#/$defs/profileField",
+          "description": "The single profile field this clause tests. The evaluator checks this field for presence before evaluating condition."
+        },
+        "condition": {
+          "$ref": "#/$defs/jsonLogicObject",
+          "description": "Atomic JSON Logic condition over field. Evaluated with the same semantics in Python and TypeScript."
+        },
+        "pass_reason_en": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "fail_reason_en": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "pass_reason_hi": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "fail_reason_hi": {
+          "$ref": "#/$defs/nonEmptyString"
+        }
+      }
+    },
+    "requiredDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name_en", "name_hi", "mandatory", "note"],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "name_en": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "name_hi": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "note": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/nonEmptyString"
+            }
+          ]
+        }
+      }
+    },
+    "applicationSteps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["online", "offline"],
+      "properties": {
+        "online": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "offline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "testCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "profile", "expected_status"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "expected_status": {
+          "type": "string",
+          "enum": ["ELIGIBLE", "LIKELY", "NOT_ELIGIBLE", "NEED_MORE_INFO"]
+        },
+        "expected_missing_fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/profileField"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

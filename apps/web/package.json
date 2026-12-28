@@ -1,0 +1,6 @@
+{
+  "name": "@yojanasetu/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Offline-first, voice-first YojanaSetu PWA. Phase 0 placeholder; implementation begins after Phase 1."
+}

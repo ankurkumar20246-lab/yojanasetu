@@ -1,0 +1,185 @@
+{
+  "id": "central-sample-farmer-support",
+  "slug": "sample-central-farmer-support",
+  "version": "1.0.0",
+  "level": "central",
+  "state": "ALL",
+  "category": "farmer",
+  "title": {
+    "en": "Sample Farmer Support Scheme (Fixture)",
+    "hi": "नमूना किसान सहायता योजना (परीक्षण)",
+    "ta": "மாதிரி விவசாயி ஆதரவுத் திட்டம் (சோதனை)"
+  },
+  "summary": {
+    "en": "Synthetic fixture used to validate the scheme schema and rule-test format. It is not a real government scheme and must not be shown to citizens.",
+    "hi": "यह योजना स्कीमा और नियम-परीक्षण प्रारूप के सत्यापन के लिए एक काल्पनिक नमूना है। यह कोई वास्तविक सरकारी योजना नहीं है और इसे नागरिकों को नहीं दिखाया जाना चाहिए।",
+    "ta": "இது திட்ட ஸ்கீமா மற்றும் விதி-சோதனை வடிவமைப்பைச் சரிபார்க்கும் கற்பனை மாதிரி மட்டுமே. இது உண்மையான அரசுத் திட்டம் அல்ல; குடிமக்களுக்குக் காட்டக்கூடாது."
+  },
+  "benefit_summary": {
+    "en": "Fixture only: an illustrative annual benefit of INR 12,000. This is not a real entitlement.",
+    "hi": "केवल परीक्षण: वार्षिक लाभ का उदाहरण मात्र ₹12,000; यह वास्तविक हक़ नहीं है।",
+    "ta": "சோதனைக்கு மட்டும்: ஆண்டுத் தொகையாக ₹12,000 ஒரு எடுத்துக்காட்டு; இது உண்மையான உரிமை அல்ல."
+  },
+  "who_is_it_for": {
+    "en": "Synthetic test profiles only: a farmer aged 18 or older with annual household income up to INR 2,00,000 and land holding up to 2 hectares.",
+    "hi": "केवल परीक्षण प्रोफ़ाइल के लिए: 18 वर्ष या अधिक आयु का किसान, वार्षिक पारिवारिक आय ₹2,00,000 तक और कृषि भूमि 2 हेक्टेयर तक।",
+    "ta": "சோதனைப் பதிவுகளுக்கு மட்டுமே: 18 வயது அல்லது அதற்கு மேற்பட்ட விவசாயி, ஆண்டு குடும்ப வருமானம் ₹2,00,000 வரை, நில உடைமை 2 ஹெக்டேர் வரை."
+  },
+  "estimated_annual_benefit_inr": 12000,
+  "benefit_type": "cash_dbt",
+  "mutually_exclusive_with": [],
+  "eligibility_rules": {
+    "and": [
+      { ">=": [{ "var": "age" }, 18] },
+      { "==": [{ "var": "occupation" }, "farmer"] },
+      { "<=": [{ "var": "annual_income_inr" }, 200000] },
+      { "<=": [{ "var": "land_holding_hectares" }, 2] },
+      { "==": [{ "var": "has_bank_account" }, true] }
+    ]
+  },
+  "rule_clauses": [
+    {
+      "id": "age_min_18",
+      "field": "age",
+      "condition": { ">=": [{ "var": "age" }, 18] },
+      "pass_reason_en": "Applicant is 18 years of age or older.",
+      "fail_reason_en": "Applicant is under 18 years of age.",
+      "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+      "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+    },
+    {
+      "id": "occupation_farmer",
+      "field": "occupation",
+      "condition": { "==": [{ "var": "occupation" }, "farmer"] },
+      "pass_reason_en": "Applicant's occupation is recorded as farmer.",
+      "fail_reason_en": "Applicant's occupation is not recorded as farmer.",
+      "pass_reason_hi": "आवेदक का व्यवसाय किसान दर्ज है।",
+      "fail_reason_hi": "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+    },
+    {
+      "id": "income_max_200000",
+      "field": "annual_income_inr",
+      "condition": { "<=": [{ "var": "annual_income_inr" }, 200000] },
+      "pass_reason_en": "Annual household income is INR 2,00,000 or less.",
+      "fail_reason_en": "Annual household income is above INR 2,00,000.",
+      "pass_reason_hi": "वार्षिक पारिवारिक आय ₹2,00,000 या उससे कम है।",
+      "fail_reason_hi": "वार्षिक पारिवारिक आय ₹2,00,000 से अधिक है।"
+    },
+    {
+      "id": "land_max_2_hectares",
+      "field": "land_holding_hectares",
+      "condition": { "<=": [{ "var": "land_holding_hectares" }, 2] },
+      "pass_reason_en": "Land holding is 2 hectares or less.",
+      "fail_reason_en": "Land holding is more than 2 hectares.",
+      "pass_reason_hi": "कृषि भूमि 2 हेक्टेयर या उससे कम है।",
+      "fail_reason_hi": "कृषि भूमि 2 हेक्टेयर से अधिक है।"
+    },
+    {
+      "id": "bank_account_required",
+      "field": "has_bank_account",
+      "condition": { "==": [{ "var": "has_bank_account" }, true] },
+      "pass_reason_en": "Applicant has a bank account for direct benefit transfer.",
+      "fail_reason_en": "Applicant does not have a bank account for direct benefit transfer.",
+      "pass_reason_hi": "प्रत्यक्ष लाभ अंतरण के लिए आवेदक का बैंक खाता है।",
+      "fail_reason_hi": "प्रत्यक्ष लाभ अंतरण के लिए आवेदक का बैंक खाता नहीं है।"
+    }
+  ],
+  "required_documents": [
+    {
+      "id": "proof_of_identity",
+      "name_en": "Proof of identity (fixture only)",
+      "name_hi": "पहचान का प्रमाण (केवल परीक्षण)",
+      "mandatory": true,
+      "note": "Fixture only. Never upload or store an identity number in YojanaSetu."
+    },
+    {
+      "id": "bank_account_proof",
+      "name_en": "Bank account passbook (fixture only)",
+      "name_hi": "बैंक खाता पासबुक (केवल परीक्षण)",
+      "mandatory": true,
+      "note": "Fixture only. YojanaSetu stores only the non-PII boolean has_bank_account."
+    },
+    {
+      "id": "land_record",
+      "name_en": "Land record extract (fixture only)",
+      "name_hi": "भूमि अभिलेख का उद्धरण (केवल परीक्षण)",
+      "mandatory": false,
+      "note": null
+    }
+  ],
+  "application_steps": {
+    "online": [
+      "Fixture step: use an official application URL only after it has been verified and recorded by a reviewer.",
+      "Fixture step: keep the acknowledgement reference issued by the official portal."
+    ],
+    "offline": [
+      "Fixture step: visit the designated government office named in the official guidelines.",
+      "Fixture step: ask for a written acknowledgement of the submitted application."
+    ]
+  },
+  "official_url": "https://example.invalid/yojanasetu/fixture/apply",
+  "helpline": "Not applicable: synthetic fixture with no real helpline.",
+  "deadlines": "Not applicable: synthetic fixture with no real deadline.",
+  "source_url": "https://example.invalid/yojanasetu/fixture/source",
+  "last_verified": "2026-12-28",
+  "owner": "YojanaSetu maintainers (fixture placeholder; assign a named data steward before publication)",
+  "needs_verification": true,
+  "safety_note": "This is a synthetic schema fixture, not a government scheme. Never share Aadhaar numbers, OTPs, bank account numbers, or money. Apply only through an official government portal or office that you have verified independently.",
+  "test_cases": [
+    {
+      "name": "All fixture rules pass, but the unverified record yields LIKELY",
+      "profile": {
+        "age": 35,
+        "occupation": "farmer",
+        "annual_income_inr": 180000,
+        "land_holding_hectares": 1.5,
+        "has_bank_account": true
+      },
+      "expected_status": "LIKELY"
+    },
+    {
+      "name": "Exact boundary values pass: age 18, income 200000, land 2 hectares",
+      "profile": {
+        "age": 18,
+        "occupation": "farmer",
+        "annual_income_inr": 200000,
+        "land_holding_hectares": 2,
+        "has_bank_account": true
+      },
+      "expected_status": "LIKELY"
+    },
+    {
+      "name": "Missing land holding returns NEED_MORE_INFO",
+      "profile": {
+        "age": 30,
+        "occupation": "farmer",
+        "annual_income_inr": 150000,
+        "has_bank_account": true
+      },
+      "expected_status": "NEED_MORE_INFO",
+      "expected_missing_fields": ["land_holding_hectares"]
+    },
+    {
+      "name": "Income above the limit is NOT_ELIGIBLE",
+      "profile": {
+        "age": 42,
+        "occupation": "farmer",
+        "annual_income_inr": 250000,
+        "land_holding_hectares": 1.0,
+        "has_bank_account": true
+      },
+      "expected_status": "NOT_ELIGIBLE"
+    },
+    {
+      "name": "Underage applicant is NOT_ELIGIBLE even when other fields pass",
+      "profile": {
+        "age": 17,
+        "occupation": "farmer",
+        "annual_income_inr": 90000,
+        "land_holding_hectares": 0.5,
+        "has_bank_account": true
+      },
+      "expected_status": "NOT_ELIGIBLE"
+    }
+  ]
+}

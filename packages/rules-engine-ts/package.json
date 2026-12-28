@@ -1,0 +1,7 @@
+{
+  "name": "@yojanasetu/rules-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isomorphic JSON Logic eligibility evaluator for YojanaSetu's offline PWA. Phase 0 placeholder; implementation begins in Phase 1."
+}

@@ -1,0 +1,13 @@
+{
+  "name": "yojanasetu",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Open-source, offline-first, voice-first discovery of Indian government welfare schemes.",
+  "workspaces": [
+    "apps/web",
+    "packages/rules-engine-ts"
+  ],
+  "engines": {
+    "node": ">=22"
+  }
+}
