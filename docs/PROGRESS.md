@@ -1,10 +1,12 @@
 # Progress tracker
 
-**Current phase:** Phase 4 complete
-**Next phase:** Phase 5, not started
+**Current phase:** Phase 5 complete
+**Next phase:** Phase 6, not started
 **Last updated:** 2026-12-30
 
-Only Phases 0, 1, 2, 3, and 4 are approved by this document. Scopes for Phases 5-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
+Only Phases 0, 1, 2, 3, 4, and 5 are approved by this document. Scopes for Phases 6-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
+
+> **Phase 5 re-plan note (2026-12-30):** At the Phase 4 boundary, Phase 5 was re-planned to deliver Family Mode, the What-If Simulator, the offline Nearby Help directory with scam safety and report status, opt-in local reminders, and zero-persistence Assisted CSC Mode. The earlier planning outline (additional Scheduled Language bundles and RTL locale verification) was not implemented in this phase and remains deferred; the superseded entry criteria are retained below for history.
 
 ## Phase tracker
 
@@ -15,9 +17,9 @@ Only Phases 0, 1, 2, 3, and 4 are approved by this document. Scopes for Phases 5
 | **2** | Backend API, persistence, and adapters | **Complete** | FastAPI `/api/v1` catalog, evaluation, intake, explain, voice, feedback, help-center, and analytics endpoints; SQLAlchemy 2.0 SQLite/PostgreSQL models with Alembic `0001_initial`; idempotent UP help-center seed; mock-first BHASHINI/LLM adapters with clean deterministic fallbacks; zero-PII persistence, security headers, and rate limiter; integration tests, OpenAPI export, and lint gates green |
 | **3** | React frontend, 23-language i18n, conversational intake, offline results, scheme detail, and accessibility tests | **Complete** | Mobile-first React + TypeScript app with build-time scheme snapshot; 23 selectable languages with lazy `en`/`hi`/`ta` bundles, English fallback, and RTL direction; one-question-at-a-time non-PII intake; deterministic browser evaluation (`evaluateAll`) with grouped results, reasons, missing-field chips, conflict and safety notices; scheme detail with application helper and offline-queued feedback; one-tap deletion; Vitest + axe tests green (30 tests, zero critical/serious violations) |
 | **4** | Voice, offline PWA persistence, and action plan | **Complete** | Workbox service worker (`dist/sw.js`) and installable manifest with valid 192/512/maskable icons; encrypted Dexie IndexedDB storage with AES-GCM, one-way legacy migration, and one-tap wipe; browser-first voice TTS/ASR with EN/HI commands, guided `/voice` flow, top-bar read-aloud, intake microphone, and opt-in BHASHINI fallback; deduplicated document checklist persisted in Dexie; print CSS + `.txt` export + zero-PII WhatsApp/SMS/copy/SVG-QR share; Vitest + axe tests green (65 tests, 8 files, zero critical/serious violations on six pages); Phase 5 entry criteria recorded below |
-| **5** | Multilingual access and language quality | Not started | Locale files and review workflow for the remaining Scheduled Languages; localized scheme copy beyond `en`/`hi`; lazy loading for non-core languages; verified right-to-left layouts for `ks`, `sd`, `ur` |
-| **6** | Containers, CI, and change monitor | Not started | PostgreSQL, Redis, and Celery Compose stack under `infra/`; CI gates for schema, parity, API tests, and 180-day freshness; change-monitor review queue |
-| **7** | Hardening, accessibility, security, and release | Not started | WCAG 2.2 AA audit; low-end Android performance budgets met; privacy and legal review; threat model and incident runbook; end-to-end tests; license selected; release checklist signed off |
+| **5** | Family Mode, What-If Simulator, offline Nearby Help, local reminders, and Assisted CSC Mode | **Complete** | Up to 8 non-PII household members with deterministic per-member evaluation and conflict-aware combined benefit summary; non-mutating What-If Simulator on `/results`; offline-first `/help` directory with bundled fallback, scam guidance, and queued report status; Dexie `reminders` with opt-in browser notifications and RFC 5545 `.ics`; zero-persistence Assisted Mode with one-tap Next Citizen reset; Vitest + axe tests green (82 tests, 12 files, zero critical/serious violations on ten surfaces); Phase 6 entry criteria recorded below |
+| **6** | Admin portal, change monitor, optional RAG Q&A, and extra scheme seeds | Not started | Deferred until explicitly approved; entry criteria recorded below |
+| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | Not started | Docker/Compose, CI workflows, Playwright, and release sign-off remain out of scope until Phase 7 is approved |
 
 ## Phase 0 completion evidence
 
@@ -376,6 +378,111 @@ apps/web/src/__tests__/voice.test.tsx
 package-lock.json
 ```
 
+## Phase 5 completion evidence
+
+- **Scope delivered:** Family Mode, the What-If Simulator, the offline-first Nearby Help directory with scam guidance and report status, local deadline reminders with calendar export and opt-in notifications, and zero-persistence Assisted CSC Mode. ADR-020 (household benefit aggregation), ADR-021 (non-mutating What-If Simulator), ADR-022 (offline help-center fallback), ADR-023 (RFC 5545 `.ics` and opt-in notifications), and ADR-024 (zero-persistence Assisted Mode) record the design decisions.
+- **Routes and navigation:** added `/family` (Family Mode), `/help` (Nearby Help, Scam & Safety, My Submitted Reports), and `/reminders` (local deadlines). Responsive keyboard-accessible top-bar links and footer links point to all three routes; `/results` adds a link to `/help`; `/schemes/:slug` links "Set deadline reminder" to `/reminders?scheme=<slug>&title=<localized title>`; `/intake` and `/results` show `ActiveMemberPill` when more than one family member exists. Onboarding and the top bar both expose the "Volunteer / CSC Assisted Mode" toggle.
+- **Family Mode:** `src/lib/family.ts` validates and sanitises up to 8 non-PII members (`self | spouse | parent | child | other`), keeps the fixed `self` member synced with the primary profile, optionally copies the six shared household fields, and evaluates every member offline with `evaluateAll()`. `FamilyPage` shows a combined Household Summary card with eligible/likely counts and combined estimated annual benefit, plus expandable per-member result cards, add/remove controls, "Make active", and "Edit answers" (sets `activeMemberId` and navigates to `/intake`). `memberBenefitTotal()` de-duplicates mutually exclusive groups per member by largest non-null annual benefit, using `mutually_exclusive_conflicts` and scheme `mutually_exclusive_with`, so no member double-counts conflicting schemes.
+- **What-If Simulator:** `src/components/WhatIfSimulator.tsx` is a collapsible panel on `/results` initialised from a cloned copy of the active member profile. It exposes labelled controls for `age`, `annual_income_inr`, `annual_income_range`, `land_holding_hectares`, `ration_card_type`, `has_bank_account`, and `is_dbt_enabled`, re-evaluates live offline with `evaluateAll()`, and shows a `role="status"` Delta Summary with green Newly Eligible/Upgraded, amber/red No Longer Eligible/Downgraded, and the net change in `total_estimated_annual_benefit_inr`. "Reset to actual answers" restores the clone; "Apply to my profile" is the only action that writes to the saved active member profile.
+- **Nearby Help and safety:** `scripts/sync-schemes.mjs` emits `src/generated/help-centers.json` mirroring the seven records in `apps/api/app/db/seed.py` with exact `quote_plus` Google Maps search URLs so `/help` works offline. `src/services/help.ts` sanitises bundled records, filters by `state` (default `UP`), `district`, and `center_type` (`csc | panchayat | block_office | district_welfare | helpline`), and tries `GET /api/v1/help-centers` when online before falling back to the bundled directory with an "Offline directory" badge. Cards show name, type badge, district/state/address, optional services note, a `needs_verification` warning when true, a `tel:` Call button, and "Open in Maps" (`target="_blank" rel="noopener noreferrer"`). Scam & Safety Guidance states that official portals end in `.gov.in`/`.nic.in`, applying is free, and OTPs must never be shared or middlemen paid; it links `tel:1930`, `https://cybercrime.gov.in/`, and `tel:1076`. "My Submitted Reports" reads Dexie `feedbackQueue`, shows `pending`/`synced`/`failed` status, and offers "Sync Now" when online.
+- **Reminders and notifications:** Dexie schema v2 adds the `reminders` table (`id`, `schemeSlug`, `schemeTitle`, `dueDate`, `note`, `enabled`, `lastNotifiedAt`, `createdAt`) while preserving `meta`, `encryptedState`, `checklistState`, and `feedbackQueue`; existing Phase 4 encrypted rows load and migrate in place to five `encryptedState` rows (`profile`, `preferences`, `familyMembers`, `activeMemberId`, `lastEvaluationSnapshot`). `src/services/reminders.ts` validates local dates, rejects PII patterns in notes, builds a pure RFC 5545 single-event `.ics` calendar with CRLF, escaping, and 75-octet folding, and supports create/mark done/delete. On app load, enabled reminders due today, overdue, or within 3 days always render in the accessible `DueSoonBanner` (`role="status"`, `aria-live="polite"`). `ReminderNotifier` fires `new Notification(...)` only when permission is already `granted` and the reminder was not already notified today; `Notification.requestPermission()` is called only from the explicit "Enable Browser Notifications" button on `/reminders`, and unsupported/denied states degrade without errors.
+- **Assisted CSC Mode:** `AppState` and `AppContext` gain `assistedMode`. Enabling it clears in-memory citizen/family/reminder state and wipes previously persisted rows via `clearPersistedAppState()`, while all persistence effects and Dexie reminder writes are skipped so no citizen, profile, family, evaluation, or reminder data reaches Dexie or `localStorage`. `AssistedBanner` displays "Assisted Mode Active — No citizen data is saved on this device" with one-tap "Next Citizen (Reset)"; `instantResetCitizen()` wipes profile, family, and reminders, keeps `language`, `fontScale`, `lowLiteracyMode`, `lowBandwidthMode`, and `assistedMode: true`, and navigates to `/intake`. `/reminders` shows the in-memory clearing notice; boot migration discards legacy Assisted snapshots without Dexie writes. `clearAllData()` wipes the new `reminders` table and resets family/active-member state as well.
+- **i18n, accessibility, and Read Aloud:** all Phase 5 strings were added to `en.json`, `hi.json`, and `ta.json`; the three locale files have 565 identical keys. New pages use semantic landmarks, labelled controls, logical CSS properties, visible focus rings, 44px+ touch targets, and honor font scale, low-literacy, and low-bandwidth modes. Top-bar Read Aloud reads the active `<main>` content, including Family, Help, Reminders, and the What-If Delta Summary.
+- **Scope guard:** no Phase 6 or Phase 7 work was started: no admin portal, change monitor/Celery jobs, RAG Q&A endpoint, additional scheme YAML, Docker/Compose files, CI workflow, or Playwright suite. No backend code, `docs/openapi.json`, scheme YAML, rules-engine source, or Phase 4/7 dependencies were modified. No chart, map SDK, date-picker, PDF, or canvas dependency was added; `npm run dev`, `npm test`, and `npm run build` still require zero environment variables and run on Windows PowerShell with cross-platform Node scripts.
+- **Deferred:** additional Scheduled Language bundles beyond `en`/`hi`/`ta`, localized scheme copy beyond `en`/`hi`, and verified visual RTL layouts remain deferred from the superseded planning outline.
+
+### Verification results
+
+| Command | Result |
+| --- | --- |
+| `npm run sync-data` in `apps/web` | `Synced 5 schemes, 23 languages, and 7 help centers to src/generated.` |
+| `npx tsc --noEmit` in `apps/web` | Passed, exit code 0 |
+| `npm test` in `apps/web` | **12 test files passed, 82 tests passed** (Vitest 5.1.2, jsdom 29.1.1); axe-core 4.14.1: **0 critical, 0 serious violations** across ten tested surfaces |
+| `npm run build` in `apps/web` | Passed; `tsc --noEmit && vite build`, 2373 modules transformed; PWA plugin generated `dist/sw.js` and `dist/workbox-9c191d2f.js` with **14 precache entries (821.82 KiB)**; `dist/manifest.webmanifest` present; Vite emitted its standard >500 kB chunk-size warning for the main bundle (recorded, not suppressed) |
+| `python -m pytest` (repository root) | **69 passed** (unchanged Phase 0-2 regression, 50.85s) |
+| `npm test` in `packages/rules-engine-ts` | **2 test files passed, 47 tests passed** (unchanged regression) |
+
+### Frontend test breakdown
+
+| File | Tests | Coverage |
+| --- | ---: | --- |
+| `src/__tests__/storage-and-sync.test.tsx` | 10 | Existing encrypted storage, migration, sync, and wipe coverage updated for five encrypted rows and `reminders` table wipe |
+| `src/__tests__/voice.test.tsx` | 18 | Unchanged Phase 4 voice coverage |
+| `src/__tests__/checklist-and-share.test.tsx` | 5 | Unchanged Phase 4 checklist/print/share coverage |
+| `src/__tests__/accessibility.test.tsx` | 10 | axe-core 4.14.1 on Onboarding, Intake, Results, Scheme Detail, Checklist, Voice, Family, Help, Reminders, and Results with the What-If Simulator panel open; **0 critical, 0 serious violations** |
+| `src/__tests__/onboarding.test.tsx` | 5 | Unchanged Phase 3 onboarding coverage |
+| `src/__tests__/intake-and-results.test.tsx` | 3 | Unchanged Phase 3 walkthrough coverage |
+| `src/__tests__/scheme-detail.test.tsx` | 9 | Unchanged Phase 3 scheme-detail coverage |
+| `src/__tests__/lib.test.ts` | 9 | Unchanged library/privacy coverage |
+| `src/__tests__/family-mode.test.tsx` | 3 | Deterministic 42-year-old UP farmer + 65-year-old UP BPL parent household aggregation without double-counting conflicts; combined summary and expandable member cards; add non-Self member with shared fields, encrypted Dexie persistence (raw rows exclude labels/profile values), active-member switch to `/intake`, `clearAllData()` wipes Dexie tables |
+| `src/__tests__/what-if.test.tsx` | 1 | 58-year-old UP BPL profile becomes newly eligible for old-age pension at age 62, saved profile remains age 58 until "Apply to my profile", Reset restores actual answers, Apply persists age 62 |
+| `src/__tests__/help-and-safety.test.tsx` | 4 | Mocked online `GET /api/v1/help-centers`; offline fallback to seven bundled records with "Offline directory" badge and no fetch; district and `center_type` filters with `tel:` and Maps (`noopener noreferrer`) links; Scam & Safety `tel:1930`/cybercrime portal links and `feedbackQueue` pending/synced statuses |
+| `src/__tests__/reminders-and-assisted.test.tsx` | 5 | Prefilled reminder creation persisted in Dexie `reminders`; Due Soon banner for due date within 3 days; RFC 5545 `.ics` structure, CRLF, UID, and description; no automatic permission request, denied permission message, unsupported browser degradation; native notification only when granted and not yet notified today; Assisted Mode exact banner, zero Dexie writes, clear in-memory notice, one-tap Next Citizen reset preserving language/font scale/accessibility modes |
+| **Total** | **82** | **12 test files** |
+
+### Production bundle sizes (`apps/web/dist`)
+
+| Asset | Raw | Gzip |
+| --- | ---: | ---: |
+| `index.html` | 0.80 kB | 0.44 kB |
+| `manifest.webmanifest` | 0.54 kB | not reported by Vite |
+| `assets/index-CwdsXvVy.css` | 37.28 kB | 7.63 kB |
+| `assets/index-C7Q5zxLU.js` (app + React + router + i18next + English copy + scheme snapshot + help directory + Dexie + qrcode) | 678.05 kB | 202.91 kB |
+| `assets/workbox-window.prod.es5-XocebZZQ.js` | 5.64 kB | 2.20 kB |
+| `assets/hi-DITZ-mHi.js` (lazy Hindi locale) | 49.46 kB | 11.15 kB |
+| `assets/ta-BJi93Atx.js` (lazy Tamil locale) | 62.91 kB | 11.49 kB |
+| `sw.js` (Workbox service worker; 1,699 bytes) | 1.70 kB | not reported by Vite |
+| `workbox-9c191d2f.js` (Workbox runtime; 15,112 bytes) | 15.11 kB | not reported by Vite |
+
+Workbox precache manifest: 14 entries, 821.82 KiB total. Main JS gzip grew by 13.09 kB over Phase 4 (189.82 kB to 202.91 kB) for Family Mode, What-If Simulator, help directory fallback, reminder/Assisted Mode UI, and the 135 new `en`/`hi`/`ta` keys; no chart, map, date-picker, PDF, or canvas library is present.
+
+### Files created or modified in Phase 5
+
+```text
+apps/web/scripts/sync-schemes.mjs
+apps/web/src/App.tsx
+apps/web/src/components/ActiveMemberPill.tsx
+apps/web/src/components/AssistedBanner.tsx
+apps/web/src/components/DueSoonBanner.tsx
+apps/web/src/components/Footer.tsx
+apps/web/src/components/Layout.tsx
+apps/web/src/components/ReminderNotifier.tsx
+apps/web/src/components/TopBar.tsx
+apps/web/src/components/WhatIfSimulator.tsx
+apps/web/src/generated/help-centers.json
+apps/web/src/i18n/locales/en.json
+apps/web/src/i18n/locales/hi.json
+apps/web/src/i18n/locales/ta.json
+apps/web/src/lib/family.ts
+apps/web/src/lib/whatIf.ts
+apps/web/src/pages/FamilyPage.tsx
+apps/web/src/pages/HelpPage.tsx
+apps/web/src/pages/IntakePage.tsx
+apps/web/src/pages/OnboardingPage.tsx
+apps/web/src/pages/RemindersPage.tsx
+apps/web/src/pages/ResultsPage.tsx
+apps/web/src/pages/SchemeDetailPage.tsx
+apps/web/src/services/api.ts
+apps/web/src/services/help.ts
+apps/web/src/services/reminders.ts
+apps/web/src/state/AppContext.tsx
+apps/web/src/state/storage.ts
+apps/web/src/storage/appState.ts
+apps/web/src/storage/db.ts
+apps/web/src/styles/globals.css
+apps/web/src/types/help.ts
+apps/web/src/__tests__/accessibility.test.tsx
+apps/web/src/__tests__/family-mode.test.tsx
+apps/web/src/__tests__/help-and-safety.test.tsx
+apps/web/src/__tests__/reminders-and-assisted.test.tsx
+apps/web/src/__tests__/storage-and-sync.test.tsx
+apps/web/src/__tests__/what-if.test.tsx
+README.md
+apps/web/README.md
+docs/DECISIONS.md
+docs/PROGRESS.md
+```
+
 ## Phase 3 entry criteria (satisfied; retained for history)
 
 Phase 3 (React frontend and offline PWA foundation) did not begin until every item below was true and recorded in the review thread or issue tracker.
@@ -400,7 +507,9 @@ Phase 4 (voice, offline PWA persistence, and action plan) does not begin until e
 6. **Privacy, voice consent, and accessibility plan.** The plan specifies the microphone permission flow and on-device-first speech fallback, no audio upload without explicit opt-in, PII checks before any voice transcript or explanation is sent, axe coverage for every new surface or dialog, continued `en`/`hi`/`ta` + English-fallback copy discipline in `src/i18n/locales/*.json`, and a bundle-size budget for service-worker and voice chunks so the main bundle does not regress silently.
 7. **Phase 4 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 4 in progress with its agreed scope. No Phase 5 task may be merged during Phase 4.
 
-## Phase 5 entry criteria
+## Phase 5 entry criteria (superseded by re-plan; retained for history)
+
+The outline below was the original Phase 5 planning scope. At the Phase 4 boundary Phase 5 was re-planned to the Family Mode / What-If / Nearby Help / reminders / Assisted CSC Mode scope recorded in ADR-020 through ADR-024 and the completion evidence above. The multilingual items remain deferred.
 
 Phase 5 (multilingual access and language quality) does not begin until every item below is true and recorded in the review thread or issue tracker.
 
@@ -412,8 +521,20 @@ Phase 5 (multilingual access and language quality) does not begin until every it
 6. **Local-first and contract stability.** `npm run dev`, `npm run build`, and `npm test` still require zero environment variables; no mandatory cloud account, paid API, or telemetry is introduced; English fallback stays visible where a locale or scheme translation is missing; optional API calls remain governed by `docs/openapi.json` and the existing silent local fallbacks.
 7. **Phase 5 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 5 in progress with its agreed scope. No Phase 5 task may be merged during Phase 4, and no Phase 6 task may be merged during Phase 5.
 
+## Phase 6 entry criteria
+
+Phase 6 (admin portal, change monitor, optional RAG Q&A, and extra scheme seeds) does not begin until every item below is true and recorded in the review thread or issue tracker.
+
+1. **Phase 5 sign-off.** A maintainer has reviewed `/family`, `/help`, `/reminders`, the What-If Simulator on `/results`, the Assisted Mode toggle/banner and one-tap reset, the updated encrypted Dexie schema and wipe behavior, the 82 frontend tests (including zero critical/serious axe violations on ten surfaces), the bundle sizes and PWA artifacts above, and ADR-020 through ADR-024, with no unresolved blocking comment.
+2. **Clean verified baseline.** The working tree is clean on `main`, the Phase 5 commit exists, and from a fresh checkout after installing Python dependencies and running `npm install` at the root: `npm run sync-data` in `apps/web` reproduces `src/generated` without diff and reports 5 schemes, 23 languages, and 7 help centers; `npx tsc --noEmit` and `npm run build` in `apps/web` pass and emit `dist/manifest.webmanifest` and `dist/sw.js`; `npm test` reports 82 passed across 12 files; `python -m pytest` reports 69 passed; and `npm test` in `packages/rules-engine-ts` reports 47 passed.
+3. **Phase 6 scope frozen in writing.** The agreed scope is limited to the admin portal, change monitor/Celery jobs, optional retrieval-augmented Q&A, and additional validated scheme YAML seeds. It must not regress the local-first deterministic path: new schemes must pass schema validation, parity, and freshness checks, and any RAG/LLM path is optional and degrades silently to deterministic explanations. Docker/Compose, CI workflows, and Playwright end-to-end tests remain reserved for Phase 7 unless explicitly re-scoped.
+4. **Privacy and storage safety.** Any admin or change-monitor surface must remain separate from citizen data, use no citizen PII, and keep the backend zero-PII tables unchanged without a new ADR. New scheme seeds must stay non-PII, carry official citations, safety notes, `needs_verification` flags, and QA cases, and re-run Python/TypeScript parity.
+5. **Local-first and contract stability.** `npm run dev`, `npm run build`, and `npm test` in `apps/web` still require zero environment variables; no mandatory cloud account, paid API, telemetry, or non-open provider is introduced. Existing optional API calls remain governed by `docs/openapi.json` (updated only for new endpoints with regenerated OpenAPI) and the 4-second timeout/silent fallback rules.
+6. **i18n and accessibility plan.** Any new UI strings are added to `en.json`, `hi.json`, and `ta.json` in parity, axe coverage extends to new surfaces, and Read Aloud plus font-scale/low-literacy/low-bandwidth modes continue to work. Family Mode, What-If Simulator, Nearby Help, reminders, and Assisted Mode behaviors are treated as regression surfaces.
+7. **Phase 6 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 6 in progress with its agreed scope. No Phase 6 task may be merged during Phase 5 close-out, and no Phase 7 task may be merged during Phase 6.
+
 ## Working agreement
 
 - One phase or sub-phase per session, followed by the verification gate and review.
 - A phase is complete only when its exit gate above is met and recorded here with a verification result.
-- Do not start Phase 5 as part of Phase 4 close-out.
+- Do not start Phase 6 as part of Phase 5 close-out.

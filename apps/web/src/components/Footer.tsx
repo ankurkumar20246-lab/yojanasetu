@@ -12,6 +12,9 @@ export function Footer() {
           <Link to="/voice">{t("footer.voice")}</Link>
           <Link to="/results">{t("footer.results")}</Link>
           <Link to="/checklist">{t("footer.checklist")}</Link>
+          <Link to="/family">{t("footer.family")}</Link>
+          <Link to="/help">{t("footer.help")}</Link>
+          <Link to="/reminders">{t("footer.reminders")}</Link>
         </nav>
         <p>{t("footer.note")}</p>
         <p>{t("footer.privacy")}</p>

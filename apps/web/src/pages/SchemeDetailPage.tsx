@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import {
   AlertTriangle,
   ArrowLeft,
+  BellPlus,
   ExternalLink,
   MessageSquareWarning,
   Phone,
@@ -248,6 +249,15 @@ export function SchemeDetailView({ scheme }: { readonly scheme: Scheme }) {
 
         <h3 className="subsection-title">{t("detail.deadlinesTitle")}</h3>
         <p>{scheme.deadlines}</p>
+        <p>
+          <Link
+            to={`/reminders?scheme=${encodeURIComponent(scheme.id)}&title=${encodeURIComponent(title)}`}
+            className="btn btn-compact"
+          >
+            <BellPlus size={18} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+            <span>{t("detail.setReminder")}</span>
+          </Link>
+        </p>
 
         <h3 className="subsection-title">{t("detail.safetyTitle")}</h3>
         <p>{scheme.safety_note}</p>

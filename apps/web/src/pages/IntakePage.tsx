@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Send } from "lucide-react";
+import { ActiveMemberPill } from "../components/ActiveMemberPill";
 import { QuestionForm } from "../components/intake/QuestionForm";
 import { VoiceMicButton } from "../components/voice/VoiceMicButton";
 import {
@@ -279,6 +280,7 @@ export function IntakePage() {
           <p className="eyebrow">{t("intake.eyebrow")}</p>
           <h1 className="page-title">{t("intake.title")}</h1>
         </div>
+        <ActiveMemberPill />
         <section className="card section-card" aria-labelledby="intake-done-heading">
           <h2 id="intake-done-heading" className="section-title">
             {t("intake.allDoneTitle")}
@@ -298,6 +300,8 @@ export function IntakePage() {
         <p className="eyebrow">{t("intake.eyebrow")}</p>
         <h1 className="page-title">{t("intake.title")}</h1>
       </div>
+
+      <ActiveMemberPill />
 
       {focusField ? (
         <div className="focus-banner" role="note">

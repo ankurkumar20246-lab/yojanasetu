@@ -355,3 +355,81 @@ Decisions accepted during Phases 0 through 4. Each record states the context, th
 - Anyone who receives the shared text or scans the QR sees public scheme details and the documents still needed, never the user's eligibility answers. The QR encodes the full summary text, so the recipient does not need network access to the app to read it.
 - Share text length is bounded by scheme/document copy and may be long for many schemes; SMS/WhatsApp clients and OS link handlers may truncate or split very long `wa.me`/`sms:` URIs, which is outside the app's control.
 - `qrcode` adds to the main bundle; it is small and offline-capable, and the build reports gzip sizes in PROGRESS so a future replacement must justify itself against that budget.
+
+## ADR-020: Family Mode and conflict-aware household benefit aggregation
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** A household often contains several people who qualify for different schemes, and a volunteer or family member needs one combined view without losing per-person detail. Two failure modes must be avoided: storing identifying details about relatives, and adding up benefit estimates for mutually exclusive schemes that one person cannot receive together.
+
+**Decision.** `src/lib/family.ts` models each member as `{ id, label, relationship, profile }` where `label` is a short household role checked against the PII patterns, `relationship` is one of `self | spouse | parent | child | other`, and `profile` is validated by the same non-PII allow-list as the primary citizen. A fixed `self` member with id `"self"` is always kept in sync with the primary `state.profile`; up to eight unique members are allowed. New members may optionally copy only shared household fields (`state`, `district`, `area_type`, `ration_card_type`, `annual_income_range`, `family_size`). `familyMembers` and `activeMemberId` are persisted as additional AES-GCM encrypted rows in Dexie `encryptedState` (alongside `profile` and `preferences`, plus the derived `lastEvaluationSnapshot`, for five rows total), so Phase 4 databases load with the `self`-only default and migrate in place. `AppContext.profile` resolves to the active member's profile so existing intake, results, and scheme pages edit the selected person, while `ActiveMemberPill` shows the active member on `/intake` and `/results` when more than one member exists. `FamilyPage` evaluates every member offline with `evaluateAll()`. `memberBenefitTotal()` treats active (`ELIGIBLE` or `LIKELY`) results as graph nodes, adds edges from `mutually_exclusive_conflicts` and the scheme's `mutually_exclusive_with`, and lets each connected component contribute its largest non-null `estimated_annual_benefit_inr` exactly once. The household total is the sum of those per-member totals; the same scheme may be counted for two different members because each person may qualify separately.
+
+**Consequences.**
+
+- A household cannot double-count conflicting pension or scholarship schemes for one member, while genuinely separate benefits for a spouse, parent, or child remain additive. Unknown or not-eligible schemes are not included.
+- Per-member results remain expandable on `/family` so the combined total is always explainable from deterministic rules-engine output; the engine's source of truth is unchanged.
+- Family data stays encrypted at rest and in the same five-row Dexie shape as the primary profile. `clearAllData()` and `clearPersistedAppState()` reset family state and wipe the rows.
+- Member labels are limited to 40 sanitised characters and are never treated as Aadhaar, PAN, phone, or bank fields; there is no card or icon per member beyond a role label.
+
+## ADR-021: Non-mutating What-If Simulator
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** Citizens and volunteers need to see how a change in age, income, land holding, ration card, bank account, or DBT status affects eligibility, without risking accidental edits to saved answers or sending hypothetical profiles to a server.
+
+**Decision.** `WhatIfSimulator` lives on `/results` as a collapsible panel. Opening it evaluates a cloned draft of the active member's profile against the bundled scheme snapshot using the same synchronous `evaluateProfile()` / `evaluateAll()` path; typing into the labelled controls (`age`, `annual_income_inr`, `annual_income_range`, `land_holding_hectares`, `ration_card_type`, `has_bank_account`, `is_dbt_enabled`) updates only the local draft. `src/lib/whatIf.ts` compares baseline and simulated summaries into improved changes (newly eligible or upgraded status), worsened changes (no longer eligible or downgraded), and the net change in `total_estimated_annual_benefit_inr`. "Reset to actual answers" replaces the draft with a fresh clone of the saved profile. Only "Apply to my profile" calls `replaceProfile(draft)` for the active member. The simulator never calls the API and never reads or writes Dexie directly.
+
+**Consequences.**
+
+- Saved answers are byte-for-byte unchanged while simulating; tests assert saved age remains the original value before Apply.
+- Applying to a non-Self member updates that member's encrypted profile through the same `withUpdatedActiveProfile` path as `/intake`, keeping `self` and `activeMemberId` consistent.
+- The panel has no date picker or chart dependency and respects font scale, low-literacy, and low-bandwidth CSS modes; the Delta Summary is a `role="status"` live region readable by screen readers and the top-bar Read Aloud control.
+
+## ADR-022: Offline-first Nearby Help directory with bundled fallback
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** The help centers exposed by `GET /api/v1/help-centers` come from the backend seed, but the PWA must work offline and with zero configuration. The seeded records are mostly flagged `needs_verification`, and the app must not invent local phone numbers or embed a map SDK.
+
+**Decision.** `scripts/sync-schemes.mjs` mirrors the seven UP records from `apps/api/app/db/seed.py` into `src/generated/help-centers.json` at build time, using the same `quote_plus` Google Maps search URLs and the same `needs_verification` flags. `src/services/help.ts` validates sanitised records and filters by `state`, `district`, and `center_type` (`csc | panchayat | block_office | district_welfare | helpline`). `HelpPage` requests `GET /api/v1/help-centers` through the existing 4-second-timeout API client only when `navigator.onLine` is true; on offline, timeout, invalid payload, or network failure it silently uses the bundled directory and shows an "Offline directory" badge. Cards display the name, type badge, district/address, optional services note, a `needs_verification` warning when flagged, a `tel:` call button when a helpline exists, and an "Open in Maps" link with `target="_blank" rel="noopener noreferrer"`. The same page carries Scam & Safety Guidance with official `.gov.in`/`.nic.in` advice, free-application and OTP warnings, `tel:1930`, `https://cybercrime.gov.in/`, and `tel:1076`, and links from `/results`. "My Submitted Reports" reads the local Dexie `feedbackQueue` and shows `pending`/`synced`/`failed` status with "Sync Now" when online.
+
+**Consequences.**
+
+- With only the seeded records, the bundled directory contains two helplines and five district welfare offices; type filters for `csc`, `panchayat`, and `block_office` legitimately return the empty state until the API or seed supplies those records. No map SDK or iframe is bundled.
+- Help-center data is public, non-PII seed content, so bundling it in the service-worker precache adds no privacy exposure; the payload stays small (seven records).
+- The directory and safety guidance are immediately readable offline, and the top-bar Read Aloud picks up the page's main text without extra wiring.
+
+## ADR-023: RFC 5545 `.ics` export and strictly opt-in browser notifications
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** Deadline reminders must survive offline, never leak identifying information, and work on browsers that do not support notifications or deny permission. A notification permission prompt at page load is intrusive and often denied permanently.
+
+**Decision.** Reminders are non-PII records in Dexie table `reminders` (`id`, `schemeSlug`, `schemeTitle`, `dueDate`, `note`, `enabled`, `lastNotifiedAt`, `createdAt`); `src/services/reminders.ts` validates dates as local `YYYY-MM-DD`, caps text lengths, and rejects notes containing PII patterns. `/schemes/:slug` links to `/reminders?scheme=<slug>&title=<localized title>` prefilled. The reminders page supports create, mark done (`enabled: false`), delete, and "Download Calendar (.ics)". `buildReminderIcs()` is a pure function that emits a single all-day `VEVENT` with CRLF line endings, RFC 5545 text escaping, 75-octet line folding, `UID`, `DTSTAMP`, `DTSTART;VALUE=DATE`, and `DTEND;VALUE=DATE` so any native calendar can import it offline. In-app Due Soon logic treats enabled reminders due today, overdue, or within the next three local days as due; `DueSoonBanner` is always shown with `role="status"` and `aria-live="polite"`. Browser notifications are requested only from the explicit "Enable Browser Notifications" button; `ReminderNotifier` calls `new Notification(...)` only when `Notification.permission === "granted"` and `lastNotifiedAt` is not today's local date, then records the timestamp. Unsupported or denied browsers show non-blocking status text and keep the in-app banner. In Assisted Mode all reminder operations stay in React memory and never touch the Dexie table.
+
+**Consequences.**
+
+- No permission prompt is triggered by page load, boot, or creating a reminder; tests assert `Notification.requestPermission` is untouched until the button is clicked and that denied/unsupported states produce no errors.
+- Native notifications fire only while the app is open in a browser that already granted permission; offline calendar import through the `.ics` file is the durable scheduling path and does not require a server or push subscription.
+- Reminder data is public scheme metadata plus a note; the note is checked for 12-digit/PAN/phone patterns before saving, and `clearAllData()` wipes the `reminders` table along with the rest of Dexie.
+- The `.ics` download uses the existing cross-platform `downloadTextFile()` helper, so no date-picker or calendar library is added.
+
+## ADR-024: Zero-persistence Assisted CSC Mode
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** Volunteers and Common Service Centre operators may help several citizens on one shared device. Opening the normal app risks leaving one citizen's profile, family members, evaluation snapshot, or reminders for the next person, even in encrypted IndexedDB.
+
+**Decision.** `AppState` gains `assistedMode: boolean` exposed by `AppContext`. The toggle appears on `/` onboarding and in the top-bar controls with an accessible pressed state. When enabled, `setAssistedMode(true)` clears the in-memory profile, family members, active member, and reminders, then calls `clearPersistedAppState()` so any previously saved rows are removed; while `assistedMode` is true the persistence effects and `persistAppState()` / Dexie reminder paths are skipped entirely, so all citizen, family, evaluation, and reminder data lives only in React state. `/reminders` shows a notice that reminders are in memory only and will be cleared for the next citizen. A persistent `AssistedBanner` with the text "Assisted Mode Active — No citizen data is saved on this device" offers "Next Citizen (Reset)", which calls `instantResetCitizen()`: it wipes profile, family, and reminder state, keeps `language`, `fontScale`, `lowLiteracyMode`, `lowBandwidthMode`, and `assistedMode: true`, and navigates to `/intake`. Boot migration discards legacy localStorage snapshots marked Assisted without writing to Dexie. Turning Assisted Mode off resumes normal encrypted persistence for the now-clean state.
+
+**Consequences.**
+
+- Tests spy on Dexie write methods and assert zero calls for profile, preferences, family, active member, evaluation snapshot, reminders, and checklist while Assisted Mode is active; Dexie counts and `localStorage` remain empty after adding an answer and a reminder, and one-tap reset clears the in-memory reminder and due-soon UI.
+- A volunteer can enter Assisted Mode at any time; this deliberately wipes any previously saved local data on that browser so no prior citizen record remains. There is no cross-tab synchronization or recovery of cleared data.
+- Closing or reloading the tab in Assisted Mode loses the current citizen's unsaved answers by design; the volunteer can still hand over the screen mid-session and use "Next Citizen (Reset)" between citizens.
+- Assisted Mode does not disable non-PII public caching (schemes, languages, help centers) in the Workbox service worker, which contains no citizen data.

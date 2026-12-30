@@ -2,6 +2,7 @@
 
 import type { EvaluationResult, EvaluationStatus } from "@yojanasetu/rules-engine";
 import type { ProfileValue } from "../lib/profileFields";
+import type { HelpCenterListResponse } from "../types/help";
 
 export const REQUEST_TIMEOUT_MS = 4000;
 
@@ -217,6 +218,14 @@ export async function submitFeedback(
     }
     throw error;
   }
+}
+
+/** GET /api/v1/help-centers (optional; offline pages use the bundled mirror). */
+export async function fetchHelpCenters(): Promise<HelpCenterListResponse> {
+  const result = await requestJson<HelpCenterListResponse>("/api/v1/help-centers", {
+    method: "GET",
+  });
+  return result.data;
 }
 
 export interface TtsRequest {

@@ -1,6 +1,7 @@
 /**
  * Encrypted Dexie persistence for application state, one-time migration from
- * the Phase 3 localStorage keys, and full data deletion.
+ * the Phase 3 localStorage keys, and full data deletion. Assisted Mode is
+ * memory-only and never calls the write path.
  */
 
 import {
@@ -10,6 +11,11 @@ import {
 import type { NewFeedbackItem } from "../services/feedbackQueue";
 import { isSupportedLanguage } from "../lib/data";
 import { evaluateProfile } from "../lib/evaluation";
+import {
+  getActiveMember,
+  resolveActiveMemberId,
+  sanitizeFamilyMembers,
+} from "../lib/family";
 import { sanitizeProfile } from "../lib/profileFields";
 import {
   DEFAULT_APP_STATE,
@@ -53,30 +59,50 @@ function isIssueType(value: unknown): value is FeedbackIssueType {
   return typeof value === "string" && (FEEDBACK_ISSUE_TYPES as readonly string[]).includes(value);
 }
 
-export function stateFromStored(profile: unknown, preferences: unknown): AppState {
-  if (!isRecord(preferences)) {
-    return { ...DEFAULT_APP_STATE, profile: sanitizeProfile(profile) };
-  }
+export function stateFromStored(
+  profile: unknown,
+  preferences: unknown,
+  familyMembers?: unknown,
+  activeMemberId?: unknown,
+): AppState {
+  const primaryProfile = sanitizeProfile(profile);
+  const prefs = isRecord(preferences) ? preferences : {};
   const language =
-    typeof preferences.language === "string" && isSupportedLanguage(preferences.language)
-      ? preferences.language
+    typeof prefs.language === "string" && isSupportedLanguage(prefs.language)
+      ? prefs.language
       : "en";
-  return sanitizeAppState({ ...preferences, language, profile });
+  const members = sanitizeFamilyMembers(familyMembers, primaryProfile);
+  return sanitizeAppState({
+    ...prefs,
+    language,
+    profile: primaryProfile,
+    familyMembers: members,
+    activeMemberId: resolveActiveMemberId(members, activeMemberId),
+    assistedMode: false,
+  });
 }
 
 let writeChain: Promise<void> = Promise.resolve();
 
 async function writeState(state: AppState): Promise<void> {
-  await saveEncryptedState("profile", sanitizeProfile(state.profile));
+  if (state.assistedMode) return;
+  const primaryProfile = sanitizeProfile(state.profile);
+  const familyMembers = sanitizeFamilyMembers(state.familyMembers, primaryProfile);
+  const activeMemberId = resolveActiveMemberId(familyMembers, state.activeMemberId);
+  const activeProfile = getActiveMember(familyMembers, activeMemberId).profile;
+  await saveEncryptedState("profile", primaryProfile);
   await saveEncryptedState("preferences", preferencesFromState(state));
+  await saveEncryptedState("familyMembers", familyMembers);
+  await saveEncryptedState("activeMemberId", activeMemberId);
   await saveEncryptedState(
     "lastEvaluationSnapshot",
-    evaluateProfile(state.profile, state.language),
+    evaluateProfile(activeProfile, state.language),
   );
 }
 
-/** Queue an encrypted write of profile, preferences, and the latest evaluation snapshot. */
+/** Queue an encrypted write of profile, family, preferences, and the latest evaluation snapshot. */
 export function persistAppState(state: AppState): Promise<void> {
+  if (state.assistedMode) return Promise.resolve();
   const snapshot = state;
   writeChain = writeChain
     .catch(() => undefined)
@@ -86,12 +112,21 @@ export function persistAppState(state: AppState): Promise<void> {
 
 /** Load the decrypted state from Dexie, or null when nothing has been stored yet. */
 export async function loadStoredAppState(): Promise<AppState | null> {
-  const [profile, preferences] = await Promise.all([
+  const [profile, preferences, familyMembers, activeMemberId] = await Promise.all([
     loadEncryptedState("profile"),
     loadEncryptedState("preferences"),
+    loadEncryptedState("familyMembers"),
+    loadEncryptedState("activeMemberId"),
   ]);
-  if (profile === null && preferences === null) return null;
-  return stateFromStored(profile, preferences);
+  if (
+    profile === null &&
+    preferences === null &&
+    familyMembers === null &&
+    activeMemberId === null
+  ) {
+    return null;
+  }
+  return stateFromStored(profile, preferences, familyMembers, activeMemberId);
 }
 
 function parseLegacyAppState(raw: string): AppState {
@@ -137,7 +172,8 @@ function parseLegacyQueue(raw: string): NewFeedbackItem[] {
  * Move Phase 3 plaintext localStorage state and queued reports into encrypted
  * Dexie rows, then remove the legacy keys. Returns true when legacy data existed.
  * Queued on the same write chain as persistence so a data wipe started during
- * boot cannot race a migration write.
+ * boot cannot race a migration write. Assisted Mode legacy state is discarded
+ * without writing citizen data to Dexie.
  */
 export function migrateLegacyLocalStorage(): Promise<boolean> {
   const run = writeChain
@@ -161,14 +197,19 @@ async function migrateLegacyNow(): Promise<boolean> {
   }
   if (rawState === null && rawQueue === null) return false;
 
-  if (rawState !== null) {
-    const legacy = parseLegacyAppState(rawState);
-    await saveEncryptedState("profile", legacy.profile);
-    await saveEncryptedState("preferences", preferencesFromState(legacy));
-    await saveEncryptedState(
-      "lastEvaluationSnapshot",
-      evaluateProfile(legacy.profile, legacy.language),
-    );
+  const legacy = rawState !== null ? parseLegacyAppState(rawState) : null;
+  if (legacy?.assistedMode === true) {
+    try {
+      localStorage.removeItem(APP_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_FEEDBACK_QUEUE_KEY);
+    } catch {
+      // Ignore read-only storage; nothing was written to Dexie.
+    }
+    return true;
+  }
+
+  if (legacy !== null) {
+    await writeState(legacy);
   }
 
   if (rawQueue !== null) {
@@ -204,8 +245,8 @@ async function migrateLegacyNow(): Promise<boolean> {
 }
 
 /**
- * Wipe every Dexie table (including the device key), then clear localStorage
- * and sessionStorage. Pending queued writes finish before the wipe.
+ * Wipe every Dexie table (including the device key and reminders), then clear
+ * localStorage and sessionStorage. Pending queued writes finish before the wipe.
  */
 export async function clearPersistedAppState(): Promise<void> {
   writeChain = writeChain

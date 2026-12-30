@@ -181,8 +181,98 @@ function loadLanguages() {
   return registry;
 }
 
+/** Equivalent to Python's urllib.parse.quote_plus for plain query strings. */
+function quotePlus(value) {
+  return encodeURIComponent(value).replace(/%20/g, "+");
+}
+
+function mapsSearchUrl(query) {
+  return `https://www.google.com/maps/search/?api=1&query=${quotePlus(query)}`;
+}
+
+/**
+ * Offline mirror of apps/api/app/db/seed.py HELP_CENTER_SEEDS. Keep this list
+ * in sync with the FastAPI seed records; no extra centers are invented here.
+ */
+function loadHelpCenters() {
+  const localNote =
+    "Sample district entry. Street address, office hours, and local phone number are not " +
+    "verified in this draft. Call the statewide CM Helpline 1076 or check Google Maps before " +
+    "visiting.";
+  const districtSeeds = [
+    ["lucknow", "Lucknow"],
+    ["varanasi", "Varanasi"],
+    ["prayagraj", "Prayagraj"],
+    ["kanpur-nagar", "Kanpur Nagar"],
+    ["gorakhpur", "Gorakhpur"],
+  ];
+  const centers = [
+    {
+      id: "up-cm-helpline-1076",
+      name: "UP CM Helpline 1076",
+      center_type: "helpline",
+      state: "UP",
+      district: null,
+      address: null,
+      helpline: "1076",
+      maps_url: mapsSearchUrl("CM Helpline Office Uttar Pradesh Lucknow"),
+      services_note:
+        "Statewide Uttar Pradesh helpline for scheme information and grievance registration. " +
+        "Use it to confirm current district office contact details.",
+      needs_verification: false,
+    },
+    {
+      id: "up-social-welfare-helpline",
+      name: "UP Social Welfare Department Helpline",
+      center_type: "helpline",
+      state: "UP",
+      district: null,
+      address: null,
+      helpline: null,
+      maps_url: mapsSearchUrl("Social Welfare Department Uttar Pradesh Lucknow"),
+      services_note:
+        "Dedicated Social Welfare Department helpline number is not verified in this draft. " +
+        "Call CM Helpline 1076 for routing and confirm the number on the official Social " +
+        "Welfare Department portal.",
+      needs_verification: true,
+    },
+    ...districtSeeds.map(([slug, district]) => ({
+      id: `up-district-welfare-${slug}`,
+      name: `District Social Welfare Office, ${district}`,
+      center_type: "district_welfare",
+      state: "UP",
+      district,
+      address: null,
+      helpline: null,
+      maps_url: mapsSearchUrl(`District Social Welfare Office ${district} Uttar Pradesh`),
+      services_note: localNote,
+      needs_verification: true,
+    })),
+  ];
+  const centerTypes = new Set(["csc", "panchayat", "block_office", "district_welfare", "helpline"]);
+  const ids = new Set();
+  for (const center of centers) {
+    if (!isRecord(center) || typeof center.id !== "string" || center.id === "") {
+      fail("help center seed is missing an id");
+    }
+    if (ids.has(center.id)) fail(`duplicate help center id "${center.id}"`);
+    ids.add(center.id);
+    if (typeof center.name !== "string" || !centerTypes.has(center.center_type)) {
+      fail(`help center "${center.id}" has an invalid name or center_type`);
+    }
+    if (typeof center.state !== "string" || typeof center.needs_verification !== "boolean") {
+      fail(`help center "${center.id}" has an invalid state or verification flag`);
+    }
+    if (typeof center.maps_url !== "string" || !center.maps_url.startsWith("https://")) {
+      fail(`help center "${center.id}" has an invalid maps_url`);
+    }
+  }
+  return centers;
+}
+
 const schemes = loadSchemes();
 const languages = loadLanguages();
+const helpCenters = loadHelpCenters();
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(
@@ -195,5 +285,13 @@ writeFileSync(
   `${JSON.stringify(languages, null, 2)}\n`,
   { encoding: "utf8", newline: "\n" },
 );
+writeFileSync(
+  join(outDir, "help-centers.json"),
+  `${JSON.stringify(helpCenters, null, 2)}\n`,
+  { encoding: "utf8", newline: "\n" },
+);
 
-console.log(`Synced ${schemes.length} schemes and ${languages.languages.length} languages to src/generated.`);
+console.log(
+  `Synced ${schemes.length} schemes, ${languages.languages.length} languages, and ` +
+    `${helpCenters.length} help centers to src/generated.`,
+);

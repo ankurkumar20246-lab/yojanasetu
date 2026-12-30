@@ -1,0 +1,86 @@
+[
+  {
+    "id": "up-cm-helpline-1076",
+    "name": "UP CM Helpline 1076",
+    "center_type": "helpline",
+    "state": "UP",
+    "district": null,
+    "address": null,
+    "helpline": "1076",
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=CM+Helpline+Office+Uttar+Pradesh+Lucknow",
+    "services_note": "Statewide Uttar Pradesh helpline for scheme information and grievance registration. Use it to confirm current district office contact details.",
+    "needs_verification": false
+  },
+  {
+    "id": "up-social-welfare-helpline",
+    "name": "UP Social Welfare Department Helpline",
+    "center_type": "helpline",
+    "state": "UP",
+    "district": null,
+    "address": null,
+    "helpline": null,
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=Social+Welfare+Department+Uttar+Pradesh+Lucknow",
+    "services_note": "Dedicated Social Welfare Department helpline number is not verified in this draft. Call CM Helpline 1076 for routing and confirm the number on the official Social Welfare Department portal.",
+    "needs_verification": true
+  },
+  {
+    "id": "up-district-welfare-lucknow",
+    "name": "District Social Welfare Office, Lucknow",
+    "center_type": "district_welfare",
+    "state": "UP",
+    "district": "Lucknow",
+    "address": null,
+    "helpline": null,
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=District+Social+Welfare+Office+Lucknow+Uttar+Pradesh",
+    "services_note": "Sample district entry. Street address, office hours, and local phone number are not verified in this draft. Call the statewide CM Helpline 1076 or check Google Maps before visiting.",
+    "needs_verification": true
+  },
+  {
+    "id": "up-district-welfare-varanasi",
+    "name": "District Social Welfare Office, Varanasi",
+    "center_type": "district_welfare",
+    "state": "UP",
+    "district": "Varanasi",
+    "address": null,
+    "helpline": null,
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=District+Social+Welfare+Office+Varanasi+Uttar+Pradesh",
+    "services_note": "Sample district entry. Street address, office hours, and local phone number are not verified in this draft. Call the statewide CM Helpline 1076 or check Google Maps before visiting.",
+    "needs_verification": true
+  },
+  {
+    "id": "up-district-welfare-prayagraj",
+    "name": "District Social Welfare Office, Prayagraj",
+    "center_type": "district_welfare",
+    "state": "UP",
+    "district": "Prayagraj",
+    "address": null,
+    "helpline": null,
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=District+Social+Welfare+Office+Prayagraj+Uttar+Pradesh",
+    "services_note": "Sample district entry. Street address, office hours, and local phone number are not verified in this draft. Call the statewide CM Helpline 1076 or check Google Maps before visiting.",
+    "needs_verification": true
+  },
+  {
+    "id": "up-district-welfare-kanpur-nagar",
+    "name": "District Social Welfare Office, Kanpur Nagar",
+    "center_type": "district_welfare",
+    "state": "UP",
+    "district": "Kanpur Nagar",
+    "address": null,
+    "helpline": null,
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=District+Social+Welfare+Office+Kanpur+Nagar+Uttar+Pradesh",
+    "services_note": "Sample district entry. Street address, office hours, and local phone number are not verified in this draft. Call the statewide CM Helpline 1076 or check Google Maps before visiting.",
+    "needs_verification": true
+  },
+  {
+    "id": "up-district-welfare-gorakhpur",
+    "name": "District Social Welfare Office, Gorakhpur",
+    "center_type": "district_welfare",
+    "state": "UP",
+    "district": "Gorakhpur",
+    "address": null,
+    "helpline": null,
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=District+Social+Welfare+Office+Gorakhpur+Uttar+Pradesh",
+    "services_note": "Sample district entry. Street address, office hours, and local phone number are not verified in this draft. Call the statewide CM Helpline 1076 or check Google Maps before visiting.",
+    "needs_verification": true
+  }
+]

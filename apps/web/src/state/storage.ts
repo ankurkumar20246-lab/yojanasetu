@@ -1,10 +1,17 @@
 /**
- * App state shape and validation helpers. Phase 4 persists this state encrypted
- * in Dexie (`src/storage/appState.ts`); the legacy localStorage reader remains
- * only as a one-time migration source and synchronous first-paint seed.
+ * App state shape and validation helpers. Phase 5 persists profile, family
+ * members, and preferences encrypted in Dexie (`src/storage/appState.ts`).
+ * Assisted Mode keeps all citizen data in React memory only.
  */
 
 import { isSupportedLanguage } from "../lib/data";
+import {
+  createSelfMember,
+  resolveActiveMemberId,
+  sanitizeFamilyMembers,
+  SELF_MEMBER_ID,
+  type FamilyMember,
+} from "../lib/family";
 import { sanitizeProfile, type Profile } from "../lib/profileFields";
 import { APP_STORAGE_KEY } from "../storage/keys";
 
@@ -14,7 +21,11 @@ export type FontScale = "normal" | "large" | "xlarge";
 
 export interface AppState {
   readonly language: string;
+  /** Primary ("self") citizen profile. The active member may be different. */
   readonly profile: Profile;
+  readonly familyMembers: readonly FamilyMember[];
+  readonly activeMemberId: string;
+  readonly assistedMode: boolean;
   readonly lowLiteracyMode: boolean;
   readonly lowBandwidthMode: boolean;
   readonly fontScale: FontScale;
@@ -24,6 +35,9 @@ export interface AppState {
 export const DEFAULT_APP_STATE: AppState = {
   language: "en",
   profile: {},
+  familyMembers: [createSelfMember({})],
+  activeMemberId: SELF_MEMBER_ID,
+  assistedMode: false,
   lowLiteracyMode: false,
   lowBandwidthMode: false,
   fontScale: "normal",
@@ -41,12 +55,17 @@ function isFontScale(value: unknown): value is FontScale {
 /** Validate any untrusted object (legacy localStorage or decrypted Dexie value) into AppState. */
 export function sanitizeAppState(candidate: unknown): AppState {
   if (!isRecord(candidate)) return { ...DEFAULT_APP_STATE };
+  const profile = sanitizeProfile(candidate.profile);
+  const familyMembers = sanitizeFamilyMembers(candidate.familyMembers, profile);
   return {
     language:
       typeof candidate.language === "string" && isSupportedLanguage(candidate.language)
         ? candidate.language
         : "en",
-    profile: sanitizeProfile(candidate.profile),
+    profile,
+    familyMembers,
+    activeMemberId: resolveActiveMemberId(familyMembers, candidate.activeMemberId),
+    assistedMode: candidate.assistedMode === true,
     lowLiteracyMode: candidate.lowLiteracyMode === true,
     lowBandwidthMode: candidate.lowBandwidthMode === true,
     fontScale: isFontScale(candidate.fontScale) ? candidate.fontScale : "normal",

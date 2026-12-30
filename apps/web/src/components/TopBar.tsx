@@ -68,6 +68,15 @@ export function TopBar() {
             <Link to="/checklist" className="topbar-nav-link">
               {t("topbar.checklistLink")}
             </Link>
+            <Link to="/family" className="topbar-nav-link">
+              {t("topbar.familyLink")}
+            </Link>
+            <Link to="/help" className="topbar-nav-link">
+              {t("topbar.helpLink")}
+            </Link>
+            <Link to="/reminders" className="topbar-nav-link">
+              {t("topbar.remindersLink")}
+            </Link>
           </nav>
         </div>
 
@@ -193,6 +202,19 @@ export function TopBar() {
             <span>{t("topbar.lowData")}</span>
             <span className="toggle-state" aria-hidden="true">
               {app.lowBandwidthMode ? t("common.on") : t("common.off")}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-compact toggle-btn assisted-toggle"
+            aria-pressed={app.assistedMode}
+            aria-label={t("assisted.modeLabel")}
+            onClick={() => app.setAssistedMode(!app.assistedMode)}
+          >
+            <span>{t("assisted.modeLabel")}</span>
+            <span className="toggle-state" aria-hidden="true">
+              {app.assistedMode ? t("common.on") : t("common.off")}
             </span>
           </button>
 

@@ -2,8 +2,11 @@ import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import { ChecklistPage } from "./pages/ChecklistPage";
+import { FamilyPage } from "./pages/FamilyPage";
+import { HelpPage } from "./pages/HelpPage";
 import { IntakePage } from "./pages/IntakePage";
 import { OnboardingPage } from "./pages/OnboardingPage";
+import { RemindersPage } from "./pages/RemindersPage";
 import { ResultsPage } from "./pages/ResultsPage";
 import { SchemeDetailPage } from "./pages/SchemeDetailPage";
 import { VoiceFlowPage } from "./pages/VoiceFlowPage";
@@ -27,6 +30,9 @@ export function AppRoutes() {
         <Route path="/voice" element={<VoiceFlowPage />} />
         <Route path="/results" element={<ResultsPage />} />
         <Route path="/checklist" element={<ChecklistPage />} />
+        <Route path="/family" element={<FamilyPage />} />
+        <Route path="/help" element={<HelpPage />} />
+        <Route path="/reminders" element={<RemindersPage />} />
         <Route path="/schemes/:slug" element={<SchemeDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

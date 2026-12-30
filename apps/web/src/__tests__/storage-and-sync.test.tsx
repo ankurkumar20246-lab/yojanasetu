@@ -93,7 +93,7 @@ describe("Encrypted Dexie storage and legacy migration", () => {
     await waitFor(async () => {
       expect(localStorage.getItem(APP_STORAGE_KEY)).toBeNull();
       expect(localStorage.getItem(FEEDBACK_QUEUE_KEY)).toBeNull();
-      expect(await db.encryptedState.count()).toBe(3);
+      expect(await db.encryptedState.count()).toBe(5);
       expect(await db.feedbackQueue.count()).toBe(1);
     });
 
@@ -186,6 +186,16 @@ describe("Encrypted Dexie storage and legacy migration", () => {
       language: "en",
     });
     await setChecklistChecked("income_certificate", true);
+    await db.reminders.put({
+      id: "reminder-wipe-me",
+      schemeSlug: "pm-kisan",
+      schemeTitle: "PM-KISAN",
+      dueDate: "2026-12-31",
+      note: "",
+      enabled: true,
+      lastNotifiedAt: null,
+      createdAt: "2026-12-28T10:00:00.000Z",
+    });
     localStorage.setItem("unrelated-key", "remove-me");
     sessionStorage.setItem("session-key", "remove-me");
     expect(await db.meta.get(DEVICE_KEY_ID)).toBeDefined();
@@ -196,6 +206,7 @@ describe("Encrypted Dexie storage and legacy migration", () => {
     expect(await db.encryptedState.count()).toBe(0);
     expect(await db.checklistState.count()).toBe(0);
     expect(await db.feedbackQueue.count()).toBe(0);
+    expect(await db.reminders.count()).toBe(0);
     expect(localStorage.length).toBe(0);
     expect(sessionStorage.length).toBe(0);
     expect(await loadEncryptedState("profile")).toBeNull();

@@ -55,4 +55,52 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
     expect(screen.getByRole("button", { name: en.voice.speak })).toBeInTheDocument();
     await expectNoSeriousA11yViolations();
   });
+
+  it("Family page", async () => {
+    renderApp({
+      route: "/family",
+      state: {
+        profile: FARMER_PROFILE,
+        familyMembers: [
+          { id: "self", label: "Self", relationship: "self", profile: FARMER_PROFILE },
+          {
+            id: "member-parent",
+            label: "Grandmother",
+            relationship: "parent",
+            profile: { state: "UP", age: 65, relationship_to_head: "parent" },
+          },
+        ],
+      },
+    });
+    expect(screen.getByRole("heading", { level: 1, name: en.family.title })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: en.family.summaryHeading }),
+    ).toBeInTheDocument();
+    await expectNoSeriousA11yViolations();
+  });
+
+  it("Help page with offline directory and safety guidance", async () => {
+    renderApp({ route: "/help" });
+    expect(screen.getByRole("heading", { level: 1, name: en.help.title })).toBeInTheDocument();
+    expect(await screen.findByText(en.help.offlineBadge)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: en.help.scamHeading })).toBeInTheDocument();
+    await expectNoSeriousA11yViolations();
+  });
+
+  it("Reminders page", async () => {
+    renderApp({ route: "/reminders?scheme=pm-kisan&title=PM-KISAN" });
+    expect(screen.getByRole("heading", { level: 1, name: en.reminders.title })).toBeInTheDocument();
+    expect(screen.getByLabelText(en.reminders.schemeTitleLabel)).toHaveValue("PM-KISAN");
+    await expectNoSeriousA11yViolations();
+  });
+
+  it("Results page with What-If Simulator panel open", async () => {
+    const userEvent = (await import("@testing-library/user-event")).default;
+    const user = userEvent.setup();
+    renderApp({ route: "/results", state: { profile: FARMER_PROFILE } });
+    await user.click(screen.getByRole("button", { name: en.whatIf.open }));
+    expect(screen.getByLabelText(en.fields.age.label)).toBeInTheDocument();
+    expect(screen.getByText(en.whatIf.deltaHeading)).toBeInTheDocument();
+    await expectNoSeriousA11yViolations();
+  });
 });

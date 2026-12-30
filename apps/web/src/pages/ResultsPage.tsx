@@ -3,8 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { EvaluationStatus } from "@yojanasetu/rules-engine";
 import { AlertTriangle, ArrowRight, ClipboardList, ShieldCheck } from "lucide-react";
+import { ActiveMemberPill } from "../components/ActiveMemberPill";
 import { SchemeCard } from "../components/SchemeCard";
 import { ShareSheet } from "../components/share/ShareSheet";
+import { WhatIfSimulator } from "../components/WhatIfSimulator";
 import { findSchemeById } from "../lib/data";
 import { evaluateProfile } from "../lib/evaluation";
 import { formatINR } from "../lib/format";
@@ -68,6 +70,8 @@ export function ResultsPage() {
         <p className="lede">{t("results.subtitle")}</p>
       </div>
 
+      <ActiveMemberPill />
+
       {answeredCount === 0 ? (
         <section className="card section-card" aria-labelledby="results-empty-heading">
           <h2 id="results-empty-heading" className="section-title">
@@ -125,6 +129,8 @@ export function ResultsPage() {
             </section>
           ) : null}
 
+          <WhatIfSimulator />
+
           <section className="card safety-card" aria-labelledby="safety-heading">
             <ShieldCheck size={24} aria-hidden="true" className="inline-icon decorative safety-icon" />
             <div>
@@ -132,6 +138,10 @@ export function ResultsPage() {
                 {t("results.safetyTitle")}
               </h2>
               <p>{t("results.safetyBody")}</p>
+              <Link to="/help" className="btn btn-compact safety-help-link">
+                <span>{t("results.openHelp")}</span>
+                <ArrowRight size={16} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+              </Link>
             </div>
           </section>
 

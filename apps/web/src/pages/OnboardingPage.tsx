@@ -166,6 +166,18 @@ export function OnboardingPage() {
               {app.lowBandwidthMode ? t("common.on") : t("common.off")}
             </span>
           </button>
+          <button
+            type="button"
+            className="card toggle-card"
+            aria-pressed={app.assistedMode}
+            onClick={() => app.setAssistedMode(!app.assistedMode)}
+          >
+            <span className="toggle-card-title">{t("assisted.modeLabel")}</span>
+            <span className="toggle-card-desc">{t("assisted.modeDescription")}</span>
+            <span className="toggle-card-state">
+              {app.assistedMode ? t("common.on") : t("common.off")}
+            </span>
+          </button>
         </div>
       </section>
 

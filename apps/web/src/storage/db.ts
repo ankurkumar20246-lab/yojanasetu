@@ -19,7 +19,12 @@ import {
 } from "./crypto";
 import { DB_NAME } from "./keys";
 
-export type EncryptedStateId = "profile" | "preferences" | "lastEvaluationSnapshot";
+export type EncryptedStateId =
+  | "profile"
+  | "preferences"
+  | "familyMembers"
+  | "activeMemberId"
+  | "lastEvaluationSnapshot";
 export type FeedbackQueueStatus = "pending" | "synced" | "failed";
 
 export interface MetaRecord {
@@ -50,11 +55,23 @@ export interface FeedbackQueueRecord {
   readonly syncedAt: string | null;
 }
 
+export interface ReminderRecord {
+  readonly id: string;
+  readonly schemeSlug: string;
+  readonly schemeTitle: string;
+  readonly dueDate: string;
+  readonly note: string;
+  readonly enabled: boolean;
+  readonly lastNotifiedAt: string | null;
+  readonly createdAt: string;
+}
+
 export class YojanaSetuDB extends Dexie {
   meta!: Table<MetaRecord, string>;
   encryptedState!: Table<EncryptedStateRecord, EncryptedStateId>;
   checklistState!: Table<ChecklistRecord, string>;
   feedbackQueue!: Table<FeedbackQueueRecord, string>;
+  reminders!: Table<ReminderRecord, string>;
 
   constructor() {
     super(DB_NAME);
@@ -63,6 +80,14 @@ export class YojanaSetuDB extends Dexie {
       encryptedState: "id, updatedAt",
       checklistState: "docId, updatedAt",
       feedbackQueue: "clientReportId, status, createdAt",
+    });
+    // v2 adds the non-PII reminders table; existing Phase 4 tables are preserved.
+    this.version(2).stores({
+      meta: "id",
+      encryptedState: "id, updatedAt",
+      checklistState: "docId, updatedAt",
+      feedbackQueue: "clientReportId, status, createdAt",
+      reminders: "id, dueDate, enabled, schemeSlug, createdAt",
     });
   }
 }
@@ -184,12 +209,14 @@ export async function clearAllTables(): Promise<void> {
     db.encryptedState,
     db.checklistState,
     db.feedbackQueue,
+    db.reminders,
     async () => {
       await Promise.all([
         db.meta.clear(),
         db.encryptedState.clear(),
         db.checklistState.clear(),
         db.feedbackQueue.clear(),
+        db.reminders.clear(),
       ]);
     },
   );
