@@ -2,8 +2,9 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { EvaluationStatus } from "@yojanasetu/rules-engine";
-import { AlertTriangle, ArrowRight, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowRight, ClipboardList, ShieldCheck } from "lucide-react";
 import { SchemeCard } from "../components/SchemeCard";
+import { ShareSheet } from "../components/share/ShareSheet";
 import { findSchemeById } from "../lib/data";
 import { evaluateProfile } from "../lib/evaluation";
 import { formatINR } from "../lib/format";
@@ -101,6 +102,11 @@ export function ResultsPage() {
               </div>
             ) : null}
             <div className="summary-actions">
+              <Link to="/checklist" className="btn btn-primary">
+                <ClipboardList size={18} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+                <span>{t("results.viewChecklist")}</span>
+              </Link>
+              <ShareSheet />
               <Link to="/intake" className="btn">
                 {t("results.editAnswers")}
               </Link>

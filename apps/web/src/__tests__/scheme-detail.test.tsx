@@ -214,11 +214,11 @@ describe("Scheme detail page", () => {
       language: "en",
     });
     expect(body).toHaveProperty("client_report_id");
-    expect(readFeedbackQueue()).toEqual([]);
+    expect(await readFeedbackQueue()).toEqual([]);
     expect(localStorage.getItem(FEEDBACK_QUEUE_KEY)).toBeNull();
   });
 
-  it("queues feedback in localStorage when offline and confirms it to the user", async () => {
+  it("queues feedback in Dexie when offline and confirms it to the user", async () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn(async (_input: string, _init: RequestInit) => {
       throw new TypeError("Failed to fetch");
@@ -240,21 +240,26 @@ describe("Scheme detail page", () => {
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
-    const queue = readFeedbackQueue();
-    expect(queue).toHaveLength(1);
+    await waitFor(async () => {
+      expect(await readFeedbackQueue()).toHaveLength(1);
+    });
+    const queue = await readFeedbackQueue();
     const first = queue[0];
     expect(first).toBeDefined();
     if (!first) return;
     expect(first).toMatchObject({
-      scheme_id: "pm-kisan",
-      issue_type: "broken_link",
+      schemeId: "pm-kisan",
+      issueType: "broken_link",
       description: "The link on the portal page does not open.",
       language: "en",
+      status: "pending",
+      syncedAt: null,
     });
-    expect(typeof first.client_report_id).toBe("string");
-    expect(first.client_report_id.length).toBeGreaterThan(0);
-    expect(typeof first.queued_at).toBe("string");
-    expect(localStorage.getItem(FEEDBACK_QUEUE_KEY)).toContain("The link on the portal page does not open.");
+    expect(typeof first.clientReportId).toBe("string");
+    expect(first.clientReportId.length).toBeGreaterThan(0);
+    expect(typeof first.createdAt).toBe("string");
+    // The plaintext Phase 3 queue key is never written again.
+    expect(localStorage.getItem(FEEDBACK_QUEUE_KEY)).toBeNull();
   });
 
   it("blocks personal ID numbers in feedback before any request is made", async () => {
@@ -274,7 +279,7 @@ describe("Scheme detail page", () => {
 
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(en.detail.feedbackPiiWarning);
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(readFeedbackQueue()).toEqual([]);
+    expect(await readFeedbackQueue()).toEqual([]);
   });
 
   it("shows a clear not-found state for unknown schemes", () => {

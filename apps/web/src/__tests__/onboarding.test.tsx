@@ -5,6 +5,7 @@ import en from "../i18n/locales/en.json";
 import hi from "../i18n/locales/hi.json";
 import { allLanguages, languageRegistry, otherLanguages } from "../lib/data";
 import { APP_STORAGE_KEY } from "../state/storage";
+import { db, loadEncryptedState } from "../storage/db";
 import { FARMER_PROFILE, renderApp } from "../test/utils";
 
 function languageButton(code: string, scope: ParentNode = document): HTMLButtonElement {
@@ -76,9 +77,12 @@ describe("Onboarding page", () => {
       await screen.findByRole("heading", { level: 1, name: hi.onboarding.title }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: hi.onboarding.cta })).toBeInTheDocument();
-    await waitFor(() => {
-      expect(localStorage.getItem(APP_STORAGE_KEY)).toContain('"language":"hi"');
+    await waitFor(async () => {
+      const preferences = await loadEncryptedState("preferences");
+      expect(preferences).toMatchObject({ language: "hi" });
     });
+    // Phase 3's plaintext key is migrated into encrypted Dexie and then removed.
+    expect(localStorage.getItem(APP_STORAGE_KEY)).toBeNull();
   });
 
   it("sets dir=rtl for Urdu and shows the English fallback notice", async () => {
@@ -164,16 +168,14 @@ describe("Onboarding page", () => {
       expect(screen.queryByRole("link", { name: en.onboarding.continueExisting })).toBeNull();
     });
 
-    await waitFor(() => {
-      const stored = localStorage.getItem(APP_STORAGE_KEY);
-      expect(stored).not.toBeNull();
-      const parsed: unknown = JSON.parse(stored ?? "{}");
-      expect(parsed).toMatchObject({
-        language: "en",
-        profile: {},
-        consentAccepted: false,
-      });
+    await waitFor(async () => {
+      expect(await db.encryptedState.count()).toBe(0);
+      expect(await db.meta.count()).toBe(0);
+      expect(await db.checklistState.count()).toBe(0);
+      expect(await db.feedbackQueue.count()).toBe(0);
     });
+    expect(localStorage.getItem(APP_STORAGE_KEY)).toBeNull();
+    expect(localStorage.length).toBe(0);
 
     // Cancelling the dialog keeps the data intact.
     await user.click(within(banner).getByRole("button", { name: en.topbar.deleteData }));

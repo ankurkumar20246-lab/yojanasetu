@@ -4,14 +4,12 @@ import {
   ENUM_OPTIONS,
   INPUT_KIND,
   NUMBER_RULES,
+  STATE_OPTIONS,
   coerceFieldValue,
   type Profile,
   type ProfileField,
   type ProfileValue,
 } from "../../lib/profileFields";
-
-/** Suggested state choices; `UP` is highlighted first because the starter schemes cover it. */
-const STATE_OPTIONS = ["UP", "BR", "MP", "MH", "RJ", "GJ", "WB", "KA", "TN", "DL"] as const;
 
 const PLACEHOLDER_KEYS: Partial<Record<ProfileField, string>> = {
   age: "intake.agePlaceholder",

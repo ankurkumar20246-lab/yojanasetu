@@ -2,7 +2,7 @@
 
 YojanaSetu is an open-source, offline-first, voice-first web application that helps people in India discover government welfare schemes they may qualify for, understand why, prepare the documents they need, and apply through official channels.
 
-**Status:** Phase 0 (foundation and contracts), Phase 1 (deterministic rules core), Phase 2 (FastAPI backend, SQLite/PostgreSQL persistence, mock-first adapters, integration tests), and Phase 3 (React frontend, 23-language i18n, conversational intake, offline results, scheme detail, and accessibility tests) are complete. Phase 4 (voice, Workbox PWA caching, encrypted Dexie storage, checklists and PDF/print export) has not started.
+**Status:** Phase 0 (foundation and contracts), Phase 1 (deterministic rules core), Phase 2 (FastAPI backend, SQLite/PostgreSQL persistence, mock-first adapters, integration tests), Phase 3 (React frontend, 23-language i18n, conversational intake, offline results, scheme detail, and accessibility tests), and Phase 4 (voice-first mode, Workbox offline PWA, encrypted Dexie storage with sync, document checklist, print/text exports, and zero-PII share) are complete. Phase 5 has not started.
 
 > YojanaSetu is an independent civic-tech project. It is not a government portal and is not affiliated with any government department. Always confirm scheme details on the official source linked in each scheme record.
 
@@ -10,7 +10,7 @@ The initial data scope is **Central Government schemes** and **Uttar Pradesh sta
 
 ## Principles
 
-- **Offline first.** Eligibility discovery, explanations, document checklists, and saved profiles will work without a network connection.
+- **Offline first.** Eligibility discovery, explanations, document checklists, voice controls, and saved profiles work without a network connection after the app shell is cached.
 - **Deterministic eligibility.** Rules are JSON Logic, evaluated identically in Python and TypeScript with the tri-state zero-coercion semantics pinned in ADR-007. Language models never decide eligibility.
 - **Zero-PII by default.** Profiles never contain Aadhaar numbers, bank account numbers, PAN, or phone numbers. Unknown keys are rejected by schema.
 - **Voice first and multilingual.** English, Hindi, and Tamil are the core languages. The full registry covers English and all 22 Scheduled Languages, with the rest loaded lazily.
@@ -23,7 +23,7 @@ The initial data scope is **Central Government schemes** and **Uttar Pradesh sta
 yojanasetu/
 ├── apps/
 │   ├── api/                  # yojanasetu-api: FastAPI service, rules engine, SQLAlchemy/Alembic DB, adapters, CLI, tests
-│   └── web/                  # @yojanasetu/web: React + TypeScript citizen app (Vite, 23-language i18n)
+│   └── web/                  # @yojanasetu/web: React + TypeScript installable PWA (Vite, Workbox, Dexie, voice, 23-language i18n)
 ├── packages/
 │   ├── rules-engine-ts/      # @yojanasetu/rules-engine: isomorphic TypeScript evaluator
 │   └── rules-schema/         # JSON Schemas, language registry, fixtures, contract tests
@@ -49,10 +49,10 @@ yojanasetu/
 | Backend API | `apps/api/app/`: FastAPI `/api/v1` endpoints for catalog, evaluation, intake extraction, explanations, voice, feedback, help centers, and aggregate analytics; OpenAPI export at `docs/openapi.json` |
 | Persistence and adapters | Synchronous SQLAlchemy 2.0 models with Alembic `0001_initial` (SQLite default, PostgreSQL opt-in); mock-first BHASHINI and language-model adapters with deterministic fallbacks; zero-PII feedback, help centers, and aggregate counters |
 | TypeScript engine | `packages/rules-engine-ts/src/`: matching `evaluateScheme` and `evaluateAll`, strict types, build output |
-| Citizen web app | `apps/web/`: mobile-first React 19 + TypeScript + Vite + Tailwind app with onboarding (`/`), conversational intake (`/intake`), deterministic browser results (`/results`), scheme detail with application helper and feedback (`/schemes/:slug`), in-browser rules evaluation, 23 selectable languages (native script) with lazy `en`/`hi`/`ta` bundles and RTL direction for Urdu/Sindhi/Kashmiri, `localStorage` persistence, and one-tap data deletion; zero environment variables required |
+| Citizen web app | `apps/web/`: mobile-first React 19 + TypeScript + Vite + Tailwind installable PWA with onboarding (`/`), conversational intake (`/intake`), guided voice flow (`/voice`), deterministic browser results (`/results`), personalised document checklist (`/checklist`), and scheme detail with application helper and feedback (`/schemes/:slug`); in-browser rules evaluation; 23 selectable languages (native script) with lazy `en`/`hi`/`ta` bundles and RTL direction for Urdu/Sindhi/Kashmiri; Workbox offline precache and installable manifest; encrypted Dexie storage (AES-GCM 256) with one-way legacy migration, offline feedback sync, checklist persistence, and one-tap deletion; browser-first text-to-speech and speech recognition with English/Hindi commands and optional BHASHINI adapter; print CSS, `.txt` export, zero-PII WhatsApp/SMS/copy/inline-SVG-QR sharing; zero environment variables required |
 | Seed records | 5 draft YAML schemes (2 Central, 3 Uttar Pradesh), each with English/Hindi copy, rules, clauses, documents, online/offline steps, safety note, and 7 QA cases (35 total); compiled into the web bundle at build time by `apps/web/scripts/sync-schemes.mjs` |
-| Verification | 69 pytest tests (including 53 backend integration tests), ruff lint, 47 TypeScript rules-engine tests with cross-language parity, and 30 frontend Vitest tests (onboarding, full farmer walkthrough, scheme detail, PII guardrails, and axe-core accessibility on four pages) |
-| Documentation | Architecture, fourteen ADRs, privacy notes, risk register, OpenAPI contract, and Phase 0-7 tracker with Phase 3 completion evidence and Phase 4 entry criteria |
+| Verification | 69 pytest tests (including 53 backend integration tests), ruff lint, 47 TypeScript rules-engine tests with cross-language parity, and 65 frontend Vitest tests across 8 files (storage/sync, voice, checklist/share, onboarding, farmer walkthrough, scheme detail, PII guardrails, and axe-core accessibility on six pages with zero critical/serious violations); production build emits manifest and Workbox service worker |
+| Documentation | Architecture, nineteen ADRs (ADR-001 through ADR-019), privacy notes, risk register, OpenAPI contract, and Phase 0-7 tracker with Phase 4 completion evidence and Phase 5 entry criteria |
 
 ### Seeded draft schemes
 
@@ -82,7 +82,7 @@ python apps/api/scripts/export_openapi.py
 
 Expected: **69 passed** (53 Phase 2 backend + 11 Phase 1 rules engine + 5 Phase 0 contract tests), `All checks passed!`, and `docs/openapi.json` regenerated. The backend uses temporary SQLite databases in tests and mock adapters by default; no environment variables are needed.
 
-Run the API locally (optional; the offline PWA will not require it):
+Run the API locally (optional; the offline PWA does not require it):
 
 ```powershell
 Set-Location apps/api
@@ -118,7 +118,7 @@ npm run preview    # http://localhost:4173
 Set-Location ../..
 ```
 
-Expected: `sync-data` reports 5 schemes and 23 languages, typecheck exits cleanly, Vitest reports **30 passed** across 5 files (including zero critical/serious axe violations on Onboarding, Intake, Results, and Scheme Detail), and the production build emits the app bundle plus lazy `hi` and `ta` locale chunks. `VITE_API_BASE_URL` is optional; without it the app runs fully offline and only calls an API if the user submits free text or feedback while a backend is reachable. See [apps/web/README.md](apps/web/README.md) for routes, storage keys, and the Phase 4 boundary (no service worker or Dexie yet).
+Expected: `sync-data` reports 5 schemes and 23 languages, typecheck exits cleanly, Vitest reports **65 passed** across 8 files (including zero critical/serious axe violations on Onboarding, Intake, Results, Scheme Detail, Checklist, and Voice), and the production build emits the app bundle, lazy `hi` and `ta` locale chunks, `dist/manifest.webmanifest`, and the Workbox service worker `dist/sw.js` (14 precache entries, 734.60 KiB). `VITE_API_BASE_URL` is optional; without it the app runs fully offline and only calls an API if the user submits free text or feedback while a backend is reachable. `VITE_VOICE_BACKEND=bhashini` is also optional and falls back to browser speech. Use `npm run preview` (not `npm run dev`) to exercise the service worker and offline navigation fallback. See [apps/web/README.md](apps/web/README.md) for routes, encrypted Dexie storage, voice controls, print/share behavior, and the Phase 5 boundary.
 
 Run the Python CLI from `apps/api`, or from the root with `PYTHONPATH` set:
 
@@ -158,7 +158,7 @@ Full semantics are in [ADR-007](docs/DECISIONS.md#adr-007-tri-state-zero-coercio
 
 - Do not enter Aadhaar numbers, bank account numbers, PAN, phone numbers, OTPs, or passwords anywhere in YojanaSetu. The profile schema has no field for them and rejects unknown keys.
 - Never pay an agent or share an OTP to apply for a government scheme. YojanaSetu only points to official sources and never collects application fees.
-- The web app stores non-PII answers in this browser's `localStorage` (`yojanasetu:v1`), checks free-text and feedback inputs for Aadhaar-like 12-digit numbers, PAN, and mobile numbers before any request, and deletes answers, consent, and queued feedback in one tap. The optional backend stores no citizen profiles, identifiers, or IP addresses; it keeps only aggregate counters, seeded help centers, and zero-PII feedback. Optional adapters remain disabled unless explicitly configured.
+- The web app stores non-PII answers and preferences encrypted in this browser's IndexedDB (Dexie + Web Crypto AES-GCM 256 with a non-extractable device key; older browsers without Web Crypto are flagged as unencrypted), migrates and removes the Phase 3 `localStorage` keys on first boot, checks free-text and feedback inputs for Aadhaar-like 12-digit numbers, PAN, and mobile numbers before any request, and deletes all Dexie tables (including the device key), `localStorage`, and `sessionStorage` in one tap. Shared summaries, QR codes, and chat links exclude all profile answers; the Workbox cache holds only public app-shell assets. The optional backend stores no citizen profiles, identifiers, or IP addresses; it keeps only aggregate counters, seeded help centers, and zero-PII feedback. Optional adapters remain disabled unless explicitly configured.
 - Draft scheme facts must be checked on the linked official source before relying on them.
 
 ## License

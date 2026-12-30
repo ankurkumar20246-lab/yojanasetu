@@ -32,6 +32,16 @@ export class ApiValidationError extends Error {
   }
 }
 
+/** HTTP 409 means a feedback report with the same client_report_id already exists. */
+export class ApiConflictError extends Error {
+  readonly status = 409;
+
+  constructor(message = "This report was already received.") {
+    super(message);
+    this.name = "ApiConflictError";
+  }
+}
+
 export interface IntakeQuestionOption {
   readonly value: string;
   readonly label: string;
@@ -156,6 +166,9 @@ async function requestJson<T>(
   if (response.status === 422) {
     throw new ApiValidationError(await readValidationMessage(response), 422);
   }
+  if (response.status === 409) {
+    throw new ApiConflictError();
+  }
   if (!response.ok) {
     throw new ApiUnavailableError(`The optional service returned ${response.status}.`);
   }
@@ -185,15 +198,68 @@ export async function explainResult(payload: ExplainRequest): Promise<ExplainRes
   return result.data;
 }
 
-/** POST /api/v1/feedback (201 create, 200 idempotent replay) */
+/**
+ * POST /api/v1/feedback. 201 creates a report, 200 is an idempotent replay,
+ * and 409 is treated as an idempotent success by the offline sync queue.
+ */
 export async function submitFeedback(
   payload: FeedbackCreateRequest,
-): Promise<{ status: number; report: FeedbackResponse }> {
-  const result = await requestJson<FeedbackResponse>("/api/v1/feedback", {
+): Promise<{ status: number; report: FeedbackResponse | null }> {
+  try {
+    const result = await requestJson<FeedbackResponse>("/api/v1/feedback", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    return { status: result.status, report: result.data };
+  } catch (error) {
+    if (error instanceof ApiConflictError) {
+      return { status: 409, report: null };
+    }
+    throw error;
+  }
+}
+
+export interface TtsRequest {
+  readonly text: string;
+  readonly target_lang: string;
+}
+
+export interface TtsResponse {
+  readonly audio_base64: string;
+  readonly audio_mime_type: string;
+  readonly language: string;
+  readonly degraded: boolean;
+  readonly fallback_mode?: string | null;
+}
+
+export interface AsrRequest {
+  readonly audio_base64: string;
+  readonly source_lang: string;
+}
+
+export interface AsrResponse {
+  readonly text: string;
+  readonly language: string;
+  readonly degraded: boolean;
+  readonly fallback_mode?: string | null;
+}
+
+/** Optional BHASHINI-mode adapter: POST /api/v1/voice/tts. */
+export async function synthesizeSpeech(payload: TtsRequest): Promise<TtsResponse> {
+  const result = await requestJson<TtsResponse>("/api/v1/voice/tts", {
     method: "POST",
     body: JSON.stringify(payload),
   });
-  return { status: result.status, report: result.data };
+  return result.data;
+}
+
+/** Optional BHASHINI-mode adapter: POST /api/v1/voice/asr. */
+export async function recognizeSpeech(payload: AsrRequest): Promise<AsrResponse> {
+  const result = await requestJson<AsrResponse>("/api/v1/voice/asr", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return result.data;
 }
 
 export function generateClientReportId(): string {

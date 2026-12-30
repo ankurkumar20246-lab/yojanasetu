@@ -1,10 +1,10 @@
 # Progress tracker
 
-**Current phase:** Phase 3 complete
-**Next phase:** Phase 4, not started
-**Last updated:** 2026-12-28
+**Current phase:** Phase 4 complete
+**Next phase:** Phase 5, not started
+**Last updated:** 2026-12-30
 
-Only Phases 0, 1, 2, and 3 are approved by this document. Scopes for Phases 4-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
+Only Phases 0, 1, 2, 3, and 4 are approved by this document. Scopes for Phases 5-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
 
 ## Phase tracker
 
@@ -14,7 +14,7 @@ Only Phases 0, 1, 2, and 3 are approved by this document. Scopes for Phases 4-7 
 | **1** | Deterministic rules core | **Complete** | Tri-state zero-coercion spec pinned in ADR-007; Python and TypeScript evaluators agree on every seeded `(scheme, test_case)` pair in `en` and `hi`; five validated Central/UP YAML seeds with 35 QA cases; Python, TypeScript, parity, and build gates green |
 | **2** | Backend API, persistence, and adapters | **Complete** | FastAPI `/api/v1` catalog, evaluation, intake, explain, voice, feedback, help-center, and analytics endpoints; SQLAlchemy 2.0 SQLite/PostgreSQL models with Alembic `0001_initial`; idempotent UP help-center seed; mock-first BHASHINI/LLM adapters with clean deterministic fallbacks; zero-PII persistence, security headers, and rate limiter; integration tests, OpenAPI export, and lint gates green |
 | **3** | React frontend, 23-language i18n, conversational intake, offline results, scheme detail, and accessibility tests | **Complete** | Mobile-first React + TypeScript app with build-time scheme snapshot; 23 selectable languages with lazy `en`/`hi`/`ta` bundles, English fallback, and RTL direction; one-question-at-a-time non-PII intake; deterministic browser evaluation (`evaluateAll`) with grouped results, reasons, missing-field chips, conflict and safety notices; scheme detail with application helper and offline-queued feedback; one-tap deletion; Vitest + axe tests green (30 tests, zero critical/serious violations) |
-| **4** | Voice, offline PWA persistence, and action plan | Not started | Workbox service worker and installable manifest; encrypted Dexie IndexedDB storage; voice intake and read-aloud with browser fallback and opt-in BHASHINI adapter; document checklists; print-safe/PDF action plan; verified RTL layouts |
+| **4** | Voice, offline PWA persistence, and action plan | **Complete** | Workbox service worker (`dist/sw.js`) and installable manifest with valid 192/512/maskable icons; encrypted Dexie IndexedDB storage with AES-GCM, one-way legacy migration, and one-tap wipe; browser-first voice TTS/ASR with EN/HI commands, guided `/voice` flow, top-bar read-aloud, intake microphone, and opt-in BHASHINI fallback; deduplicated document checklist persisted in Dexie; print CSS + `.txt` export + zero-PII WhatsApp/SMS/copy/SVG-QR share; Vitest + axe tests green (65 tests, 8 files, zero critical/serious violations on six pages); Phase 5 entry criteria recorded below |
 | **5** | Multilingual access and language quality | Not started | Locale files and review workflow for the remaining Scheduled Languages; localized scheme copy beyond `en`/`hi`; lazy loading for non-core languages; verified right-to-left layouts for `ks`, `sd`, `ur` |
 | **6** | Containers, CI, and change monitor | Not started | PostgreSQL, Redis, and Celery Compose stack under `infra/`; CI gates for schema, parity, API tests, and 180-day freshness; change-monitor review queue |
 | **7** | Hardening, accessibility, security, and release | Not started | WCAG 2.2 AA audit; low-end Android performance budgets met; privacy and legal review; threat model and incident runbook; end-to-end tests; license selected; release checklist signed off |
@@ -262,6 +262,120 @@ docs/PROGRESS.md
 README.md
 ```
 
+## Phase 4 completion evidence
+
+- **Scope delivered:** voice-first mode, Workbox offline PWA, encrypted Dexie storage with one-way migration and offline feedback sync, personalised document checklist, print/PDF-via-print CSS and `.txt` export, zero-PII WhatsApp/SMS/copy/SVG-QR share, automated tests, and docs. ADR-015 (Workbox PWA strategy), ADR-016 (AES-GCM Dexie storage, migration, and wipe), ADR-017 (print CSS and text export instead of PDF libraries), ADR-018 (browser-first voice adapters and guided voice flow), and ADR-019 (zero-PII checklist/print/share) record the Phase 4 design decisions.
+- **Routes:** existing `/`, `/intake`, `/results`, and `/schemes/:slug` updated, plus `/voice` (oversized icon-led guided flow with Listen, Speak, Next, Skip, Results; auto-reads question and choices; repeats the heard answer before advancing) and `/checklist` (deduplicated document checklist with live progress, Dexie ticks, print summary, `.txt` download, and share sheet). Onboarding links "Start by Voice" to `/voice`; top nav links to `/checklist`; `/results` links to `/checklist`; `/checklist` links back to `/results` and shows an `/intake` empty state.
+- **Encrypted storage (`src/storage/`):** Dexie database `yojanasetu` v1 with `meta`, `encryptedState` (`profile`, `preferences`, `lastEvaluationSnapshot`), `checklistState` (`{ docId, checked, updatedAt }`), and `feedbackQueue` (`{ clientReportId, schemeId, issueType, description, language, status, createdAt, syncedAt }`). Web Crypto AES-GCM 256 uses a non-extractable device `CryptoKey` in `meta` with a fresh 96-bit IV per write; if Web Crypto is unavailable, records are stored with `algorithm: "none"`, `mode: "unavailable"`, and a flagged `crypto-status` meta row. Boot migration moves Phase 3 `yojanasetu:v1` state and `yojanasetu:feedback-queue:v1` reports into Dexie (queue rows become camelCase pending records), removes the legacy `localStorage` keys, and records a migration marker. `clearAllData()` wipes all four Dexie tables (including the device key and cache), clears `localStorage` and `sessionStorage`, and resets profile/consent in memory while keeping current language/read-options/text-size preferences.
+- **Offline feedback sync:** `services/sync.ts` submits immediately when online, queues in Dexie on offline or network failure, re-throws 422 validation failures instead of queueing, and replays pending reports on boot (when online), on the window `online` event, and from the top bar "Sync now" button. HTTP 200/201/409 mark reports `synced`; 422 marks `failed`; network errors leave the remaining queue `pending`. The top bar shows an online/offline pill, pending report count, "Sync now" when online with pending items, sync status messages, and an optional "Install app" button when `beforeinstallprompt` fires.
+- **Voice:** `services/voice.ts` provides browser-first TTS (`speak`/`stopSpeaking`, matching `hi-IN`/`ta-IN`/`en-IN` voices, shared speaking state) and one-shot ASR (`startListening`/`stopListening` via `handle.stop()`, typed errors, offline short-circuit, `SpeechRecognition`/`webkitSpeechRecognition`). Opt-in `VITE_VOICE_BACKEND=bhashini` calls `POST /api/v1/voice/tts` and exports the `POST /api/v1/voice/asr` hook, degrading to browser speech/local paths on failure. English and Hindi navigation commands (`next`, `back`, `skip`, `results`, `checklist`, `read`, `stop`) and answer matching cover booleans, states, enum options, numbers including Devanagari digits, and district names. Persistent top-bar Read Aloud/Stop uses `getReadableText()` from the active `<main>` region; `/intake` has a floating 56px+ microphone with listening pulse and assertive live status; `/voice` implements the guided flow.
+- **Checklist, print, and share:** `services/checklist.ts` aggregates and deduplicates `required_documents` across `ELIGIBLE` and `LIKELY` schemes with requiring scheme titles and a mandatory flag (true if any requiring scheme requires it). `ChecklistPage` shows "X of Y documents ready (Z%)" with an accessible progress bar and persists "I already have this" ticks in Dexie. The print stylesheet hides navigation/buttons/modals and shows `.print-summary` with disclaimer, allow-listed profile attributes, matched `.gov.in` links and helplines, and ticked `[x]`/`[ ]` checklist; "Print / Save PDF" calls `window.print()`, and "Download Text Summary (.txt)" downloads `yojanasetu-checklist-YYYY-MM-DD.txt`. `ShareSheet` on `/results` and `/checklist` emits a zero-PII summary (scheme names, official links, helplines, missing documents, disclaimer; no profile answers) with WhatsApp, SMS, clipboard copy, and offline inline SVG QR via `qrcode`.
+- **PWA:** `vite-plugin-pwa` v2 with `registerType: "autoUpdate"`; manifest `name`/`short_name` `YojanaSetu`, `start_url: "/"`, `display: "standalone"`, colors `#FAF9F6`, valid PNG icons at `public/icons/icon-192.png`, `icon-512.png`, and `icon-maskable-512.png`; Workbox precaches HTML/JS/CSS/JSON/icons/manifest/lazy locales, uses `navigateFallback: "/index.html"`, `cleanupOutdatedCaches`, `clientsClaim`, and `skipWaiting`; `main.tsx` registers with `registerSW({ immediate: true })`. Build emits `dist/manifest.webmanifest`, `dist/sw.js`, and `dist/workbox-*.js`.
+- **i18n and accessibility:** `en.json`, `hi.json`, and `ta.json` each have 430 identical keys (Phase 4 strings merged). Existing semantic landmarks, skip link, logical CSS properties, visible focus rings, 48px touch targets, and RTL direction handling are retained; the intake microphone is at least 56px. Axe-core 4.14.1 runs on six pages (Onboarding, Intake, Results, Scheme Detail, Checklist, Voice) with zero critical/serious violations.
+- **Scope guard:** no Phase 5 features were implemented: no Family Mode, What-If Simulator, Nearby Help directory UI, or push/local reminders, and no additional locale bundles beyond `en`/`hi`/`ta`. No backend API, `docs/openapi.json`, scheme YAML, rules-engine source, Docker, or CI files were modified. No `jspdf` or `html2canvas` dependency was added; `VITE_API_BASE_URL` and `VITE_VOICE_BACKEND` remain optional and the app runs with zero environment variables.
+
+### Verification results
+
+| Command | Result |
+| --- | --- |
+| `npm run sync-data` in `apps/web` | `Synced 5 schemes and 23 languages to src/generated.` |
+| `npx tsc --noEmit` in `apps/web` | Passed, exit code 0 |
+| `npm test` in `apps/web` | **8 test files passed, 65 tests passed** (Vitest 5.1.2, jsdom 29.1.1); axe-core 4.14.1: **0 critical, 0 serious violations** across 6 pages |
+| `npm run build` in `apps/web` | Passed; `tsc --noEmit && vite build`, 2359 modules transformed; PWA plugin generated `dist/sw.js` and `dist/workbox-9c191d2f.js` with **14 precache entries (734.60 KiB)**; `dist/manifest.webmanifest` present; Vite emitted its standard >500 kB chunk-size warning for the main bundle (recorded, not suppressed) |
+| `python -m pytest` (repository root) | **69 passed** (52.10s; unchanged Phase 0-2 regression) |
+| `npm test` in `packages/rules-engine-ts` | **2 test files passed, 47 tests passed** (unchanged regression) |
+
+### Frontend test breakdown
+
+| File | Tests | Coverage |
+| --- | ---: | --- |
+| `src/__tests__/storage-and-sync.test.tsx` | 10 | AES-GCM encrypted Dexie write/read with raw-row plaintext absence and non-extractable key; Phase 3 local state/queue migration and legacy key removal; flagged Web Crypto fallback; wipe of all four tables + device key + web storage; offline queueing; 422 re-throw; 200/201/409 synced, 422 failed, network pending then retry; online-pill/pending badge/online-event auto-sync/"Sync now"; `beforeinstallprompt` install button |
+| `src/__tests__/voice.test.tsx` | 18 | Speech code mapping; EN + HI navigation commands; spoken-answer matching (booleans, states, options, numbers/Devanagari digits, district); localized spoken prompts; TTS matching voices/cancel/state/unsupported; BHASHINI TTS failure fallback and ASR hook; top-bar Read Aloud/Stop and unsupported notice; SpeechRecognition one-shot language/result/error/offline/unsupported; `/intake` mic answer + command; `/voice` auto-read, confirmation before advancing, skip, results guard, Dexie persistence; onboarding/top-bar links |
+| `src/__tests__/checklist-and-share.test.tsx` | 5 | Empty state link to `/intake`; deduplicated checklist aggregation, progress heading/bar, Dexie tick persistence, mandatory/scheme labels, print summary content and `window.print()`, `.txt` download content; zero-PII share summary and WhatsApp/SMS URL encoding; offline inline SVG QR; results/checklist ShareSheet copy + QR interactions and `/results` → `/checklist` link |
+| `src/__tests__/accessibility.test.tsx` | 6 | axe-core 4.14.1 on Onboarding, Intake, Results, Scheme Detail, Checklist, and Voice; **0 critical, 0 serious violations** |
+| `src/__tests__/onboarding.test.tsx` | 5 | 23 native-script language choices; Hindi switch translates UI and sets `<html lang="hi">` with Dexie preferences; Urdu RTL + English fallback; easy-read/low-data/text-size toggles; delete-data confirmation wipes Dexie tables and localStorage while keeping language |
+| `src/__tests__/intake-and-results.test.tsx` | 3 | Offline UP farmer walkthrough to `pm-kisan` ELIGIBLE; missing-field focus round-trip; free-text PII warning/fallback and Back navigation preservation |
+| `src/__tests__/scheme-detail.test.tsx` | 9 | `last_verified`/`source_url`/official links, draft disclaimer, conditional `tel:`, helper copy, offline explain fallback, feedback 201, Dexie-queued offline feedback, PII block, not-found state |
+| `src/__tests__/lib.test.ts` | 9 | Scheme snapshot metadata, 23-language registry/RTL, English fallback detection, privacy patterns, profile sanitising, INR/answer formatting, helpline extraction, lazy Hindi load and fallback |
+| **Total** | **65** | **8 test files** |
+
+### Production bundle sizes (`apps/web/dist`)
+
+| Asset | Raw | Gzip |
+| --- | ---: | ---: |
+| `index.html` | 0.80 kB | 0.44 kB |
+| `manifest.webmanifest` | 0.54 kB | not reported by Vite |
+| `assets/index-CZPmd-Bf.css` | 32.22 kB | 6.77 kB |
+| `assets/index-CfUaabPZ.js` (app + React + router + i18next + English copy + scheme snapshot + Dexie + qrcode) | 623.48 kB | 189.82 kB |
+| `assets/workbox-window.prod.es5-XocebZZQ.js` | 5.64 kB | 2.20 kB |
+| `assets/hi-BgG2rl3o.js` (lazy Hindi locale) | 36.63 kB | 8.62 kB |
+| `assets/ta-DkMkyE4J.js` (lazy Tamil locale) | 46.06 kB | 8.79 kB |
+| `sw.js` (Workbox service worker; 1,699 bytes) | 1.70 kB | not reported by Vite |
+| `workbox-9c191d2f.js` (Workbox runtime; 15,112 bytes) | 15.11 kB | not reported by Vite |
+
+Workbox precache manifest: 14 entries, 734.60 KiB total (app shell HTML/CSS/JS, `hi`/`ta` lazy chunks, manifest, and three icons). No PDF/canvas library is present.
+
+### Files created or modified in Phase 4
+
+```text
+README.md
+docs/DECISIONS.md
+docs/PROGRESS.md
+apps/web/README.md
+apps/web/package.json
+apps/web/index.html
+apps/web/vite.config.ts
+apps/web/public/icons/icon-192.png
+apps/web/public/icons/icon-512.png
+apps/web/public/icons/icon-maskable-512.png
+apps/web/src/main.tsx
+apps/web/src/vite-env.d.ts
+apps/web/src/App.tsx
+apps/web/src/styles/globals.css
+apps/web/src/i18n/locales/en.json
+apps/web/src/i18n/locales/hi.json
+apps/web/src/i18n/locales/ta.json
+apps/web/src/lib/download.ts
+apps/web/src/lib/profileFields.ts
+apps/web/src/services/api.ts
+apps/web/src/services/checklist.ts
+apps/web/src/services/feedbackQueue.ts
+apps/web/src/services/readable.ts
+apps/web/src/services/share.ts
+apps/web/src/services/sync.ts
+apps/web/src/services/voice.ts
+apps/web/src/services/voiceLexicon.ts
+apps/web/src/state/AppContext.tsx
+apps/web/src/state/SyncContext.tsx
+apps/web/src/state/storage.ts
+apps/web/src/state/useChecklist.ts
+apps/web/src/storage/appState.ts
+apps/web/src/storage/crypto.ts
+apps/web/src/storage/db.ts
+apps/web/src/storage/keys.ts
+apps/web/src/components/TopBar.tsx
+apps/web/src/components/Footer.tsx
+apps/web/src/components/FeedbackDialog.tsx
+apps/web/src/components/intake/QuestionForm.tsx
+apps/web/src/components/share/ShareSheet.tsx
+apps/web/src/components/voice/ReadAloudButton.tsx
+apps/web/src/components/voice/VoiceMicButton.tsx
+apps/web/src/components/voice/voiceErrorKey.ts
+apps/web/src/pages/ChecklistPage.tsx
+apps/web/src/pages/IntakePage.tsx
+apps/web/src/pages/OnboardingPage.tsx
+apps/web/src/pages/ResultsPage.tsx
+apps/web/src/pages/VoiceFlowPage.tsx
+apps/web/src/test/setup.ts
+apps/web/src/__tests__/accessibility.test.tsx
+apps/web/src/__tests__/checklist-and-share.test.tsx
+apps/web/src/__tests__/onboarding.test.tsx
+apps/web/src/__tests__/scheme-detail.test.tsx
+apps/web/src/__tests__/storage-and-sync.test.tsx
+apps/web/src/__tests__/voice.test.tsx
+package-lock.json
+```
+
 ## Phase 3 entry criteria (satisfied; retained for history)
 
 Phase 3 (React frontend and offline PWA foundation) did not begin until every item below was true and recorded in the review thread or issue tracker.
@@ -286,8 +400,20 @@ Phase 4 (voice, offline PWA persistence, and action plan) does not begin until e
 6. **Privacy, voice consent, and accessibility plan.** The plan specifies the microphone permission flow and on-device-first speech fallback, no audio upload without explicit opt-in, PII checks before any voice transcript or explanation is sent, axe coverage for every new surface or dialog, continued `en`/`hi`/`ta` + English-fallback copy discipline in `src/i18n/locales/*.json`, and a bundle-size budget for service-worker and voice chunks so the main bundle does not regress silently.
 7. **Phase 4 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 4 in progress with its agreed scope. No Phase 5 task may be merged during Phase 4.
 
+## Phase 5 entry criteria
+
+Phase 5 (multilingual access and language quality) does not begin until every item below is true and recorded in the review thread or issue tracker.
+
+1. **Phase 4 sign-off.** A maintainer has reviewed the `/voice` and `/checklist` screens, the top-bar online/offline sync and read-aloud controls, the install prompt, encrypted Dexie storage and one-way migration, one-tap wipe, offline feedback sync, print/print-CSS and `.txt` exports, zero-PII share sheet, the 65 frontend tests (including zero critical/serious axe violations on six pages), the bundle sizes and PWA artifacts above, and ADR-015 through ADR-019, with no unresolved blocking comment.
+2. **Clean verified baseline.** The working tree is clean on `main`, the Phase 4 commit exists, and from a fresh checkout after installing Python dependencies and running `npm install` at the root: `npm run sync-data` in `apps/web` reproduces `src/generated` without diff, `npx tsc --noEmit` and `npm run build` in `apps/web` pass and emit `dist/manifest.webmanifest` and `dist/sw.js`, `npm test` reports 65 passed across 8 files, `python -m pytest` reports 69 passed, and `npm test` in `packages/rules-engine-ts` reports 47 passed.
+3. **Phase 5 scope frozen in writing.** The agreed scope is limited to the remaining Scheduled Languages: locale bundles and review workflow for languages beyond `en`/`hi`/`ta`, localized scheme copy beyond `en`/`hi`, lazy loading for non-core languages, and verified right-to-left layouts for `ks`, `sd`, and `ur`. Family Mode, the What-If Simulator, the Nearby Help directory UI, and push/local reminders remain out of scope unless the product scope and this tracker are explicitly updated in a separate decision.
+4. **Translation and review plan.** Each new locale has a named reviewer, a copy-parity gate against `en.json`, an explicit list of untranslated scheme fields, and a rule that machine translation is never marked verified without human review; the `en`/`hi`/`ta` key parity check is extended to every shipped bundle.
+5. **RTL, font, and accessibility plan.** Logical CSS properties are audited, local Noto/script font stacks are documented (no third-party font downloads), native-reader visual RTL verification is planned for `ks`/`sd`/`ur`, and axe coverage is extended to every new surface or dialog.
+6. **Local-first and contract stability.** `npm run dev`, `npm run build`, and `npm test` still require zero environment variables; no mandatory cloud account, paid API, or telemetry is introduced; English fallback stays visible where a locale or scheme translation is missing; optional API calls remain governed by `docs/openapi.json` and the existing silent local fallbacks.
+7. **Phase 5 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 5 in progress with its agreed scope. No Phase 5 task may be merged during Phase 4, and no Phase 6 task may be merged during Phase 5.
+
 ## Working agreement
 
 - One phase or sub-phase per session, followed by the verification gate and review.
 - A phase is complete only when its exit gate above is met and recorded here with a verification result.
-- Do not start Phase 4 as part of Phase 3 close-out.
+- Do not start Phase 5 as part of Phase 4 close-out.

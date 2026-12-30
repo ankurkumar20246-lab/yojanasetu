@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Send } from "lucide-react";
 import { QuestionForm } from "../components/intake/QuestionForm";
+import { VoiceMicButton } from "../components/voice/VoiceMicButton";
 import {
   activeFlowFields,
   nextFlowField,
@@ -18,6 +19,13 @@ import {
   type ProfileValue,
 } from "../lib/profileFields";
 import { ApiValidationError, extractIntake } from "../services/api";
+import { getReadableText } from "../services/readable";
+import {
+  speak,
+  spokenQuestion,
+  stopSpeaking,
+  type VoiceCommand,
+} from "../services/voice";
 import { useApp } from "../state/AppContext";
 
 interface InitialIntakeState {
@@ -228,6 +236,42 @@ export function IntakePage() {
   const answeredCount = countAnsweredFields(app.profile);
   const canJump = answeredCount >= 3;
 
+  function handleVoiceCommand(command: VoiceCommand): string | null {
+    switch (command) {
+      case "read": {
+        const text = currentField ? spokenQuestion(t, currentField) : getReadableText();
+        void speak(text, app.language);
+        return null;
+      }
+      case "stop":
+        stopSpeaking();
+        return null;
+      case "skip":
+        if (currentField) handleSkip();
+        return null;
+      case "back":
+        handleBack();
+        return null;
+      case "next": {
+        const submit = document.querySelector<HTMLButtonElement>(
+          ".question-card form button[type='submit']",
+        );
+        submit?.click();
+        return null;
+      }
+      case "results":
+        if (answeredCount >= 3) {
+          navigate("/results");
+          return null;
+        }
+        void speak(t("voice.needMoreAnswers"), app.language);
+        return "voice.needMoreAnswers";
+      case "checklist":
+        navigate("/checklist");
+        return null;
+    }
+  }
+
   if (!currentField) {
     return (
       <div className="page intake-page">
@@ -313,6 +357,13 @@ export function IntakePage() {
           : t("intake.jumpHint")}
       </p>
       <p className="muted intake-hint">{t("intake.skipNote")}</p>
+
+      <VoiceMicButton
+        field={currentField}
+        language={app.language}
+        onAnswer={handleAnswer}
+        onCommand={handleVoiceCommand}
+      />
 
       <section className="card free-text-card" aria-labelledby="free-text-heading">
         <h2 id="free-text-heading" className="section-title">

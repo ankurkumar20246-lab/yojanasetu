@@ -34,4 +34,25 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
     expect(screen.getByRole("region", { name: en.detail.helperTitle })).toBeInTheDocument();
     await expectNoSeriousA11yViolations();
   });
+
+  it("Checklist page", async () => {
+    renderApp({ route: "/checklist", state: { profile: FARMER_PROFILE, consentAccepted: true } });
+    expect(screen.getByRole("heading", { level: 1, name: en.checklist.title })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("progressbar", { name: en.checklist.progressLabel }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox").length).toBeGreaterThan(0);
+    await expectNoSeriousA11yViolations();
+  });
+
+  it("Voice flow page", async () => {
+    renderApp({ route: "/voice" });
+    expect(screen.getByRole("heading", { level: 1, name: en.voice.pageTitle })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: en.fields.state.question }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.voice.listen })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: en.voice.speak })).toBeInTheDocument();
+    await expectNoSeriousA11yViolations();
+  });
 });

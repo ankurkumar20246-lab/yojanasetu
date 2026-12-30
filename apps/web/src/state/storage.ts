@@ -1,9 +1,14 @@
-/** Versioned localStorage persistence for the in-memory app state (Dexie upgrade lands in Phase 4). */
+/**
+ * App state shape and validation helpers. Phase 4 persists this state encrypted
+ * in Dexie (`src/storage/appState.ts`); the legacy localStorage reader remains
+ * only as a one-time migration source and synchronous first-paint seed.
+ */
 
 import { isSupportedLanguage } from "../lib/data";
 import { sanitizeProfile, type Profile } from "../lib/profileFields";
+import { APP_STORAGE_KEY } from "../storage/keys";
 
-export const APP_STORAGE_KEY = "yojanasetu:v1";
+export { APP_STORAGE_KEY };
 
 export type FontScale = "normal" | "large" | "xlarge";
 
@@ -33,42 +38,30 @@ function isFontScale(value: unknown): value is FontScale {
   return value === "normal" || value === "large" || value === "xlarge";
 }
 
+/** Validate any untrusted object (legacy localStorage or decrypted Dexie value) into AppState. */
+export function sanitizeAppState(candidate: unknown): AppState {
+  if (!isRecord(candidate)) return { ...DEFAULT_APP_STATE };
+  return {
+    language:
+      typeof candidate.language === "string" && isSupportedLanguage(candidate.language)
+        ? candidate.language
+        : "en",
+    profile: sanitizeProfile(candidate.profile),
+    lowLiteracyMode: candidate.lowLiteracyMode === true,
+    lowBandwidthMode: candidate.lowBandwidthMode === true,
+    fontScale: isFontScale(candidate.fontScale) ? candidate.fontScale : "normal",
+    consentAccepted: candidate.consentAccepted === true,
+  };
+}
+
+/** Synchronous seed from the Phase 3 localStorage key, if present. */
 export function readAppState(): AppState {
   try {
     const raw = localStorage.getItem(APP_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_APP_STATE };
     const parsed: unknown = JSON.parse(raw);
-    if (!isRecord(parsed)) return { ...DEFAULT_APP_STATE };
-    return {
-      language:
-        typeof parsed.language === "string" && isSupportedLanguage(parsed.language)
-          ? parsed.language
-          : "en",
-      profile: sanitizeProfile(parsed.profile),
-      lowLiteracyMode: parsed.lowLiteracyMode === true,
-      lowBandwidthMode: parsed.lowBandwidthMode === true,
-      fontScale: isFontScale(parsed.fontScale) ? parsed.fontScale : "normal",
-      consentAccepted: parsed.consentAccepted === true,
-    };
+    return sanitizeAppState(parsed);
   } catch {
     return { ...DEFAULT_APP_STATE };
-  }
-}
-
-export function writeAppState(state: AppState): void {
-  try {
-    localStorage.setItem(
-      APP_STORAGE_KEY,
-      JSON.stringify({
-        language: state.language,
-        profile: state.profile,
-        lowLiteracyMode: state.lowLiteracyMode,
-        lowBandwidthMode: state.lowBandwidthMode,
-        fontScale: state.fontScale,
-        consentAccepted: state.consentAccepted,
-      }),
-    );
-  } catch {
-    // Private browsing or full storage: keep working in memory.
   }
 }

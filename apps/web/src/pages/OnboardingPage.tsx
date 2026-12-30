@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ChevronDown, ChevronUp, ShieldCheck } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronUp, Headphones, ShieldCheck } from "lucide-react";
 import { coreLanguages, otherLanguages } from "../lib/data";
 import { countAnsweredFields } from "../lib/profileFields";
 import { useApp } from "../state/AppContext";
@@ -120,12 +120,21 @@ export function OnboardingPage() {
             <span>{t("onboarding.cta")}</span>
             <ArrowRight size={20} aria-hidden="true" className="decorative" />
           </button>
+          <Link
+            to="/voice"
+            className="btn btn-large"
+            onClick={() => app.acceptConsent()}
+          >
+            <Headphones size={20} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+            <span>{t("onboarding.startByVoice")}</span>
+          </Link>
           {answeredCount > 0 ? (
             <Link to="/results" className="btn btn-large">
               {t("onboarding.continueExisting")}
             </Link>
           ) : null}
         </div>
+        <p className="muted cta-hint">{t("onboarding.startByVoiceHint")}</p>
       </section>
 
       <section className="section-block" aria-labelledby="options-heading">

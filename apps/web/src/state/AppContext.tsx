@@ -1,4 +1,7 @@
-/** In-memory application state with localStorage persistence and one-tap deletion. */
+/**
+ * In-memory application state with encrypted Dexie persistence, one-time
+ * migration from Phase 3 localStorage, and one-tap deletion.
+ */
 
 import {
   createContext,
@@ -6,6 +9,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -14,11 +18,14 @@ import "../i18n";
 import { setI18nLanguage } from "../i18n";
 import { getLanguage, isSupportedLanguage } from "../lib/data";
 import { sanitizeProfile, type ProfileValue } from "../lib/profileFields";
-import { clearFeedbackQueue } from "../services/feedbackQueue";
 import {
-  APP_STORAGE_KEY,
+  clearPersistedAppState,
+  loadStoredAppState,
+  migrateLegacyLocalStorage,
+  persistAppState,
+} from "../storage/appState";
+import {
   readAppState,
-  writeAppState,
   type AppState,
   type FontScale,
 } from "./storage";
@@ -38,11 +45,40 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { readonly children: ReactNode }) {
   const [state, setState] = useState<AppState>(() => readAppState());
+  const [storageReady, setStorageReady] = useState(false);
+  const dirtyRef = useRef(false);
+  const skipPersistRef = useRef(false);
   const { t, i18n } = useTranslation();
 
   useEffect(() => {
-    writeAppState(state);
-  }, [state]);
+    let cancelled = false;
+    async function boot() {
+      try {
+        await migrateLegacyLocalStorage();
+        const stored = await loadStoredAppState();
+        if (!cancelled && stored !== null && !dirtyRef.current) {
+          setState(stored);
+        }
+      } catch {
+        // IndexedDB or Web Crypto unavailable: keep the in-memory state working.
+      } finally {
+        if (!cancelled) setStorageReady(true);
+      }
+    }
+    void boot();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    if (skipPersistRef.current) {
+      skipPersistRef.current = false;
+      return;
+    }
+    void persistAppState(state).catch(() => undefined);
+  }, [state, storageReady]);
 
   useEffect(() => {
     const entry = getLanguage(state.language);
@@ -69,10 +105,12 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
 
   const setLanguage = useCallback((code: string) => {
     if (!isSupportedLanguage(code)) return;
+    dirtyRef.current = true;
     setState((previous) => (previous.language === code ? previous : { ...previous, language: code }));
   }, []);
 
   const updateProfile = useCallback((patch: Readonly<Record<string, ProfileValue>>) => {
+    dirtyRef.current = true;
     setState((previous) => ({
       ...previous,
       profile: sanitizeProfile({ ...previous.profile, ...patch }),
@@ -80,6 +118,7 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
   }, []);
 
   const clearProfileFields = useCallback((fields: readonly string[]) => {
+    dirtyRef.current = true;
     setState((previous) => {
       const nextProfile: Record<string, ProfileValue> = { ...previous.profile };
       for (const field of fields) {
@@ -90,25 +129,31 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
   }, []);
 
   const setLowLiteracyMode = useCallback((value: boolean) => {
+    dirtyRef.current = true;
     setState((previous) => ({ ...previous, lowLiteracyMode: value }));
   }, []);
 
   const setLowBandwidthMode = useCallback((value: boolean) => {
+    dirtyRef.current = true;
     setState((previous) => ({ ...previous, lowBandwidthMode: value }));
   }, []);
 
   const setFontScale = useCallback((scale: FontScale) => {
+    dirtyRef.current = true;
     setState((previous) => ({ ...previous, fontScale: scale }));
   }, []);
 
   const acceptConsent = useCallback(() => {
+    dirtyRef.current = true;
     setState((previous) => ({ ...previous, consentAccepted: true }));
   }, []);
 
   const clearAllData = useCallback(() => {
-    clearFeedbackQueue();
+    dirtyRef.current = true;
+    skipPersistRef.current = true;
     try {
-      localStorage.removeItem(APP_STORAGE_KEY);
+      localStorage.clear();
+      sessionStorage.clear();
     } catch {
       // Ignore unavailable storage.
     }
@@ -120,6 +165,7 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
       fontScale: previous.fontScale,
       consentAccepted: false,
     }));
+    void clearPersistedAppState().catch(() => undefined);
   }, []);
 
   const value = useMemo<AppContextValue>(

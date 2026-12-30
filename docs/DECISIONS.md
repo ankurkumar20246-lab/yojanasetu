@@ -1,6 +1,6 @@
 # Architectural Decision Records
 
-Decisions accepted during Phases 0, 1, 2, and 3. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
+Decisions accepted during Phases 0 through 4. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -18,6 +18,11 @@ Decisions accepted during Phases 0, 1, 2, and 3. Each record states the context,
 | [ADR-012](#adr-012-build-time-yaml-to-json-bundling-for-the-web-app) | Build-time YAML-to-JSON scheme bundling for the browser | Accepted |
 | [ADR-013](#adr-013-23-language-i18n-with-lazy-locales-and-rtl-direction) | 23-language i18n with lazy locale bundles, English fallback, and RTL direction | Accepted |
 | [ADR-014](#adr-014-client-side-pii-guardrail-and-optional-api-fallbacks) | Client-side PII guardrail, optional API fallbacks, and offline feedback queue | Accepted |
+| [ADR-015](#adr-015-workbox-pwa-precaching-and-auto-update-strategy) | Workbox PWA precaching with `autoUpdate` and offline navigation fallback | Accepted |
+| [ADR-016](#adr-016-aes-gcm-encrypted-dexie-storage-migration-and-one-tap-wipe) | AES-GCM encrypted Dexie storage, one-way legacy migration, and one-tap wipe | Accepted |
+| [ADR-017](#adr-017-print-stylesheet-and-plain-text-export-instead-of-pdf-libraries) | Print stylesheet and plain-text export instead of PDF libraries | Accepted |
+| [ADR-018](#adr-018-browser-first-voice-adapters-and-guided-voice-flow) | Browser-first voice adapters with opt-in BHASHINI fallback and guided voice flow | Accepted |
+| [ADR-019](#adr-019-zero-pii-checklist-print-and-whatsapp-sms-qr-sharing) | Zero-PII checklist, print, and WhatsApp/SMS/SVG-QR sharing | Accepted |
 
 ## ADR-001: Project name YojanaSetu
 
@@ -267,3 +272,86 @@ Decisions accepted during Phases 0, 1, 2, and 3. Each record states the context,
 - The guardrail is pattern-based and cannot catch every kind of personal detail; copy continues to instruct users not to enter identifiers, and the backend repeats PII validation server-side.
 - The offline feedback queue is a plain `localStorage` list and has no background sync in Phase 3; a later phase with a service worker can flush it when connectivity returns.
 - Clearing browsing storage removes local answers, so persistence beyond `localStorage` (encrypted Dexie) is tracked as Phase 4 work.
+
+## ADR-015: Workbox PWA precaching and auto-update strategy
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** YojanaSetu is used on low-bandwidth Android phones and must keep working after the first successful load, including client-side routes such as `/intake`, `/results`, `/checklist`, `/schemes/:slug`, and `/voice`. A hand-written service worker is easy to get wrong around hashed assets, stale scheme snapshots, and update lifecycles. A runtime-first or network-heavy strategy would defeat the offline promise.
+
+**Decision.** `apps/web/vite.config.ts` uses `vite-plugin-pwa` in Workbox `generateSW` mode with `registerType: "autoUpdate"`, `injectRegister: null`, and `cleanupOutdatedCaches`, `clientsClaim`, and `skipWaiting` enabled. `src/main.tsx` registers the worker explicitly with `registerSW({ immediate: true })`. The manifest sets `name` and `short_name` to `YojanaSetu`, `start_url` and `scope` to `/`, `display: "standalone"`, `theme_color` and `background_color` to `#FAF9F6`, and points at the committed valid PNG icons `public/icons/icon-192.png`, `icon-512.png`, and `icon-maskable-512.png`. Workbox precaches `**/*.{js,css,html,json,ico,png,svg,webmanifest,woff2}` with `navigateFallback: "/index.html"`, so the built app shell, hashed JS/CSS chunks, icons, manifest, bundled scheme snapshot, and lazy `hi`/`ta` locale chunks are cached together. The PWA plugin is disabled in Vitest mode so tests do not try to generate or register a service worker.
+
+**Consequences.**
+
+- After one online load, every route and the bundled schemes work without the network; the generated `dist/sw.js` and `dist/manifest.webmanifest` are checked by the Phase 4 verification gate. In the current build Workbox precaches 14 entries (734.60 KiB), and the cache version changes with asset revisions, so updates are not pinned to a stale scheme snapshot.
+- `npm run preview` (or any HTTPS/static deployment) is the place to exercise service-worker behaviour; `npm run dev` and `npm test` run without a service worker. The service worker caches public shell assets only and never caches feedback POSTs or user data.
+- Adding a new static asset extension means updating `workbox.globPatterns`; runtime caching for optional API calls is intentionally not configured.
+- The service worker uses Workbox's immediate claim plus client reload lifecycle (`registerSW({ immediate: true })`) rather than prompting users to update; a mid-session reload can occur when a new deployment is detected.
+- `@media print` and the `.txt` export remain the document-export path; no PDF library is added to the main bundle (ADR-017).
+
+## ADR-016: AES-GCM encrypted Dexie storage, migration, and one-tap wipe
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** Phase 3 persisted non-PII answers in plaintext `localStorage` (`yojanasetu:v1`) and feedback in `yojanasetu:feedback-queue:v1`. Phase 4 needs at-rest encryption, structured checklist and feedback tables, a one-way migration from existing users' browser data, and a deletion path that removes every persisted copy. Web Crypto is available in all modern browsers, but older or non-secure contexts can lack `crypto.subtle` and must not silently pretend to be encrypted.
+
+**Decision.** Dexie opens database `yojanasetu` schema version 1 with four tables: `meta` (key and markers), `encryptedState` (`profile`, `preferences`, `lastEvaluationSnapshot`), `checklistState` (`{ docId, checked, updatedAt }`), and `feedbackQueue` (`{ clientReportId, schemeId, issueType, description, language, status, createdAt, syncedAt }`). `src/storage/crypto.ts` generates a 256-bit AES-GCM `CryptoKey` with `extractable: false` and usages `["encrypt", "decrypt"]`, stores it in `meta` under `device-encryption-key`, and encrypts each state slice as base64 ciphertext plus a fresh 96-bit random IV, `algorithm: "AES-GCM"`, and `mode: "aes-gcm-256"`. If Web Crypto is unavailable, `saveEncryptedState` stores JSON with `algorithm: "none"` and `mode: "unavailable"` and writes a `crypto-status` meta row with `fallback: true`; reads never create a new key, so a cleared key simply makes old rows undecryptable. On first boot `AppProvider` runs the migration: it reads the two Phase 3 `localStorage` keys, sanitises the profile, encrypts `profile`/`preferences`/`lastEvaluationSnapshot` rows, converts legacy queue entries into Dexie rows with status `pending` (skipping duplicate client report IDs), removes both legacy keys, and records `legacy-localstorage-migration` in `meta`. Encrypted writes, migration, and deletion share one promise chain so a wipe cannot race a migration write. `clearAllData()` resets profile and consent in memory while keeping the current language/read-options/text-size preferences, clears `localStorage` and `sessionStorage`, and calls `clearPersistedAppState()`, which waits for pending writes, clears all four Dexie tables (including the device key and key cache), and dispatches a storage-cleared event for hooks such as the checklist.
+
+**Consequences.**
+
+- Raw `encryptedState` rows in IndexedDB contain no plaintext profile answers; tests read the raw row and assert absence of values such as income, occupation, and state.
+- The key is device- and browser-profile-bound and non-extractable; deleting the key permanently discards the encrypted rows. Losing browser storage also loses the key, which is acceptable because the server has no profile copy.
+- Legacy Phase 3 data is migrated once and removed from plaintext storage; `readAppState()` retains a synchronous legacy read only to hydrate the first paint before boot migration completes. Any new write persists to Dexie only.
+- Checklist rows store only document IDs, booleans, and timestamps, and queue rows contain only the feedback fields already allowed by ADR-014. Neither table stores identifiers.
+- The `crypto-status` fallback is an honest degradation for non-secure/old engines, not a claim of encryption. Users on such engines still get one-tap deletion.
+- One-tap deletion clears IndexedDB user-data tables, the device key, `localStorage`, and `sessionStorage`; the Workbox Cache Storage holds only public app-shell assets, which are repopulated on the next online load.
+
+## ADR-017: Print stylesheet and plain-text export instead of PDF libraries
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** Citizens need to carry a scheme and document summary to a CSC or welfare office, and low-end phones may not have reliable PDF viewers or enough memory for heavy canvas/PDF libraries. `jsPDF` plus `html2canvas` would add hundreds of kilobytes gzipped to the main bundle, rasterise text (breaking selectable/accessible text and `.gov.in` links), and fight the existing print typography.
+
+**Decision.** The action plan is an HTML document styled with an explicit `@media print` ruleset in `src/styles/globals.css`. On screen, `.no-print` hides the print summary and shows the interactive checklist; in print, navigation, buttons, dialogs, and other `.no-print` UI are hidden and the `.print-summary.print-only` article is shown. The printable article contains the YojanaSetu title, prepared date, non-affiliation disclaimer, answered allow-listed profile attributes (there are no identifier fields in the schema), matched schemes with official `.gov.in` links and helplines, and the ticked `[x]`/`[ ]` document checklist. "Print / Save PDF" calls `window.print()` so the browser's own print-to-PDF dialog handles pagination. "Download Text Summary (.txt)" builds the same content as plain text in `services/checklist.ts` (`buildTextSummary`) and downloads it via `src/lib/download.ts`, which creates a `text/plain;charset=utf-8` Blob URL when available and falls back to a URL-encoded `data:` URL. The filename is `yojanasetu-checklist-YYYY-MM-DD.txt`.
+
+**Consequences.**
+
+- No PDF or canvas library is shipped, keeping the gzipped JS payload aligned with the low-end Android budget; the build explicitly reports the main gzip size so regressions stay visible.
+- Printed/exported text is selectable and links remain real URLs; final pagination and A4/Letter paper choice are owned by the browser print dialog and vary by browser/OS.
+- Tests stub `window.print` and capture the downloaded Blob to assert the printable summary includes the disclaimer, profile answers, official links, helplines, and `[x]` marks without any `Aadhaar number:`/identifier fields.
+- If a richer bespoke PDF layout is required later, it must be evaluated against the bundle budget and added as an explicit ADR; for now browser print and `.txt` are the complete export surface.
+
+## ADR-018: Browser-first voice adapters and guided voice flow
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** Voice-first access is essential for citizens with low literacy, but browser speech support varies widely: `speechSynthesis` and `SpeechRecognition` may be missing, voices for `hi-IN`/`ta-IN` may not be installed, microphone permission may be denied, and browser recognition can depend on network connectivity. The optional backend already exposes `/api/v1/voice/tts` and `/api/v1/voice/asr` (ADR-009), but the default must work offline without sending audio anywhere.
+
+**Decision.** `src/services/voice.ts` is a browser-first adapter layer with typed outcomes and no thrown UI errors. TTS uses `window.speechSynthesis` and `SpeechSynthesisUtterance`, selects an exact `hi-IN`/`ta-IN`/`en-IN` voice when present and otherwise a same-language prefix voice, cancels any prior utterance, tracks speaking state for subscribers, and exposes `speak(text, lang)` and `stopSpeaking()`. Only when `VITE_VOICE_BACKEND=bhashini` is set does it first try `POST /api/v1/voice/tts`, play returned base64 audio, and fall back to browser speech if the response is degraded, empty, or fails; the ASR hook `transcribeAudioWithBackend()` similarly calls `/api/v1/voice/asr` only in that opt-in mode and returns `null` on any failure. Browser ASR uses `SpeechRecognition`/`webkitSpeechRecognition` in one-shot mode with `interimResults: false` and `lang` from the language registry's `web_speech_code`; it returns typed errors (`unsupported`, `offline`, `not-allowed`, `no-speech`, `aborted`, `network`, `unknown`), and short-circuits to `offline` when `navigator.onLine` is false. `voiceLexicon.ts` and `matchSpokenAnswer()` map English and Hindi transcripts to booleans, states, enum options, numbers (including Devanagari digits), and district names, while `parseVoiceCommand()` recognises `next`/`आगे`, `back`/`पीछे`, `skip`/`छोड़ें`, `results`/`परिणाम`, `checklist`/`दस्तावेज़`, `read`/`पढ़ें`, and `stop`/`रुको`. The top bar always exposes Read Aloud/Stop backed by `getReadableText()` from the active `<main>` region; `/intake` adds a floating 56px+ microphone with a listening pulse and assertive live transcript status; `/voice` provides oversized icon controls (Listen, Speak, Next, Skip, Results), auto-reads the question and choices, repeats the heard answer before advancing, and is linked from onboarding as "Start by Voice". Unsupported/offline/denied cases show localized non-blocking messages.
+
+**Consequences.**
+
+- With zero configuration, voice is entirely browser-side: transcripts are matched locally and never uploaded, TTS uses installed browser voices, and unsupported browsers remain fully usable via text fallback. Browser speech recognition may itself use the browser vendor's online service and is blocked when the browser reports offline; TTS availability offline depends on installed voices.
+- BHASHINI mode is opt-in through `VITE_VOICE_BACKEND=bhashini` and still degrades silently to the deterministic/browser path; no cloud account or paid key becomes mandatory.
+- English and Hindi command/answer vocabularies are covered by tests; adding a language means extending `voiceLexicon.ts` and adding test vectors rather than changing UI code.
+- The voice service exposes hooks and typed errors so a future push-to-talk audio capture path can use the ASR backend without rewriting the UI.
+
+## ADR-019: Zero-PII checklist, print, and WhatsApp/SMS/QR sharing
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+**Context.** A citizen may want to share a scheme list with family or a CSC operator, but the profile answers used to compute eligibility (age, income, caste category, district, etc.) and any identifier must not leave the device through share text or a QR code. The share summary also needs to work offline and without a third-party QR image service.
+
+**Decision.** `src/services/checklist.ts` aggregates `required_documents` only from schemes whose browser evaluation status is `ELIGIBLE` or `LIKELY`, deduplicating by document ID, keeping every requiring scheme title, and marking a document mandatory if any requiring scheme marks it mandatory. Ticks live in Dexie `checklistState` through `useChecklist`; the page shows a live "X of Y documents ready (Z%)" heading, an accessible progress bar, and an empty state linking to `/intake` when no schemes match. Sharing uses `src/services/share.ts`: `buildShareSummary()` emits only a heading, matched scheme titles with their official `.gov.in` URLs and helplines, documents still to collect (with mandatory/optional label), and the non-affiliation disclaimer. It never reads profile fields, income, caste, age, district, or identifiers. `ShareSheet` is available on `/results` and `/checklist`; it builds `https://wa.me/?text=...` and `sms:?body=...` with `encodeURIComponent`, copies the same text via the Clipboard API with status feedback, and renders an inline SVG QR code offline from the bundled `qrcode` package (`QRCode.toString(summary, { type: "svg", ... })`) with the SVG injected only from that local renderer. Print/text exports include only the allow-listed non-PII profile attributes shown in ADR-017; the share summary deliberately omits even those.
+
+**Consequences.**
+
+- Tests assert that the share summary and both chat URLs contain matched scheme names, official links, and the disclaimer, and do not contain income, district, category, age, or profile field labels; the QR is an inline SVG generated offline.
+- Anyone who receives the shared text or scans the QR sees public scheme details and the documents still needed, never the user's eligibility answers. The QR encodes the full summary text, so the recipient does not need network access to the app to read it.
+- Share text length is bounded by scheme/document copy and may be long for many schemes; SMS/WhatsApp clients and OS link handlers may truncate or split very long `wa.me`/`sms:` URIs, which is outside the app's control.
+- `qrcode` adds to the main bundle; it is small and offline-capable, and the build reports gzip sizes in PROGRESS so a future replacement must justify itself against that budget.

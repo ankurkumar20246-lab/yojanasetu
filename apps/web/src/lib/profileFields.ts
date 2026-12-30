@@ -67,6 +67,9 @@ export const BOOLEAN_FIELDS: ReadonlySet<ProfileField> = new Set<ProfileField>([
   "is_dbt_enabled",
 ]);
 
+/** Suggested state choices; `UP` is highlighted first because the starter schemes cover it. */
+export const STATE_OPTIONS = ["UP", "BR", "MP", "MH", "RJ", "GJ", "WB", "KA", "TN", "DL"] as const;
+
 /** Enum options in the same order as packages/rules-schema/profile.schema.json. */
 export const ENUM_OPTIONS: Partial<Record<ProfileField, readonly string[]>> = {
   gender: ["male", "female", "transgender", "other", "unknown"],

@@ -1,12 +1,22 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Languages, Landmark, Trash2 } from "lucide-react";
+import {
+  Download,
+  Languages,
+  Landmark,
+  RefreshCw,
+  Trash2,
+  Wifi,
+  WifiOff,
+} from "lucide-react";
 import { hasLocaleBundle } from "../i18n";
 import { allLanguages, languageName, schemeCopyNeedsEnglishFallback } from "../lib/data";
 import { useApp } from "../state/AppContext";
+import { useSyncStatus } from "../state/SyncContext";
 import type { FontScale } from "../state/storage";
 import { Dialog } from "./Dialog";
+import { ReadAloudButton } from "./voice/ReadAloudButton";
 
 const FONT_SCALES: readonly FontScale[] = ["normal", "large", "xlarge"];
 
@@ -15,12 +25,17 @@ type OpenDialog = "none" | "language" | "delete";
 export function TopBar() {
   const { t } = useTranslation();
   const app = useApp();
+  const sync = useSyncStatus();
   const [openDialog, setOpenDialog] = useState<OpenDialog>("none");
   const [deletedNotice, setDeletedNotice] = useState(false);
+  const [readNotice, setReadNotice] = useState<string | null>(null);
 
   const localeAvailable = hasLocaleBundle(app.language);
   const showDataFallback = localeAvailable && schemeCopyNeedsEnglishFallback(app.language);
   const scaleIndex = FONT_SCALES.indexOf(app.fontScale);
+  const showSyncMessage =
+    sync.syncMessage === "failed" ||
+    (sync.syncMessage === "synced" && sync.pendingCount === 0);
 
   function stepFontScale(delta: number) {
     const nextIndex = Math.min(FONT_SCALES.length - 1, Math.max(0, scaleIndex + delta));
@@ -32,21 +47,91 @@ export function TopBar() {
     app.clearAllData();
     setOpenDialog("none");
     setDeletedNotice(true);
+    setReadNotice(null);
   }
 
   return (
     <header className="site-header">
       <div className="topbar">
-        <Link to="/" className="brand">
-          <Landmark size={22} aria-hidden="true" className="brand-mark decorative" />
-          <span className="brand-name">{t("app.brand")}</span>
-        </Link>
+        <div className="topbar-brand-row">
+          <Link to="/" className="brand">
+            <Landmark size={22} strokeWidth={1.5} aria-hidden="true" className="brand-mark decorative" />
+            <span className="brand-name">{t("app.brand")}</span>
+          </Link>
+          <nav className="topbar-nav" aria-label={t("topbar.navLabel")}>
+            <Link to="/intake" className="topbar-nav-link">
+              {t("footer.checkSchemes")}
+            </Link>
+            <Link to="/results" className="topbar-nav-link">
+              {t("footer.results")}
+            </Link>
+            <Link to="/checklist" className="topbar-nav-link">
+              {t("topbar.checklistLink")}
+            </Link>
+          </nav>
+        </div>
 
         <div
           className="topbar-controls"
           role="group"
           aria-label={t("topbar.controlsLabel")}
         >
+          <div className="sync-cluster" role="group" aria-label={t("sync.statusLabel")}>
+            <span
+              className={`sync-pill ${sync.online ? "sync-pill-online" : "sync-pill-offline"}`}
+              data-online={sync.online ? "true" : "false"}
+            >
+              {sync.online ? (
+                <Wifi size={16} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+              ) : (
+                <WifiOff size={16} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+              )}
+              <span>{sync.online ? t("sync.online") : t("sync.offline")}</span>
+            </span>
+            {sync.pendingCount > 0 ? (
+              <span className="sync-pending">
+                {t("sync.pending", { count: sync.pendingCount })}
+              </span>
+            ) : null}
+            {sync.online && sync.pendingCount > 0 ? (
+              <button
+                type="button"
+                className="btn btn-compact"
+                disabled={sync.syncing}
+                onClick={() => void sync.syncNow()}
+              >
+                <RefreshCw
+                  size={16}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                  className="decorative"
+                />
+                <span>{sync.syncing ? t("sync.syncing") : t("sync.syncNow")}</span>
+              </button>
+            ) : null}
+            {showSyncMessage ? (
+              <span
+                role="status"
+                className={`sync-message ${sync.syncMessage === "failed" ? "sync-message-fail" : ""}`}
+              >
+                {sync.syncMessage === "failed" ? t("sync.syncFailed") : t("sync.synced")}
+              </span>
+            ) : null}
+          </div>
+
+          <ReadAloudButton onNotice={setReadNotice} />
+
+          {sync.canInstall ? (
+            <button
+              type="button"
+              className="btn btn-compact"
+              onClick={() => void sync.promptInstall()}
+            >
+              <Download size={18} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+              <span>{t("sync.installApp")}</span>
+            </button>
+          ) : null}
+
           <button
             type="button"
             className="btn btn-compact"
@@ -54,7 +139,7 @@ export function TopBar() {
             aria-label={t("topbar.languageButton", { language: languageName(app.language) })}
             onClick={() => setOpenDialog("language")}
           >
-            <Languages size={18} aria-hidden="true" className="decorative" />
+            <Languages size={18} strokeWidth={1.5} aria-hidden="true" className="decorative" />
             <span aria-hidden="true">{languageName(app.language)}</span>
           </button>
 
@@ -117,10 +202,11 @@ export function TopBar() {
             aria-haspopup="dialog"
             onClick={() => {
               setDeletedNotice(false);
+              setReadNotice(null);
               setOpenDialog("delete");
             }}
           >
-            <Trash2 size={18} aria-hidden="true" className="decorative" />
+            <Trash2 size={18} strokeWidth={1.5} aria-hidden="true" className="decorative" />
             <span>{t("topbar.deleteData")}</span>
           </button>
         </div>
@@ -138,6 +224,11 @@ export function TopBar() {
         {deletedNotice ? (
           <p className="topbar-notice topbar-notice-ok" role="status">
             {t("topbar.deletedStatus")}
+          </p>
+        ) : null}
+        {readNotice ? (
+          <p className="topbar-notice" role="status">
+            {readNotice}
           </p>
         ) : null}
       </div>

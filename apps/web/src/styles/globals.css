@@ -1458,3 +1458,598 @@ body {
 .dialog-body p {
   margin: 0;
 }
+
+/* ---------- Phase 4: sync, voice, checklist, sharing, print ---------- */
+
+.topbar-brand-row {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.topbar-brand-row .brand {
+  margin-inline-end: 0;
+}
+
+.topbar-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.topbar-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topbar-nav-link:hover {
+  border-color: var(--color-line);
+  background: var(--color-subtle);
+}
+
+.sync-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.5rem;
+}
+
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 2rem;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--color-control);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sync-pill-online {
+  border-color: var(--color-accent);
+  background: #eef4f1;
+  color: var(--color-accent);
+}
+
+.sync-pill-offline {
+  border-color: var(--color-warn);
+  background: #fdf6e7;
+  color: #7c4a06;
+}
+
+.sync-pending {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.sync-message {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-pass);
+}
+
+.sync-message-fail {
+  color: var(--color-fail);
+}
+
+.cta-hint {
+  margin: 0.25rem 0 0;
+}
+
+/* Voice mic on the regular intake page */
+
+.voice-mic-wrap {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.voice-mic-wrap > * {
+  pointer-events: auto;
+}
+
+.voice-mic {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.voice-mic:hover {
+  background: var(--color-accent-hover);
+}
+
+.voice-mic-listening {
+  border-color: var(--color-fail);
+  background: var(--color-fail);
+  animation: voice-pulse 1.4s ease-out infinite;
+}
+
+@keyframes voice-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(185, 28, 28, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(185, 28, 28, 0);
+  }
+}
+
+.voice-mic-status {
+  max-width: min(20rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.voice-mic-status:empty {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+/* Guided voice flow */
+
+.voice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.voice-auto-hint {
+  margin: 0;
+}
+
+.voice-question {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.22;
+}
+
+.voice-choice-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice-choice-list li {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-subtle);
+  font-weight: 600;
+}
+
+.voice-status {
+  min-height: 1.5rem;
+  margin: 0;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.voice-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.voice-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 6.25rem;
+  padding: 1rem 0.75rem;
+  border: 1px solid var(--color-control);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+.voice-action:hover {
+  border-color: var(--color-accent);
+  background: var(--color-subtle);
+}
+
+.voice-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.voice-action-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+.voice-action-primary:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+
+.voice-action-listening {
+  border-color: var(--color-fail);
+  background: var(--color-fail);
+  animation: voice-pulse 1.4s ease-out infinite;
+}
+
+.voice-secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.voice-complete-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.voice-complete-icon {
+  color: var(--color-accent);
+}
+
+/* Document checklist */
+
+.checklist-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.checklist-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  border-inline-start: 4px solid var(--color-accent);
+}
+
+.checklist-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.checklist-summary-head .section-title {
+  margin: 0;
+}
+
+.checklist-percent {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.progress-track {
+  width: 100%;
+  height: 0.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-subtle);
+  overflow: hidden;
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition: inline-size 0.2s ease;
+}
+
+.checklist-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.checklist-download-status {
+  min-height: 1.4rem;
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.checklist-print-hint {
+  margin: 0;
+}
+
+.checklist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checklist-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.875rem 1rem;
+}
+
+.checklist-item-done {
+  border-color: var(--color-pass);
+  background: #f4f9f6;
+}
+
+.checklist-item-main {
+  flex: 1 1 16rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.checklist-mark {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--color-control);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-pass);
+}
+
+.checklist-mark-done {
+  border-color: var(--color-pass);
+  background: #e6f0ea;
+}
+
+.checklist-doc-name {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  line-height: 1.3;
+}
+
+.checklist-needed-for {
+  font-size: 0.9375rem;
+}
+
+.checklist-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 48px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--color-control);
+  border-radius: 6px;
+  background: var(--color-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.checklist-toggle:hover {
+  border-color: var(--color-accent);
+  background: var(--color-subtle);
+}
+
+.checklist-checkbox {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+/* Share sheet */
+
+.share-summary {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  max-height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-subtle);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.share-status {
+  min-height: 1.4rem;
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.qr-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.qr-frame {
+  width: min(232px, 100%);
+  aspect-ratio: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.qr-frame svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qr-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9375rem;
+}
+
+/* Print / Save as PDF */
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11pt;
+  }
+
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .no-print,
+  .voice-mic-wrap,
+  .dialog-backdrop,
+  button {
+    display: none !important;
+  }
+
+  .site-main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-summary {
+    color: #000000;
+  }
+
+  .print-summary h1 {
+    margin: 0 0 4pt;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 20pt;
+    line-height: 1.2;
+  }
+
+  .print-summary h2 {
+    margin: 14pt 0 4pt;
+    padding-block-end: 2pt;
+    border-block-end: 1px solid #000000;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13pt;
+    line-height: 1.25;
+  }
+
+  .print-summary p {
+    margin: 4pt 0;
+  }
+
+  .print-summary ul {
+    margin: 4pt 0;
+    padding-inline-start: 16pt;
+    list-style: disc;
+  }
+
+  .print-summary li {
+    margin-block-end: 3pt;
+  }
+
+  .print-summary a {
+    color: #000000;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+
+  .print-disclaimer {
+    padding: 6pt;
+    border: 1px solid #000000;
+    font-weight: 600;
+  }
+
+  .print-check {
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .card {
+    border-color: #000000 !important;
+    background: #ffffff !important;
+  }
+}

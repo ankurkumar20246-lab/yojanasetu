@@ -2,14 +2,12 @@ import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { containsSensitiveIdentifier } from "../lib/privacy";
 import {
-  ApiValidationError,
   FEEDBACK_ISSUE_TYPES,
   generateClientReportId,
-  submitFeedback,
-  type FeedbackCreateRequest,
   type FeedbackIssueType,
 } from "../services/api";
-import { enqueueFeedback } from "../services/feedbackQueue";
+import { submitOrQueueFeedback } from "../services/sync";
+import { useSyncStatus } from "../state/SyncContext";
 import { Dialog } from "./Dialog";
 
 const DESCRIPTION_MAX = 1000;
@@ -31,8 +29,8 @@ const ERROR_KEYS: Readonly<Record<FeedbackError, string>> = {
 
 /**
  * "Is this wrong?" report form. Posts to the optional feedback endpoint with a
- * client-generated id so retries are idempotent. When the endpoint cannot be
- * reached, the report is queued in localStorage for later and the user is told.
+ * client-generated id so retries are idempotent. When offline or unreachable,
+ * the report is queued in encrypted Dexie storage and replayed later.
  */
 export function FeedbackDialog({
   schemeId,
@@ -41,6 +39,7 @@ export function FeedbackDialog({
   onSubmitted,
 }: FeedbackDialogProps) {
   const { t } = useTranslation();
+  const { refreshPending } = useSyncStatus();
   const issueId = useId();
   const descriptionId = useId();
   const counterId = useId();
@@ -65,25 +64,21 @@ export function FeedbackDialog({
     setError(null);
     setSubmitting(true);
 
-    const payload: FeedbackCreateRequest = {
-      client_report_id: clientReportId,
-      scheme_id: schemeId,
-      issue_type: issueType,
-      description: trimmed,
-      language,
-    };
-
     try {
-      await submitFeedback(payload);
-      onSubmitted("success");
-    } catch (caught) {
-      if (caught instanceof ApiValidationError) {
-        setError("failed");
-        setSubmitting(false);
-        return;
+      const outcome = await submitOrQueueFeedback({
+        client_report_id: clientReportId,
+        scheme_id: schemeId,
+        issue_type: issueType,
+        description: trimmed,
+        language,
+      });
+      if (outcome === "queued") {
+        await refreshPending();
       }
-      enqueueFeedback({ ...payload, client_report_id: clientReportId, queued_at: new Date().toISOString() });
-      onSubmitted("queued");
+      onSubmitted(outcome);
+    } catch {
+      setError("failed");
+      setSubmitting(false);
     }
   }
 
