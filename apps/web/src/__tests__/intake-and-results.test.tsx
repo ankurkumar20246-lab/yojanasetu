@@ -98,10 +98,10 @@ describe("Conversational intake and deterministic results", () => {
     expect(currentLocation()).toBe("/results");
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // Summary: one active scheme and its estimated benefit.
-    expect(screen.getByText(en.results.summaryActive.replace("{{count}}", "1"))).toBeInTheDocument();
+    // Summary: three active schemes and their estimated benefit.
+    expect(screen.getByText(en.results.summaryActive.replace("{{count}}", "3"))).toBeInTheDocument();
     expect(
-      screen.getByText(en.results.activeBreakdown.replace("{{eligible}}", "1").replace("{{likely}}", "0")),
+      screen.getByText(en.results.activeBreakdown.replace("{{eligible}}", "3").replace("{{likely}}", "0")),
     ).toBeInTheDocument();
     expect(screen.getByText(formatINR(6000, "en"))).toBeInTheDocument();
 
@@ -114,10 +114,10 @@ describe("Conversational intake and deterministic results", () => {
       .getAllByRole("heading", { level: 2 })
       .map((heading) => heading.textContent?.trim());
     const groupOrder = [
-      `${en.results.groupEligible} (1)`,
+      `${en.results.groupEligible} (3)`,
       `${en.results.groupLikely} (0)`,
-      `${en.results.groupNeedMore} (2)`,
-      `${en.results.groupNotEligible} (2)`,
+      `${en.results.groupNeedMore} (4)`,
+      `${en.results.groupNotEligible} (13)`,
     ];
     const filteredGroupHeadings = groupHeadings.filter((text): text is string =>
       groupOrder.includes(text ?? ""),

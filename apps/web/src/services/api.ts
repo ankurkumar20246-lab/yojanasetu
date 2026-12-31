@@ -43,6 +43,27 @@ export class ApiConflictError extends Error {
   }
 }
 
+/** HTTP 401 from the token-guarded admin endpoints. */
+export class ApiAuthError extends Error {
+  readonly status = 401;
+
+  constructor(message = "Admin token required") {
+    super(message);
+    this.name = "ApiAuthError";
+  }
+}
+
+/** HTTP 404 for a missing scheme, submission, version, or change task. */
+export class ApiNotFoundError extends Error {
+  readonly status: number;
+
+  constructor(message = "Not found", status = 404) {
+    super(message);
+    this.name = "ApiNotFoundError";
+    this.status = status;
+  }
+}
+
 export interface IntakeQuestionOption {
   readonly value: string;
   readonly label: string;
@@ -140,7 +161,7 @@ async function readValidationMessage(response: Response): Promise<string> {
   return "The request was not accepted.";
 }
 
-async function requestJson<T>(
+export async function requestJson<T>(
   path: string,
   init: RequestInit,
   timeoutMs: number = REQUEST_TIMEOUT_MS,
@@ -169,6 +190,12 @@ async function requestJson<T>(
   }
   if (response.status === 409) {
     throw new ApiConflictError();
+  }
+  if (response.status === 401) {
+    throw new ApiAuthError(await readValidationMessage(response));
+  }
+  if (response.status === 404) {
+    throw new ApiNotFoundError(await readValidationMessage(response));
   }
   if (!response.ok) {
     throw new ApiUnavailableError(`The optional service returned ${response.status}.`);
@@ -265,6 +292,37 @@ export async function synthesizeSpeech(payload: TtsRequest): Promise<TtsResponse
 /** Optional BHASHINI-mode adapter: POST /api/v1/voice/asr. */
 export async function recognizeSpeech(payload: AsrRequest): Promise<AsrResponse> {
   const result = await requestJson<AsrResponse>("/api/v1/voice/asr", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return result.data;
+}
+
+export interface QARequest {
+  readonly question: string;
+  readonly lang: string;
+  readonly scheme_slug?: string;
+}
+
+export interface QACitation {
+  readonly scheme_id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly section: string;
+  readonly source_url: string;
+  readonly excerpt: string;
+}
+
+export interface QAResponse {
+  readonly answer: string;
+  readonly grounded: boolean;
+  readonly citations: readonly QACitation[];
+  readonly disclaimer: string;
+}
+
+/** POST /api/v1/qa — strictly grounded Q&A over loaded scheme records. */
+export async function askQuestion(payload: QARequest): Promise<QAResponse> {
+  const result = await requestJson<QAResponse>("/api/v1/qa", {
     method: "POST",
     body: JSON.stringify(payload),
   });

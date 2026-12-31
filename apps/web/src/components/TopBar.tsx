@@ -77,6 +77,9 @@ export function TopBar() {
             <Link to="/reminders" className="topbar-nav-link">
               {t("topbar.remindersLink")}
             </Link>
+            <Link to="/ask" className="topbar-nav-link">
+              {t("topbar.askLink")}
+            </Link>
           </nav>
         </div>
 

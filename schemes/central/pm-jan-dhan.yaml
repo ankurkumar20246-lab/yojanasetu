@@ -1,0 +1,135 @@
+id: pm-jan-dhan
+slug: pm-jan-dhan
+version: 1.0.0
+level: central
+state: ALL
+category: financial_inclusion
+title:
+  en: "Pradhan Mantri Jan-Dhan Yojana (PMJDY)"
+  hi: "प्रधानमंत्री जन-धन योजना (पीएमजेडीवाई)"
+summary:
+  en: "Universal access to a basic savings bank account with RuPay card, accident insurance cover, and overdraft facility as notified by the official scheme, especially for people who do not yet have a bank account."
+  hi: "रुपे कार्ड, दुर्घटना बीमा कवर और आधिकारिक योजना द्वारा अधिसूचित ओवरड्राफ्ट सुविधा के साथ बुनियादी बचत बैंक खाते तक सार्वभौमिक पहुँच, विशेष रूप से उन लोगों के लिए जिनके पास अभी बैंक खाता नहीं है।"
+benefit_summary:
+  en: "A zero-balance basic savings account with a RuPay card and the insurance and overdraft benefits notified by the official scheme. Insurance and overdraft amounts are subject to the official conditions and are not estimated here."
+  hi: "रुपे कार्ड के साथ शून्य-शेष बुनियादी बचत खाता और आधिकारिक योजना द्वारा अधिसूचित बीमा तथा ओवरड्राफ्ट लाभ। बीमा और ओवरड्राफ्ट राशि आधिकारिक शर्तों के अधीन है और यहाँ अनुमानित नहीं की गई है।"
+who_is_it_for:
+  en: "Residents aged 10 or older who do not already have a bank account and want to open a basic savings account under the scheme. This draft checks age, state, residence type, and unbanked status; guardian requirements for minors and KYC must be confirmed at the bank."
+  hi: "10 वर्ष या अधिक आयु के निवासी जिनके पास पहले से बैंक खाता नहीं है और जो योजना के अंतर्गत बुनियादी बचत खाता खोलना चाहते हैं। यह प्रारूप आयु, राज्य, निवास प्रकार और बैंक-रहित स्थिति जाँचता है; नाबालिगों के लिए अभिभावक आवश्यकताएँ और केवाईसी बैंक में पुष्टि करनी होगी।"
+estimated_annual_benefit_inr: null
+benefit_type: insurance
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - ">=": [{ "var": "age" }, 10]
+    - "!=": [{ "var": "state" }, ""]
+    - "==": [{ "var": "has_bank_account" }, false]
+    - "in": [{ "var": "area_type" }, ["rural", "urban"]]
+rule_clauses:
+  - id: age_min_10
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 10]
+    pass_reason_en: "Applicant is 10 years of age or older."
+    fail_reason_en: "Applicant is under 10 years of age."
+    pass_reason_hi: "आवेदक की आयु 10 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 10 वर्ष से कम है।"
+  - id: state_recorded
+    field: state
+    condition:
+      "!=": [{ "var": "state" }, ""]
+    pass_reason_en: "Applicant's state is recorded."
+    fail_reason_en: "Applicant's state is not recorded."
+    pass_reason_hi: "आवेदक का राज्य दर्ज है।"
+    fail_reason_hi: "आवेदक का राज्य दर्ज नहीं है।"
+  - id: unbanked_status
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, false]
+    pass_reason_en: "Applicant does not already have a bank account, matching the scheme's target group."
+    fail_reason_en: "Applicant already has a bank account, so a new Jan-Dhan account opening is not indicated."
+    pass_reason_hi: "आवेदक के पास पहले से बैंक खाता नहीं है, जो योजना के लक्ष्य समूह से मेल खाता है।"
+    fail_reason_hi: "आवेदक के पास पहले से बैंक खाता है, इसलिए नया जन-धन खाता खोलना संकेतित नहीं है।"
+  - id: area_type_known
+    field: area_type
+    condition:
+      "in": [{ "var": "area_type" }, ["rural", "urban"]]
+    pass_reason_en: "Residence area type is recorded as rural or urban."
+    fail_reason_en: "Residence area type is not recorded as rural or urban."
+    pass_reason_hi: "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज है।"
+    fail_reason_hi: "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज नहीं है।"
+required_documents:
+  - id: identity_proof
+    name_en: "Identity proof accepted by the bank under official KYC norms"
+    name_hi: "आधिकारिक केवाईसी मानदंडों के अनुसार बैंक द्वारा स्वीकृत पहचान प्रमाण"
+    mandatory: true
+    note: "Submit KYC documents only at the bank or official banking channel. Do not upload identity numbers to YojanaSetu."
+  - id: address_proof
+    name_en: "Address proof as accepted by the bank"
+    name_hi: "बैंक द्वारा स्वीकृत पता प्रमाण"
+    mandatory: true
+    note: null
+  - id: passport_photo
+    name_en: "Passport-size photograph, where requested by the bank"
+    name_hi: "पासपोर्ट आकार की फ़ोटो, जहाँ बैंक द्वारा माँगी जाए"
+    mandatory: false
+    note: "Small accounts may follow simplified KYC rules as stated by the bank."
+application_steps:
+  online:
+    - "Open the official PMJDY portal at https://pmjdy.gov.in/ and use only the links shown there to find the account-opening process."
+    - "Use official bank or JanSamarth links named there where available, and keep the application reference."
+    - "YojanaSetu does not open accounts; verify your account and RuPay card status only with the bank."
+  offline:
+    - "Visit the nearest bank branch or the Bank Mitra named in the official guidelines with the KYC documents and ask for a written acknowledgement."
+    - "Confirm all account, RuPay card, and overdraft terms from the bank before operating the account."
+official_url: "https://pmjdy.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; account opening is ongoing. Check with the bank or official portal for current processes."
+source_url: "https://pmjdy.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to open a bank account. Jan-Dhan accounts are opened only at a bank branch, a verified Bank Mitra, or the official banking channel. Never hand your RuPay card, PIN, or passbook to an agent."
+test_cases:
+  - name: "Unbanked adult in a recorded state is eligible"
+    profile:
+      age: 30
+      state: UP
+      has_bank_account: false
+      area_type: rural
+    expected_status: ELIGIBLE
+  - name: "Exact age boundary of 10 passes"
+    profile:
+      age: 10
+      state: UP
+      has_bank_account: false
+      area_type: urban
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 30
+      state: UP
+      area_type: rural
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing age returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      has_bank_account: false
+      area_type: rural
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["age"]
+  - name: "Applicant aged 9 is not eligible"
+    profile:
+      age: 9
+      state: UP
+      has_bank_account: false
+      area_type: rural
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant who already has a bank account is not eligible for a new Jan-Dhan account"
+    profile:
+      age: 30
+      state: UP
+      has_bank_account: true
+      area_type: rural
+    expected_status: NOT_ELIGIBLE

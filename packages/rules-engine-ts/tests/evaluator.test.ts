@@ -16,11 +16,26 @@ import type {
 import { loadSchemeFixtures } from "./fixtures.js";
 
 const EXPECTED_IDS = [
+  "e-shram-pmsym",
+  "nsap-indira-gandhi-widow",
+  "pm-fasal-bima",
+  "pm-jan-dhan",
   "pm-jay",
   "pm-kisan",
+  "pm-mudra",
+  "pm-svanidhi",
+  "pm-ujjwala",
+  "pmay-gramin",
+  "up-cm-abhyudaya",
+  "up-divyangjan-pension",
   "up-kanya-sumangala",
+  "up-kisan-uday",
+  "up-matritva-shishu-balika",
   "up-post-matric-scholarship",
+  "up-pre-matric-scholarship",
+  "up-vishwakarma-shram-samman",
   "up-vriddhavastha-pension",
+  "up-widow-pension",
 ];
 
 const RESULT_KEYS = [
@@ -84,7 +99,7 @@ function scheme(
 const fixtures = loadSchemeFixtures();
 
 describe("seeded scheme YAML evaluation", () => {
-  it("loads five schemes and at least 25 embedded QA cases", () => {
+  it("loads twenty schemes and at least 100 embedded QA cases", () => {
     expect(fixtures.map((fixture) => fixture.scheme.id).sort()).toEqual(EXPECTED_IDS);
     for (const fixture of fixtures) {
       expect(fixture.testCases.length).toBeGreaterThanOrEqual(5);
@@ -94,7 +109,7 @@ describe("seeded scheme YAML evaluation", () => {
       (total, fixture) => total + fixture.testCases.length,
       0,
     );
-    expect(totalCases).toBeGreaterThanOrEqual(25);
+    expect(totalCases).toBeGreaterThanOrEqual(100);
   });
 
   for (const fixture of fixtures) {

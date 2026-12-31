@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
+import { AdminPage } from "./pages/AdminPage";
+import { AskPage } from "./pages/AskPage";
 import { ChecklistPage } from "./pages/ChecklistPage";
 import { FamilyPage } from "./pages/FamilyPage";
 import { HelpPage } from "./pages/HelpPage";
@@ -33,6 +35,8 @@ export function AppRoutes() {
         <Route path="/family" element={<FamilyPage />} />
         <Route path="/help" element={<HelpPage />} />
         <Route path="/reminders" element={<RemindersPage />} />
+        <Route path="/ask" element={<AskPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/schemes/:slug" element={<SchemeDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

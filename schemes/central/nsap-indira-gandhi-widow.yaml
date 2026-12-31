@@ -1,0 +1,188 @@
+id: nsap-indira-gandhi-widow
+slug: nsap-indira-gandhi-widow
+version: 1.0.0
+level: central
+state: ALL
+category: women
+title:
+  en: "Indira Gandhi National Widow Pension Scheme (IGNWPS)"
+  hi: "इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना (आईजीएनडब्ल्यूपीएस)"
+summary:
+  en: "Social-security pension under the National Social Assistance Programme for widows in the official age band from households below the poverty line, with state governments often adding a top-up."
+  hi: "राष्ट्रीय सामाजिक सहायता कार्यक्रम के अंतर्गत आधिकारिक आयु-सीमा की विधवाओं के लिए सामाजिक सुरक्षा पेंशन, गरीबी रेखा से नीचे के परिवारों के लिए, जिसमें राज्य सरकारें अक्सर अतिरिक्त राशि जोड़ती हैं।"
+benefit_summary:
+  en: "Central assistance is credited to the beneficiary's bank account and many states add a top-up, so the total monthly amount varies by state. No single annual amount is estimated here; confirm the current central and state amounts through the official portal."
+  hi: "केंद्रीय सहायता लाभार्थी के बैंक खाते में जमा होती है और कई राज्य अतिरिक्त राशि जोड़ते हैं, इसलिए कुल मासिक राशि राज्य के अनुसार बदलती है। यहाँ कोई एकल वार्षिक राशि अनुमानित नहीं की गई है; वर्तमान केंद्रीय और राज्य राशि आधिकारिक पोर्टल से पुष्टि करें।"
+who_is_it_for:
+  en: "Widowed women aged 40 to 79 from households below the poverty line, holding an eligible ration card. This draft uses the AAY, PHH, or BPL ration card as the poverty proxy; the final beneficiary list is maintained by the official authority."
+  hi: "गरीबी रेखा से नीचे के परिवारों की 40 से 79 वर्ष आयु की विधवा महिलाएँ, जिनके पास पात्र राशन कार्ड है। यह प्रारूप एएवाई, पीएचएच या बीपीएल राशन कार्ड को गरीबी प्रॉक्सी के रूप में उपयोग करता है; अंतिम लाभार्थी सूची आधिकारिक प्राधिकरण द्वारा रखी जाती है।"
+estimated_annual_benefit_inr: null
+benefit_type: pension
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "gender" }, "female"]
+    - "==": [{ "var": "marital_status" }, "widowed"]
+    - ">=": [{ "var": "age" }, 40]
+    - "<=": [{ "var": "age" }, 79]
+    - "in": [{ "var": "ration_card_type" }, ["AAY", "PHH", "BPL"]]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: female_applicant
+    field: gender
+    condition:
+      "==": [{ "var": "gender" }, "female"]
+    pass_reason_en: "Applicant is recorded as female, which the widow pension requires."
+    fail_reason_en: "Applicant is not recorded as female, so the widow pension rule is not met."
+    pass_reason_hi: "आवेदक महिला दर्ज है, जिसकी आवश्यकता विधवा पेंशन रखती है।"
+    fail_reason_hi: "आवेदक महिला दर्ज नहीं है, इसलिए विधवा पेंशन नियम पूरा नहीं होता।"
+  - id: widowed_marital_status
+    field: marital_status
+    condition:
+      "==": [{ "var": "marital_status" }, "widowed"]
+    pass_reason_en: "Applicant's marital status is recorded as widowed."
+    fail_reason_en: "Applicant's marital status is not recorded as widowed."
+    pass_reason_hi: "आवेदक की वैवाहिक स्थिति विधवा दर्ज है।"
+    fail_reason_hi: "आवेदक की वैवाहिक स्थिति विधवा दर्ज नहीं है।"
+  - id: age_min_40
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 40]
+    pass_reason_en: "Applicant is 40 years of age or older."
+    fail_reason_en: "Applicant is under 40 years of age."
+    pass_reason_hi: "आवेदक की आयु 40 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 40 वर्ष से कम है।"
+  - id: age_max_79
+    field: age
+    condition:
+      "<=": [{ "var": "age" }, 79]
+    pass_reason_en: "Applicant is 79 years of age or younger, within the official age band."
+    fail_reason_en: "Applicant is older than 79 years, outside the official age band."
+    pass_reason_hi: "आवेदक की आयु 79 वर्ष या उससे कम है, जो आधिकारिक आयु-सीमा के भीतर है।"
+    fail_reason_hi: "आवेदक की आयु 79 वर्ष से अधिक है, जो आधिकारिक आयु-सीमा से बाहर है।"
+  - id: eligible_ration_card
+    field: ration_card_type
+    condition:
+      "in": [{ "var": "ration_card_type" }, ["AAY", "PHH", "BPL"]]
+    pass_reason_en: "Ration card is recorded as AAY, PHH, or BPL, matching the draft poverty proxy."
+    fail_reason_en: "Ration card is not recorded as AAY, PHH, or BPL under the draft poverty proxy."
+    pass_reason_hi: "राशन कार्ड एएवाई, पीएचएच या बीपीएल दर्ज है, जो प्रारूपिक गरीबी प्रॉक्सी से मेल खाता है।"
+    fail_reason_hi: "राशन कार्ड प्रारूपिक गरीबी प्रॉक्सी के अनुसार एएवाई, पीएचएच या बीपीएल दर्ज नहीं है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for pension credit."
+    fail_reason_en: "Applicant does not have a bank account for pension credit."
+    pass_reason_hi: "पेंशन जमा करने के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "पेंशन जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: widow_status_proof
+    name_en: "Proof of widow status as specified by the official authority"
+    name_hi: "आधिकारिक प्राधिकरण द्वारा निर्दिष्ट विधवा स्थिति का प्रमाण"
+    mandatory: true
+    note: "The issuing authority may verify it independently. Do not upload identity numbers to YojanaSetu."
+  - id: age_proof
+    name_en: "Age proof such as voter card, ration card, or birth record"
+    name_hi: "आयु प्रमाण, जैसे मतदाता कार्ड, राशन कार्ड या जन्म अभिलेख"
+    mandatory: true
+    note: null
+  - id: ration_card
+    name_en: "Ration card or official family eligibility record"
+    name_hi: "राशन कार्ड या आधिकारिक परिवार पात्रता अभिलेख"
+    mandatory: true
+    note: null
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official National Social Assistance Programme portal at https://nsap.nic.in/ and use only the links shown there."
+    - "Use the application or status link on the official portal; many states also accept applications through their own social welfare portal."
+    - "YojanaSetu does not submit applications; check sanction and payment status only on the official portal or state portal."
+  offline:
+    - "Apply through the Gram Panchayat or the local block or municipal social welfare office as instructed on the official portal."
+    - "Ask for a written receipt and confirm that the bank account is in the beneficiary's own name."
+official_url: "https://nsap.nic.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal or state social welfare office for current application and verification dates."
+source_url: "https://nsap.nic.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or continue a widow pension. Pension payments are credited only to the beneficiary's own bank account. Verify any door-to-door verification visit through the local office before sharing documents."
+test_cases:
+  - name: "Widow aged 50 with BPL card and bank account is eligible"
+    profile:
+      age: 50
+      gender: female
+      marital_status: widowed
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact lower age boundary of 40 and AAY card pass"
+    profile:
+      age: 40
+      gender: female
+      marital_status: widowed
+      ration_card_type: AAY
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact upper age boundary of 79 and PHH card pass"
+    profile:
+      age: 79
+      gender: female
+      marital_status: widowed
+      ration_card_type: PHH
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 55
+      gender: female
+      marital_status: widowed
+      ration_card_type: BPL
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing marital status returns NEED_MORE_INFO"
+    profile:
+      age: 55
+      gender: female
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["marital_status"]
+  - name: "Applicant aged 39 is not eligible"
+    profile:
+      age: 39
+      gender: female
+      marital_status: widowed
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant aged 80 is not eligible"
+    profile:
+      age: 80
+      gender: female
+      marital_status: widowed
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Male applicant is not eligible"
+    profile:
+      age: 55
+      gender: male
+      marital_status: widowed
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "APL ration card is not eligible under the draft proxy"
+    profile:
+      age: 55
+      gender: female
+      marital_status: widowed
+      ration_card_type: APL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

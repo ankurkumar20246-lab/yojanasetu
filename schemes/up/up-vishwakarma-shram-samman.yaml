@@ -1,0 +1,163 @@
+id: up-vishwakarma-shram-samman
+slug: up-vishwakarma-shram-samman
+version: 1.0.0
+level: state
+state: UP
+category: small_business
+title:
+  en: "Uttar Pradesh Vishwakarma Shram Samman Yojana"
+  hi: "उत्तर प्रदेश विश्वकर्मा श्रम सम्मान योजना"
+summary:
+  en: "Skill and enterprise support for traditional artisans and craftspeople in Uttar Pradesh, including toolkit or grant assistance and loan linkage as notified by the official guidelines."
+  hi: "उत्तर प्रदेश के पारंपरिक कारीगरों और शिल्पकारों के लिए कौशल और उद्यम सहायता, जिसमें आधिकारिक दिशानिर्देशों के अनुसार टूलकिट या अनुदान सहायता और ऋण संपर्क शामिल है।"
+benefit_summary:
+  en: "Toolkit or grant assistance and loan linkage are notified in the official guidelines and depend on the artisan category and application. No fixed annual amount is estimated here; check the official portal for the current package."
+  hi: "टूलकिट या अनुदान सहायता और ऋण संपर्क आधिकारिक दिशानिर्देशों में अधिसूचित हैं और कारीगर श्रेणी तथा आवेदन पर निर्भर करते हैं। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; वर्तमान पैकेज के लिए आधिकारिक पोर्टल देखें।"
+who_is_it_for:
+  en: "Traditional artisans and craftspeople aged 18 or older residing in Uttar Pradesh whose occupation is small business, self-employment, or unorganised work and whose family income is within the draft ceiling of INR 2,00,000. Artisan trade and training criteria must be verified on the official portal."
+  hi: "उत्तर प्रदेश के 18 वर्ष या अधिक आयु के पारंपरिक कारीगर और शिल्पकार, जिनका व्यवसाय लघु व्यवसाय, स्वरोजगार या असंगठित कार्य है और जिनके परिवार की आय प्रारूपिक सीमा ₹2,00,000 के भीतर है। कारीगर व्यवसाय और प्रशिक्षण मानदंड आधिकारिक पोर्टल पर सत्यापित करने होंगे।"
+estimated_annual_benefit_inr: null
+benefit_type: subsidy
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - ">=": [{ "var": "age" }, 18]
+    - "in": [{ "var": "occupation" }, ["small_business", "self_employed", "unorganised_worker"]]
+    - "<=": [{ "var": "annual_income_inr" }, 200000]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Applicant's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Applicant's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: artisan_occupation_proxy
+    field: occupation
+    condition:
+      "in": [{ "var": "occupation" }, ["small_business", "self_employed", "unorganised_worker"]]
+    pass_reason_en: "Occupation is recorded as small business, self-employed, or unorganised worker, matching the draft artisan proxy."
+    fail_reason_en: "Occupation is not recorded as small business, self-employed, or unorganised worker under the draft artisan proxy."
+    pass_reason_hi: "व्यवसाय लघु व्यवसाय, स्वरोजगार या असंगठित कामगार दर्ज है, जो प्रारूपिक कारीगर प्रॉक्सी से मेल खाता है।"
+    fail_reason_hi: "व्यवसाय प्रारूपिक कारीगर प्रॉक्सी के अनुसार लघु व्यवसाय, स्वरोजगार या असंगठित कामगार दर्ज नहीं है।"
+  - id: income_within_draft_ceiling
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 200000]
+    pass_reason_en: "Annual household income is INR 2,00,000 or less, within the draft ceiling."
+    fail_reason_en: "Annual household income is above the draft ceiling of INR 2,00,000."
+    pass_reason_hi: "वार्षिक पारिवारिक आय ₹2,00,000 या उससे कम है, जो प्रारूपिक सीमा के भीतर है।"
+    fail_reason_hi: "वार्षिक पारिवारिक आय प्रारूपिक सीमा ₹2,00,000 से अधिक है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for grant or loan credit."
+    fail_reason_en: "Applicant does not have a bank account for grant or loan credit."
+    pass_reason_hi: "अनुदान या ऋण जमा के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "अनुदान या ऋण जमा के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: artisan_proof
+    name_en: "Artisan trade or skill proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट कारीगर व्यवसाय या कौशल प्रमाण"
+    mandatory: true
+    note: "The official portal or district industries office confirms the trade. Do not upload identity numbers to YojanaSetu."
+  - id: income_certificate
+    name_en: "Income certificate issued by the competent authority"
+    name_hi: "सक्षम प्राधिकारी द्वारा जारी आय प्रमाण पत्र"
+    mandatory: true
+    note: null
+  - id: residence_proof
+    name_en: "Proof of residence in Uttar Pradesh"
+    name_hi: "उत्तर प्रदेश में निवास का प्रमाण"
+    mandatory: true
+    note: null
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh government portal at https://up.gov.in/ and navigate only to the Vishwakarma Shram Samman scheme page or service link shown there."
+    - "Submit the application through the official link and keep the acknowledgement or registration number."
+    - "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Contact the district industries centre or the office named in the official guidelines for application help."
+    - "Ask for a written receipt and confirm the bank details entered by the official office are correct."
+official_url: "https://up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current application or verification dates."
+source_url: "https://up.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for artisan assistance. Apply only through the official portal or district industries office you have independently verified. Confirm every fee, training, or toolkit claim through the official office before paying anything."
+test_cases:
+  - name: "UP artisan with small business and income within the ceiling is eligible"
+    profile:
+      state: UP
+      age: 35
+      occupation: small_business
+      annual_income_inr: 120000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact boundaries of age 18 and income 200000 pass"
+    profile:
+      state: UP
+      age: 18
+      occupation: unorganised_worker
+      annual_income_inr: 200000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      state: UP
+      age: 35
+      occupation: self_employed
+      annual_income_inr: 100000
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing income returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      age: 35
+      occupation: small_business
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["annual_income_inr"]
+  - name: "Salaried applicant is not eligible"
+    profile:
+      state: UP
+      age: 35
+      occupation: salaried
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant outside Uttar Pradesh is not eligible"
+    profile:
+      state: MH
+      age: 35
+      occupation: small_business
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft ceiling is not eligible"
+    profile:
+      state: UP
+      age: 35
+      occupation: small_business
+      annual_income_inr: 300000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

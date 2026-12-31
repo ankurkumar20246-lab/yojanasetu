@@ -34,11 +34,26 @@ from app.rules_engine.metrics import (  # noqa: E402
 
 SCHEMA_DIR = REPO_ROOT / "packages" / "rules-schema"
 EXPECTED_SCHEME_IDS = [
+    "e-shram-pmsym",
+    "nsap-indira-gandhi-widow",
+    "pm-fasal-bima",
+    "pm-jan-dhan",
     "pm-jay",
     "pm-kisan",
+    "pm-mudra",
+    "pm-svanidhi",
+    "pm-ujjwala",
+    "pmay-gramin",
+    "up-cm-abhyudaya",
+    "up-divyangjan-pension",
     "up-kanya-sumangala",
+    "up-kisan-uday",
+    "up-matritva-shishu-balika",
     "up-post-matric-scholarship",
+    "up-pre-matric-scholarship",
+    "up-vishwakarma-shram-samman",
     "up-vriddhavastha-pension",
+    "up-widow-pension",
 ]
 REFERENCE_DATE = date(2026, 12, 28)
 
@@ -99,7 +114,7 @@ def make_scheme(
     }
 
 
-def test_all_five_seed_schemes_validate_and_are_fresh() -> None:
+def test_all_twenty_schemes_validate_and_are_fresh() -> None:
     scheme_schema = load_schema("scheme.schema.json")
     profile_schema = load_schema("profile.schema.json")
     schemes = load_schemes()
@@ -122,7 +137,8 @@ def test_all_five_seed_schemes_validate_and_are_fresh() -> None:
             errors = validation_errors(profile_schema, test_case["profile"])
             assert errors == [], f"{scheme['id']} / {test_case['name']}: {errors}"
 
-    assert total_cases >= 25
+    assert len(schemes) == 20
+    assert total_cases >= 100
     assert stale_schemes(schemes, REFERENCE_DATE) == []
 
 
@@ -149,7 +165,7 @@ def test_every_seed_test_case_matches_expected_status_and_result_schema() -> Non
                 assert result["missing_fields"] == expected
             checked += 1
 
-    assert checked >= 25
+    assert checked >= 100
 
 
 def test_accuracy_metrics_are_perfect_across_all_seed_test_profiles() -> None:
@@ -157,7 +173,7 @@ def test_accuracy_metrics_are_perfect_across_all_seed_test_profiles() -> None:
     outcomes = collect_outcomes(schemes)
     report = compute_accuracy(outcomes)
 
-    assert report.total >= 25
+    assert report.total == 147
     assert report.exact_matches == report.total
     assert report.status_matches == report.total
     assert report.exact_match_accuracy == 1.0
@@ -170,7 +186,7 @@ def test_accuracy_metrics_are_perfect_across_all_seed_test_profiles() -> None:
         assert metric.recall == 1.0
 
     rendered = format_accuracy_report(report)
-    assert "Exact-match accuracy: 35/35 (100.00%)" in rendered
+    assert "Exact-match accuracy: 147/147 (100.00%)" in rendered
     assert "NEED_MORE_INFO" in rendered
 
 

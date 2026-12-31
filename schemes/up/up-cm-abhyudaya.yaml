@@ -1,0 +1,151 @@
+id: up-cm-abhyudaya
+slug: up-cm-abhyudaya
+version: 1.0.0
+level: state
+state: UP
+category: student
+title:
+  en: "Mukhyamantri Abhyudaya Yojana"
+  hi: "मुख्यमंत्री अभ्युदय योजना"
+summary:
+  en: "Free coaching and mentorship support for students in Uttar Pradesh preparing for competitive examinations, delivered through selected centres and online classes as notified officially."
+  hi: "उत्तर प्रदेश में प्रतियोगी परीक्षाओं की तैयारी कर रहे विद्यार्थियों के लिए निःशुल्क कोचिंग और मार्गदर्शन सहायता, जो आधिकारिक रूप से अधिसूचित चयनित केंद्रों और ऑनलाइन कक्षाओं के माध्यम से दी जाती है।"
+benefit_summary:
+  en: "Selected students receive free coaching, study material, and mentorship through the notified centres and online platforms. The benefit is in kind; no cash amount is estimated here."
+  hi: "चयनित विद्यार्थियों को अधिसूचित केंद्रों और ऑनलाइन प्लेटफ़ॉर्म के माध्यम से निःशुल्क कोचिंग, अध्ययन सामग्री और मार्गदर्शन मिलता है। लाभ वस्तु रूप में है; यहाँ कोई नकद राशि अनुमानित नहीं की गई है।"
+who_is_it_for:
+  en: "Students in Uttar Pradesh aged 15 to 35 who are currently enrolled in secondary, higher-secondary, diploma, undergraduate, or postgraduate study and preparing for competitive examinations. This draft checks only core profile fields; selection tests or centre capacity rules must be verified on the official portal."
+  hi: "उत्तर प्रदेश के 15 से 35 वर्ष आयु के विद्यार्थी, जो वर्तमान में माध्यमिक, उच्चतर माध्यमिक, डिप्लोमा, स्नातक या स्नातकोत्तर पढ़ाई में नामांकित हैं और प्रतियोगी परीक्षाओं की तैयारी कर रहे हैं। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; चयन परीक्षा या केंद्र क्षमता नियम आधिकारिक पोर्टल पर सत्यापित करने होंगे।"
+estimated_annual_benefit_inr: null
+benefit_type: in_kind
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - "==": [{ "var": "is_student" }, true]
+    - ">=": [{ "var": "age" }, 15]
+    - "<=": [{ "var": "age" }, 35]
+    - "in": [{ "var": "education_level" }, ["secondary", "higher_secondary", "diploma", "graduate", "postgraduate"]]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Student's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Student's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: currently_student
+    field: is_student
+    condition:
+      "==": [{ "var": "is_student" }, true]
+    pass_reason_en: "Applicant is recorded as a currently enrolled student."
+    fail_reason_en: "Applicant is not recorded as a currently enrolled student."
+    pass_reason_hi: "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज है।"
+    fail_reason_hi: "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज नहीं है।"
+  - id: age_min_15
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 15]
+    pass_reason_en: "Applicant is 15 years of age or older."
+    fail_reason_en: "Applicant is under 15 years of age."
+    pass_reason_hi: "आवेदक की आयु 15 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 15 वर्ष से कम है।"
+  - id: age_max_35
+    field: age
+    condition:
+      "<=": [{ "var": "age" }, 35]
+    pass_reason_en: "Applicant is 35 years of age or younger, within the draft eligibility band."
+    fail_reason_en: "Applicant is older than 35 years, outside the draft eligibility band."
+    pass_reason_hi: "आवेदक की आयु 35 वर्ष या उससे कम है, जो प्रारूपिक पात्रता सीमा के भीतर है।"
+    fail_reason_hi: "आवेदक की आयु 35 वर्ष से अधिक है, जो प्रारूपिक पात्रता सीमा से बाहर है।"
+  - id: eligible_education_level
+    field: education_level
+    condition:
+      "in": [{ "var": "education_level" }, ["secondary", "higher_secondary", "diploma", "graduate", "postgraduate"]]
+    pass_reason_en: "Education level is recorded as secondary or above, matching the draft competitive-exam preparation band."
+    fail_reason_en: "Education level is not recorded as secondary or above under the draft rule."
+    pass_reason_hi: "शिक्षा स्तर माध्यमिक या उससे ऊपर दर्ज है, जो प्रारूपिक प्रतियोगी परीक्षा तैयारी सीमा से मेल खाता है।"
+    fail_reason_hi: "शिक्षा स्तर प्रारूपिक नियम के अनुसार माध्यमिक या उससे ऊपर दर्ज नहीं है।"
+required_documents:
+  - id: student_id
+    name_en: "Student identity or enrolment proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट विद्यार्थी पहचान या नामांकन प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: previous_marksheet
+    name_en: "Mark sheet of the last qualifying examination"
+    name_hi: "पिछली उत्तीर्ण परीक्षा की अंकतालिका"
+    mandatory: false
+    note: "Requested for some streams or centres as stated in the official guidelines."
+  - id: residence_proof
+    name_en: "Proof of residence in Uttar Pradesh"
+    name_hi: "उत्तर प्रदेश में निवास का प्रमाण"
+    mandatory: true
+    note: null
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh government portal at https://up.gov.in/ and navigate only to the Abhyudaya Yojana page or the official Abhyudaya portal link shown there."
+    - "Register through the official link for the chosen coaching stream and keep the registration number or acknowledgement."
+    - "Check class schedule, centre allotment, and selection status only on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Contact the notified Abhyudaya centre or district administration office named in the official guidelines for registration help."
+    - "Ask for a written acknowledgement and confirm that no fee is demanded for coaching under the scheme."
+official_url: "https://up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current registration, selection, and class dates."
+source_url: "https://up.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers for free coaching registration. Abhyudaya coaching is notified as free; verify any fee demand or selection message through the official portal or district administration before paying or sharing documents."
+test_cases:
+  - name: "UP higher-secondary student aged 20 is eligible"
+    profile:
+      state: UP
+      is_student: true
+      age: 20
+      education_level: higher_secondary
+    expected_status: ELIGIBLE
+  - name: "Exact lower boundaries of age 15 and secondary level pass"
+    profile:
+      state: UP
+      is_student: true
+      age: 15
+      education_level: secondary
+    expected_status: ELIGIBLE
+  - name: "Exact upper age boundary of 35 and postgraduate level pass"
+    profile:
+      state: UP
+      is_student: true
+      age: 35
+      education_level: postgraduate
+    expected_status: ELIGIBLE
+  - name: "Missing student flag returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      age: 20
+      education_level: graduate
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["is_student"]
+  - name: "Applicant aged 36 is not eligible"
+    profile:
+      state: UP
+      is_student: true
+      age: 36
+      education_level: graduate
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant with no formal education level is not eligible"
+    profile:
+      state: UP
+      is_student: true
+      age: 20
+      education_level: none
+    expected_status: NOT_ELIGIBLE
+  - name: "Student outside Uttar Pradesh is not eligible"
+    profile:
+      state: MH
+      is_student: true
+      age: 20
+      education_level: graduate
+    expected_status: NOT_ELIGIBLE

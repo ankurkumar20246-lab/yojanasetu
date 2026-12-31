@@ -29,6 +29,13 @@ export interface ApplicationSteps {
   readonly offline: readonly string[];
 }
 
+export interface SchemeTestCase {
+  readonly name: string;
+  readonly profile: Readonly<Record<string, unknown>>;
+  readonly expected_status: string;
+  readonly expected_missing_fields?: readonly string[];
+}
+
 export interface Scheme {
   readonly id: string;
   readonly slug: string;
@@ -55,6 +62,7 @@ export interface Scheme {
   readonly owner: string;
   readonly needs_verification: boolean;
   readonly safety_note: string;
+  readonly test_cases: readonly SchemeTestCase[];
 }
 
 export interface LanguageEntry {

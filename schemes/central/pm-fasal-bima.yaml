@@ -1,0 +1,142 @@
+id: pm-fasal-bima
+slug: pm-fasal-bima
+version: 1.0.0
+level: central
+state: ALL
+category: farmer
+title:
+  en: "Pradhan Mantri Fasal Bima Yojana (PMFBY)"
+  hi: "प्रधानमंत्री फसल बीमा योजना (पीएमएफबीवाई)"
+summary:
+  en: "Crop insurance for notified crops against losses from non-preventable natural risks, with premium shares set by the official scheme and notifications."
+  hi: "अधिसूचित फसलों को गैर-रोकथाम योग्य प्राकृतिक जोखिमों से हुई हानि के विरुद्ध फसल बीमा, जिसमें प्रीमियम अंश आधिकारिक योजना और अधिसूचनाओं द्वारा तय होते हैं।"
+benefit_summary:
+  en: "Claim payouts depend on the notified sum insured, crop, area, and assessed loss. No fixed annual amount is estimated here; check the official portal and the current season notification."
+  hi: "दावा भुगतान अधिसूचित बीमित राशि, फसल, क्षेत्र और आकलित हानि पर निर्भर करता है। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; आधिकारिक पोर्टल और वर्तमान मौसम अधिसूचना देखें।"
+who_is_it_for:
+  en: "Farmers growing notified crops in notified areas who have a cultivable land holding and a bank account. This draft checks only core profile fields; loanee or non-loanee status, enrolment cut-off dates, and local crop notifications must be verified on the official portal."
+  hi: "अधिसूचित क्षेत्रों में अधिसूचित फसलें उगाने वाले किसान, जिनके पास कृषि योग्य भूमि और बैंक खाता है। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; ऋणी या गैर-ऋणी स्थिति, नामांकन की अंतिम तिथि और स्थानीय फसल अधिसूचनाएँ आधिकारिक पोर्टल पर सत्यापित करनी होंगी।"
+estimated_annual_benefit_inr: null
+benefit_type: insurance
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - ">=": [{ "var": "age" }, 18]
+    - "==": [{ "var": "occupation" }, "farmer"]
+    - ">": [{ "var": "land_holding_hectares" }, 0]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: occupation_farmer
+    field: occupation
+    condition:
+      "==": [{ "var": "occupation" }, "farmer"]
+    pass_reason_en: "Applicant's occupation is recorded as farmer."
+    fail_reason_en: "Applicant's occupation is not recorded as farmer."
+    pass_reason_hi: "आवेदक का व्यवसाय किसान दर्ज है।"
+    fail_reason_hi: "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+  - id: cultivable_land
+    field: land_holding_hectares
+    condition:
+      ">": [{ "var": "land_holding_hectares" }, 0]
+    pass_reason_en: "Applicant's recorded land holding is greater than zero hectares."
+    fail_reason_en: "Recorded land holding is zero hectares, so the applicant is not a landholding farmer."
+    pass_reason_hi: "आवेदक की दर्ज कृषि भूमि शून्य हेक्टेयर से अधिक है।"
+    fail_reason_hi: "दर्ज कृषि भूमि शून्य हेक्टेयर है, इसलिए आवेदक भूमिधारक किसान नहीं है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for claim settlement."
+    fail_reason_en: "Applicant does not have a bank account for claim settlement."
+    pass_reason_hi: "दावा निपटान के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "दावा निपटान के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: land_record
+    name_en: "Land ownership or cultivation record for the insured crop"
+    name_hi: "बीमित फसल के लिए भूमि स्वामित्व या कृषि अभिलेख"
+    mandatory: true
+    note: "Used by the official agency to confirm the notified crop and area. Do not upload identity or bank numbers to YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+  - id: sowing_certificate
+    name_en: "Sowing certificate or self-declaration as required by the official portal"
+    name_hi: "आधिकारिक पोर्टल के अनुसार बुवाई प्रमाण पत्र या स्व-घोषणा"
+    mandatory: false
+    note: "Required only in the circumstances stated in the current season notification."
+application_steps:
+  online:
+    - "Open the official PMFBY portal at https://pmfby.gov.in/ and use only the links shown there."
+    - "Enrol or check the crop insurance status through the official portal or the notified insurance company link, and keep the acknowledgement."
+    - "YojanaSetu does not enrol farmers or submit claims; report a loss through the channel named in the official notification."
+  offline:
+    - "Contact the local agriculture office, bank branch named in the notification, or notified insurance intermediary for enrolment help."
+    - "Ask for a written acknowledgement and confirm the crop, area, and bank details recorded."
+official_url: "https://pmfby.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; enrolment and claim cut-off dates are set by the current season notification."
+source_url: "https://pmfby.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to enrol in or claim crop insurance. Premiums and claims are handled only through the official portal, notified insurer, or government office you have independently verified."
+test_cases:
+  - name: "Farmer with land and a bank account is eligible"
+    profile:
+      age: 35
+      occupation: farmer
+      land_holding_hectares: 1.2
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact age boundary of 18 passes"
+    profile:
+      age: 18
+      occupation: farmer
+      land_holding_hectares: 0.1
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 40
+      occupation: farmer
+      land_holding_hectares: 1.0
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing land holding returns NEED_MORE_INFO"
+    profile:
+      age: 45
+      occupation: farmer
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["land_holding_hectares"]
+  - name: "Salaried applicant is not eligible"
+    profile:
+      age: 35
+      occupation: salaried
+      land_holding_hectares: 1.0
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Zero land holding is not eligible"
+    profile:
+      age: 35
+      occupation: farmer
+      land_holding_hectares: 0
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant under 18 is not eligible"
+    profile:
+      age: 17
+      occupation: farmer
+      land_holding_hectares: 1.0
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

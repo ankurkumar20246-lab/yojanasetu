@@ -103,4 +103,22 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
     expect(screen.getByText(en.whatIf.deltaHeading)).toBeInTheDocument();
     await expectNoSeriousA11yViolations();
   });
+
+  it("Ask page (grounded Q&A)", async () => {
+    const userEvent = (await import("@testing-library/user-event")).default;
+    const user = userEvent.setup();
+    renderApp({ route: "/ask" });
+    expect(screen.getByRole("heading", { level: 1, name: en.ask.title })).toBeInTheDocument();
+    await user.type(screen.getByLabelText(en.ask.questionLabel), "PM-KISAN income support");
+    await user.click(screen.getByRole("button", { name: en.ask.askButton }));
+    expect(await screen.findByRole("heading", { level: 2, name: en.ask.resultHeading })).toBeInTheDocument();
+    await expectNoSeriousA11yViolations();
+  });
+
+  it("Admin page (rule steward console)", async () => {
+    renderApp({ route: "/admin" });
+    expect(screen.getByRole("heading", { level: 1, name: en.admin.title })).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: en.admin.tabsLabel })).toBeInTheDocument();
+    await expectNoSeriousA11yViolations();
+  });
 });

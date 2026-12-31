@@ -7,8 +7,8 @@ import { containsSensitiveIdentifier, containsTwelveDigitSequence } from "../lib
 import { countAnsweredFields, sanitizeProfile } from "../lib/profileFields";
 
 describe("Data snapshot", () => {
-  it("bundles the five starter schemes with verification metadata", () => {
-    expect(schemes.length).toBe(5);
+  it("bundles all twenty Central and Uttar Pradesh schemes with verification metadata", () => {
+    expect(schemes.length).toBe(20);
     for (const scheme of schemes) {
       expect(scheme.needs_verification).toBe(true);
       expect(scheme.last_verified).toMatch(/^\d{4}-\d{2}-\d{2}$/);

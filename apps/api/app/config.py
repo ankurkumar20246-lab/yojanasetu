@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     llm_base_url: str = ""
     llm_model: str = ""
     sentry_dsn: str = ""
+    admin_api_token: str = "dev-admin-token"
+    admin_rules_dir: str = ""
 
     @field_validator("cors_origins", mode="before")
     @classmethod

@@ -1,0 +1,180 @@
+id: up-matritva-shishu-balika
+slug: up-matritva-shishu-balika
+version: 1.0.0
+level: state
+state: UP
+category: women
+title:
+  en: "Uttar Pradesh Matritva Shishu Balika Yojana"
+  hi: "उत्तर प्रदेश मातृत्व शिशु बालिका योजना"
+summary:
+  en: "Maternity and girl-child support for women in Uttar Pradesh, with stage-wise assistance and eligibility conditions as notified by the state government."
+  hi: "उत्तर प्रदेश की महिलाओं के लिए मातृत्व और बालिका सहायता, जिसमें राज्य सरकार द्वारा अधिसूचित चरण-वार सहायता और पात्रता शर्तें लागू होती हैं।"
+benefit_summary:
+  en: "Assistance is linked to notified maternity and girl-child milestones and is credited by direct benefit transfer. No fixed annual amount is estimated here; check the official portal or the current state order for verified amounts."
+  hi: "सहायता अधिसूचित मातृत्व और बालिका चरणों से जुड़ी है और प्रत्यक्ष लाभ अंतरण द्वारा जमा की जाती है। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; सत्यापित राशि के लिए आधिकारिक पोर्टल या वर्तमान राज्य आदेश देखें।"
+who_is_it_for:
+  en: "Women aged 18 to 49 residing in Uttar Pradesh with a bank account enabled for direct benefit transfer. This draft checks only core profile fields; pregnancy or delivery stage, birth order, and any other notified conditions must be verified on the official portal."
+  hi: "उत्तर प्रदेश की 18 से 49 वर्ष आयु की महिलाएँ, जिनका बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; गर्भावस्था या प्रसव चरण, संतान क्रम और अन्य अधिसूचित शर्तें आधिकारिक पोर्टल पर सत्यापित करनी होंगी।"
+estimated_annual_benefit_inr: null
+benefit_type: cash_dbt
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - "==": [{ "var": "gender" }, "female"]
+    - ">=": [{ "var": "age" }, 18]
+    - "<=": [{ "var": "age" }, 49]
+    - "==": [{ "var": "has_bank_account" }, true]
+    - "==": [{ "var": "is_dbt_enabled" }, true]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Applicant's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Applicant's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: female_applicant
+    field: gender
+    condition:
+      "==": [{ "var": "gender" }, "female"]
+    pass_reason_en: "Applicant is recorded as female, matching the scheme's woman beneficiary rule."
+    fail_reason_en: "Applicant is not recorded as female, so the scheme's woman beneficiary rule is not met."
+    pass_reason_hi: "आवेदक महिला दर्ज है, जो योजना के महिला लाभार्थी नियम से मेल खाती है।"
+    fail_reason_hi: "आवेदक महिला दर्ज नहीं है, इसलिए योजना का महिला लाभार्थी नियम पूरा नहीं होता।"
+  - id: age_min_18
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: age_max_49
+    field: age
+    condition:
+      "<=": [{ "var": "age" }, 49]
+    pass_reason_en: "Applicant is 49 years of age or younger, within the draft maternity age band."
+    fail_reason_en: "Applicant is older than 49 years, outside the draft maternity age band."
+    pass_reason_hi: "आवेदक की आयु 49 वर्ष या उससे कम है, जो प्रारूपिक मातृत्व आयु-सीमा के भीतर है।"
+    fail_reason_hi: "आवेदक की आयु 49 वर्ष से अधिक है, जो प्रारूपिक मातृत्व आयु-सीमा से बाहर है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for assistance credit."
+    fail_reason_en: "Applicant does not have a bank account for assistance credit."
+    pass_reason_hi: "सहायता जमा करने के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "सहायता जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+  - id: dbt_enabled
+    field: is_dbt_enabled
+    condition:
+      "==": [{ "var": "is_dbt_enabled" }, true]
+    pass_reason_en: "Applicant's bank account is enabled for direct benefit transfer."
+    fail_reason_en: "Applicant's bank account is not enabled for direct benefit transfer."
+    pass_reason_hi: "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।"
+    fail_reason_hi: "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+required_documents:
+  - id: identity_proof
+    name_en: "Identity proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+  - id: maternity_record
+    name_en: "Maternity or health record requested by the official authority"
+    name_hi: "आधिकारिक प्राधिकरण द्वारा माँगा गया मातृत्व या स्वास्थ्य अभिलेख"
+    mandatory: false
+    note: "Required only in the circumstances stated in the official guidelines; do not upload medical records to YojanaSetu."
+  - id: residence_proof
+    name_en: "Proof of residence in Uttar Pradesh"
+    name_hi: "उत्तर प्रदेश में निवास का प्रमाण"
+    mandatory: true
+    note: null
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh government portal at https://up.gov.in/ and navigate only to the Matritva Shishu Balika scheme page or service link shown there."
+    - "Submit the application or check the instalment through the official link and keep the acknowledgement or reference number."
+    - "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Contact the Anganwadi centre, health worker, or the office named in the official guidelines for application help."
+    - "Ask for a written acknowledgement and confirm that the bank account is in the beneficiary's own name."
+official_url: "https://up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal or local office for current registration and verification dates."
+source_url: "https://up.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for maternity or girl-child assistance. Instalments are credited only to the beneficiary's own bank account. Verify any door-to-door offer or document request through the Anganwadi centre or the official office before sharing anything."
+test_cases:
+  - name: "Woman aged 28 in Uttar Pradesh with DBT-ready account is eligible"
+    profile:
+      state: UP
+      gender: female
+      age: 28
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Exact lower age boundary of 18 passes"
+    profile:
+      state: UP
+      gender: female
+      age: 18
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Exact upper age boundary of 49 passes"
+    profile:
+      state: UP
+      gender: female
+      age: 49
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      state: UP
+      gender: female
+      age: 28
+      is_dbt_enabled: true
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing gender returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      age: 28
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["gender"]
+  - name: "Male applicant is not eligible"
+    profile:
+      state: UP
+      gender: male
+      age: 28
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant aged 50 is not eligible"
+    profile:
+      state: UP
+      gender: female
+      age: 50
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant outside Uttar Pradesh is not eligible"
+    profile:
+      state: MH
+      gender: female
+      age: 28
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE

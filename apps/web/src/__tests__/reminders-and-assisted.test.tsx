@@ -135,6 +135,14 @@ describe("Reminders", () => {
 describe("Assisted CSC Mode", () => {
   it("toggles on from the top bar, shows the exact banner, and keeps all citizen data in memory only", async () => {
     const user = userEvent.setup();
+    renderApp({ route: "/intake?focus=age" });
+
+    // Wait for the normal-mode boot persistence pass to settle before installing
+    // write spies; otherwise the empty initial state can race the Assisted toggle.
+    await waitFor(async () => {
+      expect(await db.encryptedState.count()).toBe(5);
+    });
+
     const dataWrites = [
       vi.spyOn(db.encryptedState, "put"),
       vi.spyOn(db.meta, "put"),
@@ -142,7 +150,6 @@ describe("Assisted CSC Mode", () => {
       vi.spyOn(db.checklistState, "put"),
       vi.spyOn(db.feedbackQueue, "put"),
     ];
-    renderApp({ route: "/intake?focus=age" });
 
     const banner = screen.getByRole("banner");
     await user.click(

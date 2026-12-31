@@ -8,6 +8,7 @@ import {
   ExternalLink,
   MessageSquareWarning,
   Phone,
+  Search,
 } from "lucide-react";
 import { FeedbackDialog } from "../components/FeedbackDialog";
 import { HelperCard } from "../components/HelperCard";
@@ -261,6 +262,16 @@ export function SchemeDetailView({ scheme }: { readonly scheme: Scheme }) {
 
         <h3 className="subsection-title">{t("detail.safetyTitle")}</h3>
         <p>{scheme.safety_note}</p>
+
+        <p>
+          <Link
+            to={`/ask?scheme=${encodeURIComponent(scheme.slug)}`}
+            className="btn btn-compact"
+          >
+            <Search size={18} strokeWidth={1.5} aria-hidden="true" className="decorative" />
+            <span>{t("detail.askAboutScheme")}</span>
+          </Link>
+        </p>
 
         <dl className="meta-grid">
           <div>

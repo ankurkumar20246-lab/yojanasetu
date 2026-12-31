@@ -1,0 +1,139 @@
+id: pmay-gramin
+slug: pmay-gramin
+version: 1.0.0
+level: central
+state: ALL
+category: housing
+title:
+  en: "Pradhan Mantri Awas Yojana - Gramin (PMAY-G)"
+  hi: "प्रधानमंत्री आवास योजना - ग्रामीण (पीएमएवाई-जी)"
+summary:
+  en: "Rural housing assistance for eligible households to build or upgrade a pucca house, with beneficiary selection based on official deprivation criteria and local verification."
+  hi: "पात्र ग्रामीण परिवारों को पक्का घर बनाने या सुधारने के लिए आवास सहायता, जिसमें लाभार्थी चयन आधिकारिक वंचना मानदंडों और स्थानीय सत्यापन पर आधारित होता है।"
+benefit_summary:
+  en: "Assistance is released in instalments by direct benefit transfer after construction milestones, with unit assistance and additional components set by the official guidelines. No single annual amount is estimated here."
+  hi: "निर्माण चरणों के बाद किस्तों में प्रत्यक्ष लाभ अंतरण द्वारा सहायता जारी की जाती है, और इकाई सहायता तथा अन्य घटक आधिकारिक दिशानिर्देशों से तय होते हैं। यहाँ कोई एकल वार्षिक राशि अनुमानित नहीं की गई है।"
+who_is_it_for:
+  en: "Rural households without a pucca house who meet the official beneficiary selection criteria. This draft uses a conservative income ceiling of INR 3,00,000 and rural residence as proxies only; the final eligibility depends on the official list and local verification."
+  hi: "बिना पक्के घर वाले ग्रामीण परिवार जो आधिकारिक लाभार्थी चयन मानदंड पूरे करते हैं। यह प्रारूप केवल प्रॉक्सी के रूप में ₹3,00,000 की रूढ़िवादी आय सीमा और ग्रामीण निवास का उपयोग करता है; अंतिम पात्रता आधिकारिक सूची और स्थानीय सत्यापन पर निर्भर करती है।"
+estimated_annual_benefit_inr: null
+benefit_type: subsidy
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "area_type" }, "rural"]
+    - "<=": [{ "var": "annual_income_inr" }, 300000]
+    - "==": [{ "var": "has_bank_account" }, true]
+    - "==": [{ "var": "is_dbt_enabled" }, true]
+rule_clauses:
+  - id: rural_residence
+    field: area_type
+    condition:
+      "==": [{ "var": "area_type" }, "rural"]
+    pass_reason_en: "Applicant's residence is recorded as rural."
+    fail_reason_en: "Applicant's residence is not recorded as rural, so the Gramin scheme does not apply."
+    pass_reason_hi: "आवेदक का निवास ग्रामीण दर्ज है।"
+    fail_reason_hi: "आवेदक का निवास ग्रामीण दर्ज नहीं है, इसलिए ग्रामीण योजना लागू नहीं होती।"
+  - id: income_within_draft_ceiling
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 300000]
+    pass_reason_en: "Annual household income is INR 3,00,000 or less, within the conservative draft ceiling."
+    fail_reason_en: "Annual household income is above the conservative draft ceiling of INR 3,00,000."
+    pass_reason_hi: "वार्षिक पारिवारिक आय ₹3,00,000 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।"
+    fail_reason_hi: "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹3,00,000 से अधिक है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Household has a bank account for instalment credit."
+    fail_reason_en: "Household does not have a bank account for instalment credit."
+    pass_reason_hi: "किस्त जमा करने के लिए परिवार का बैंक खाता है।"
+    fail_reason_hi: "किस्त जमा करने के लिए परिवार का बैंक खाता नहीं है।"
+  - id: dbt_enabled
+    field: is_dbt_enabled
+    condition:
+      "==": [{ "var": "is_dbt_enabled" }, true]
+    pass_reason_en: "Household bank account is enabled for direct benefit transfer."
+    fail_reason_en: "Household bank account is not enabled for direct benefit transfer."
+    pass_reason_hi: "परिवार का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।"
+    fail_reason_hi: "परिवार का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+required_documents:
+  - id: beneficiary_verification
+    name_en: "Official beneficiary verification or selection record"
+    name_hi: "आधिकारिक लाभार्थी सत्यापन या चयन अभिलेख"
+    mandatory: true
+    note: "The block or panchayat office confirms the beneficiary record. Do not upload identity numbers to YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+  - id: job_card
+    name_en: "MGNREGA job card, where applicable under the official guidelines"
+    name_hi: "आधिकारिक दिशानिर्देशों के अनुसार मनरेगा जॉब कार्ड, जहाँ लागू हो"
+    mandatory: false
+    note: "A convergence component may require the job card; confirm with the local office."
+application_steps:
+  online:
+    - "Open the official PMAY-G portal at https://pmayg.nic.in/ and use only the links shown there."
+    - "Check beneficiary status or submit the information requested by the portal, and keep the acknowledgement."
+    - "YojanaSetu does not submit applications or track instalments; verify payment status only on the official portal."
+  offline:
+    - "Contact the Gram Panchayat or block office for beneficiary verification and application assistance."
+    - "Ask for a written acknowledgement and confirm the bank account is in the beneficiary's name."
+official_url: "https://pmayg.nic.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal or local office for current verification and construction-stage dates."
+source_url: "https://pmayg.nic.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or claim a housing instalment. Instalments are credited only to the beneficiary's own bank account. Verify any demand for money or documents through the Gram Panchayat or block office before acting."
+test_cases:
+  - name: "Rural household within the draft income ceiling is eligible"
+    profile:
+      area_type: rural
+      annual_income_inr: 120000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Exact income boundary of 300000 passes"
+    profile:
+      area_type: rural
+      annual_income_inr: 300000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Missing DBT flag returns LIKELY"
+    profile:
+      area_type: rural
+      annual_income_inr: 150000
+      has_bank_account: true
+    expected_status: LIKELY
+    expected_missing_fields: ["is_dbt_enabled"]
+  - name: "Missing income returns NEED_MORE_INFO"
+    profile:
+      area_type: rural
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["annual_income_inr"]
+  - name: "Urban household is not eligible"
+    profile:
+      area_type: urban
+      annual_income_inr: 100000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft ceiling is not eligible"
+    profile:
+      area_type: rural
+      annual_income_inr: 400000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Empty profile returns NEED_MORE_INFO with all fields missing"
+    profile: {}
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["annual_income_inr", "area_type", "has_bank_account", "is_dbt_enabled"]

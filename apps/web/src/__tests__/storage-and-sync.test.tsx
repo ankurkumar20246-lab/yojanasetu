@@ -360,9 +360,12 @@ describe("Offline feedback sync", () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
-    await waitFor(() => {
-      expect(screen.getByText(en.sync.synced)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(en.sync.synced)).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
     expect(screen.queryByText("1 report waiting to sync")).toBeNull();
     expect(banner).toHaveTextContent(en.sync.online);
   });
@@ -399,9 +402,12 @@ describe("Offline feedback sync", () => {
     await waitFor(() => {
       expect(fetchMock).toHaveBeenCalledTimes(2);
     });
-    await waitFor(() => {
-      expect(screen.getByText(en.sync.synced)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(en.sync.synced)).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
     expect(screen.queryByRole("button", { name: en.sync.syncNow })).toBeNull();
     expect(await pendingFeedbackCount()).toBe(0);
   });

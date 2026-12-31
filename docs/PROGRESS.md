@@ -1,10 +1,10 @@
 # Progress tracker
 
-**Current phase:** Phase 5 complete
-**Next phase:** Phase 6, not started
-**Last updated:** 2026-12-30
+**Current phase:** Phase 6 complete
+**Next phase:** Phase 7, not started
+**Last updated:** 2026-12-31
 
-Only Phases 0, 1, 2, 3, 4, and 5 are approved by this document. Scopes for Phases 6-7 are planning outlines; each phase must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
+Only Phases 0 through 6 are approved by this document. The Phase 7 scope is a planning outline; it must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
 
 > **Phase 5 re-plan note (2026-12-30):** At the Phase 4 boundary, Phase 5 was re-planned to deliver Family Mode, the What-If Simulator, the offline Nearby Help directory with scam safety and report status, opt-in local reminders, and zero-persistence Assisted CSC Mode. The earlier planning outline (additional Scheduled Language bundles and RTL locale verification) was not implemented in this phase and remains deferred; the superseded entry criteria are retained below for history.
 
@@ -18,8 +18,8 @@ Only Phases 0, 1, 2, 3, 4, and 5 are approved by this document. Scopes for Phase
 | **3** | React frontend, 23-language i18n, conversational intake, offline results, scheme detail, and accessibility tests | **Complete** | Mobile-first React + TypeScript app with build-time scheme snapshot; 23 selectable languages with lazy `en`/`hi`/`ta` bundles, English fallback, and RTL direction; one-question-at-a-time non-PII intake; deterministic browser evaluation (`evaluateAll`) with grouped results, reasons, missing-field chips, conflict and safety notices; scheme detail with application helper and offline-queued feedback; one-tap deletion; Vitest + axe tests green (30 tests, zero critical/serious violations) |
 | **4** | Voice, offline PWA persistence, and action plan | **Complete** | Workbox service worker (`dist/sw.js`) and installable manifest with valid 192/512/maskable icons; encrypted Dexie IndexedDB storage with AES-GCM, one-way legacy migration, and one-tap wipe; browser-first voice TTS/ASR with EN/HI commands, guided `/voice` flow, top-bar read-aloud, intake microphone, and opt-in BHASHINI fallback; deduplicated document checklist persisted in Dexie; print CSS + `.txt` export + zero-PII WhatsApp/SMS/copy/SVG-QR share; Vitest + axe tests green (65 tests, 8 files, zero critical/serious violations on six pages); Phase 5 entry criteria recorded below |
 | **5** | Family Mode, What-If Simulator, offline Nearby Help, local reminders, and Assisted CSC Mode | **Complete** | Up to 8 non-PII household members with deterministic per-member evaluation and conflict-aware combined benefit summary; non-mutating What-If Simulator on `/results`; offline-first `/help` directory with bundled fallback, scam guidance, and queued report status; Dexie `reminders` with opt-in browser notifications and RFC 5545 `.ics`; zero-persistence Assisted Mode with one-tap Next Citizen reset; Vitest + axe tests green (82 tests, 12 files, zero critical/serious violations on ten surfaces); Phase 6 entry criteria recorded below |
-| **6** | Admin portal, change monitor, optional RAG Q&A, and extra scheme seeds | Not started | Deferred until explicitly approved; entry criteria recorded below |
-| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | Not started | Docker/Compose, CI workflows, Playwright, and release sign-off remain out of scope until Phase 7 is approved |
+| **6** | 20-scheme catalogue, admin rule portal, change monitor, grounded Q&A, public API, and mock messaging adapters | **Complete** | 20 schema-valid Central+UP schemes across 10 categories with 147 passing QA cases and 294 exact Python/TS parity evaluations; token-guarded `/admin` with validated diff, append-only versions, and rollback; human-gated hash-only change monitor with optional Celery beat stub; deterministic cited BM25 Q&A with offline `/ask` fallback; cacheable public API and stateless WhatsApp/SMS mock webhooks; 80 backend + 159 TS + 92 frontend tests passing; zero critical/serious axe violations on 12 surfaces; Phase 7 entry criteria recorded below |
+| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | Not started | Docker/Compose, CI workflows, Playwright, route-level code splitting, and release sign-off remain out of scope until Phase 7 is approved |
 
 ## Phase 0 completion evidence
 
@@ -483,6 +483,147 @@ docs/DECISIONS.md
 docs/PROGRESS.md
 ```
 
+## Phase 6 completion evidence
+
+- **Scope delivered:** expanded the catalogue to 20 validated schemes (10 Central and 10 Uttar Pradesh) across all 10 required categories; added the token-guarded admin rule portal with validated YAML preview/diff, append-only versions, and rollback; added a human-gated change monitor with hash-only review tasks and an optional import-safe Celery beat stub; added strictly grounded deterministic BM25 Q&A (`/api/v1/qa`) with offline browser fallback on `/ask`; added the cacheable read-only public API and stateless WhatsApp/SMS mock bot webhooks; wired `/ask` and `/admin` into the React app with full `en`/`hi`/`ta` copy and accessibility coverage. ADR-025 (20-scheme governance and parity), ADR-026 (admin diff/version/rollback), ADR-027 (human-gated change monitor), ADR-028 (deterministic BM25 Q&A), and ADR-029 (public API and mock messaging adapters) record the design decisions.
+- **20-scheme catalogue:** existing seeds remain `pm-jay`, `pm-kisan`, `up-kanya-sumangala`, `up-post-matric-scholarship`, and `up-vriddhavastha-pension`. Added Central schemes `pm-fasal-bima`, `pmay-gramin`, `pm-ujjwala`, `pm-svanidhi`, `pm-mudra`, `e-shram-pmsym`, `nsap-indira-gandhi-widow`, and `pm-jan-dhan`; added Uttar Pradesh schemes `up-widow-pension`, `up-divyangjan-pension`, `up-pre-matric-scholarship`, `up-vishwakarma-shram-samman`, `up-kisan-uday`, `up-matritva-shishu-balika`, and `up-cm-abhyudaya`. All 20 are Draft 2020-12 schema-valid, carry English and Hindi title/summary copy, official `.gov.in`/`.nic.in` `source_url`, `https://` `official_url`, safety notes, `needs_verification: true`, fresh `last_verified` dates (`2026-12-28` to `2026-12-30`), and 147 embedded non-PII QA cases in total (35 pre-existing + 112 new; 6-10 per scheme). `npm run sync-data` regenerates `src/generated/schemes.json` with 20 schemes, 23 languages, and 7 help centers.
+- **Parity and schema gates:** `apps/api/tests/test_phase6_platform.py` validates all 20 records against `scheme.schema.json`, checks every field/freshness/safety constraint, and evaluates all 147 cases with the Python engine. `packages/rules-engine-ts/tests/parity.test.ts` dumps all 147 cases in `en` and `hi` from Python (294 evaluations) and compares the full TypeScript result object against Python with zero mismatches. The TS evaluator test expectations were updated only to include the expanded fixture set; no eligibility semantics changed.
+- **Admin rule portal:** Alembic revision `0002_admin_rules` adds `rule_submissions`, `rule_versions`, and `change_review_tasks`; no citizen PII columns are added. `/api/v1/admin/*` endpoints require `X-Admin-Token` compared with `secrets.compare_digest` against `ADMIN_API_TOKEN` (default `dev-admin-token` for local use only). `POST /admin/submissions` validates schema and every embedded QA case, stores a pending row with unified diff, and returns the case count; `POST /admin/preview` validates and diffs without writing; approve re-validates the stored YAML before snapshotting a new `rule_versions` row, updating the active in-memory catalogue, and writing YAML only when `ADMIN_RULES_DIR` is set; reject records a note without activating; rollback re-validates a prior version and appends a new version record; `GET /admin/schemes/{slug}/versions`, `GET /admin/schemes/{slug}/yaml`, `POST /admin/change-monitor/run`, `GET /admin/change-tasks`, and `POST /admin/change-tasks/{id}/resolve` complete the workflow. The `/admin` page keeps the token in React state only, offers keyboard-accessible Editor / Review / Versions / Monitor tabs, a deterministic form-to-YAML field patcher (`yamlBuilder.ts`), raw YAML editing, preview diff, submission review, version history/rollback, and change-task resolution.
+- **Human-gated change monitor:** `services/change_monitor.py` hashes each official `source_url` with lowercase SHA-256 through `MockSourceFetcher` (default when `MOCK_MODE=true`) or a 10-second-timeout `HttpSourceFetcher`. Only hashes are stored: first runs create resolved `baseline` rows, changed hashes open deduplicated `open` tasks with `old_hash`/`new_hash`, and per-scheme fetch failures are reported without failing the run. The monitor never edits YAML, creates submissions, or creates versions; resolving or dismissing a task records a note and timestamp only. `app/tasks/celery_app.py` is import-safe without Celery/Redis, defines the hourly `change-monitor-hourly` beat entry, and exposes a placeholder task that reports local configuration; the local-first execution path is the admin endpoint.
+- **Grounded Q&A:** `POST /api/v1/qa` accepts a 1-1000 character non-blank question, language, and optional scheme slug (404 if unknown). `services/rag_qa.py` chunks only documented scheme fields, tokenises Unicode word tokens, removes stopwords and one-character tokens, scores with deterministic BM25 (`k1=1.5`, `b=0.75`), requires at least half the unique query tokens to match, and returns the top two distinct extractive excerpts with citations (`scheme_id`, `slug`, `title`, `section`, `source_url`, `excerpt`) and a localised disclaimer. Ungrounded questions return the localised "I don't know" answer with `grounded: false` and no citations; no LLM, vector store, or external call is used. `/ask` calls the API only when online, sends only the question/language/optional slug, and silently falls back to `src/lib/localQa.ts` (mirrored BM25 over bundled schemes) when offline or on failure, showing online/offline and grounded/unknown badges plus source links.
+- **Public API and bot adapters:** `/api/v1/public/schemes` supports `state`, `category`, `level`, `limit` (1-100), `offset`, and `lang`; `/api/v1/public/schemes/{slug}` returns one localised scheme; `/api/v1/public/stats` returns aggregate counts and freshness only. All send `Cache-Control: public, max-age=300, stale-while-revalidate=60` and write no database rows. `/api/v1/bot/webhook/{channel}` supports `whatsapp` and `sms` via stateless mock adapters that parse flat and nested WhatsApp or SMS payload shapes, reject blank/over-2000-character messages and 12-digit Aadhaar-like numbers with 422 before processing, hash sender identifiers to 24-character in-memory session keys, keep only matched public scheme slugs in process memory, and reply with up to three public scheme summaries plus disclaimer. Unsupported channels return 404; tests confirm no database table counts change.
+- **Frontend, i18n, and accessibility:** `/ask` and `/admin` are routed in `App.tsx` and linked from the top bar/footer. New locale keys bring `en.json`, `hi.json`, and `ta.json` to 720 identical keys each (0 missing in `hi`/`ta`). `/ask` and `/admin` use semantic landmarks, labelled controls, 44px touch targets, logical CSS properties, focus states, and Read Aloud/font-scale/low-literacy/low-bandwidth support. `accessibility.test.tsx` now runs axe-core 4.14.1 on 12 surfaces including `/ask` and `/admin` with 0 critical and 0 serious violations.
+- **Tests added in close-out:** `src/__tests__/ask-qa.test.tsx` (5 tests: online cited answer and request payload, ungrounded response, offline local fallback with no fetch, service-unreachable local fallback, direct local unknown-answer check); `src/__tests__/admin-portal.test.tsx` (3 tests: form edit to YAML preview and token-header submission, review approval and version rollback, change monitor run and task resolution). The existing Assisted Mode test now waits for the normal-mode boot persistence pass before installing write spies, removing a parallel-load race without changing product behavior.
+- **Scope guard:** no Phase 7 work was started: no Docker/Compose files, CI workflows, Playwright suite, or release-hardening documents were added. `npm run dev`, `npm test`, and `npm run build` in `apps/web` still require zero environment variables; all scripts remain cross-platform Node/npm; no new runtime dependency was added; no citizen PII column, event table, or telemetry was introduced. `docs/openapi.json` documents all 28 API paths including every Phase 6 route.
+
+### Verification results
+
+| Command | Result |
+| --- | --- |
+| `python -m ruff check apps/api` (repository root) | `All checks passed!` |
+| `python -m pytest -q` (repository root) | **80 passed**, 5 Starlette/FastAPI `HTTP_422_UNPROCESSABLE_ENTITY` deprecation warnings in Phase 6 endpoint tests |
+| `npm test` in `packages/rules-engine-ts` | **2 test files passed, 159 tests passed**; parity covers 20 schemes, 147 cases x `en`/`hi` = 294 exact full-object matches |
+| `npm run sync-data` in `apps/web` | `Synced 20 schemes, 23 languages, and 7 help centers to src/generated.` |
+| `npx tsc --noEmit` in `apps/web` | Passed, exit code 0 |
+| `npm test` in `apps/web` | **14 test files passed, 92 tests passed** (Vitest 5.1.2, jsdom 29.1.1); axe-core 4.14.1: **0 critical, 0 serious violations** across 12 surfaces |
+| `npm run build` in `apps/web` | Passed; `tsc --noEmit && vite build`, 2383 modules transformed; PWA plugin generated `dist/sw.js` and `dist/workbox-9c191d2f.js` with **14 precache entries (1043.60 KiB)**; `dist/manifest.webmanifest` present; Vite emitted its standard >500 kB chunk-size warning for the 871.56 kB main JS chunk (recorded, not suppressed) |
+
+### Frontend test breakdown
+
+| File | Tests | Coverage |
+| --- | ---: | --- |
+| `src/__tests__/storage-and-sync.test.tsx` | 10 | Encrypted Dexie storage, legacy migration, sync, wipe, and five encrypted state rows |
+| `src/__tests__/voice.test.tsx` | 18 | Voice adapters, commands, and Read Aloud coverage |
+| `src/__tests__/checklist-and-share.test.tsx` | 5 | Document checklist, print, and share coverage |
+| `src/__tests__/accessibility.test.tsx` | 12 | axe-core 4.14.1 on Onboarding, Intake, Results, Scheme Detail, Checklist, Voice, Family, Help, Reminders, Results with What-If open, **Ask**, and **Admin**; **0 critical, 0 serious violations** |
+| `src/__tests__/onboarding.test.tsx` | 5 | Onboarding and consent coverage |
+| `src/__tests__/intake-and-results.test.tsx` | 3 | Intake-to-results walkthrough coverage |
+| `src/__tests__/scheme-detail.test.tsx` | 9 | Scheme detail and application helper coverage |
+| `src/__tests__/lib.test.ts` | 9 | Library, PII, and privacy coverage |
+| `src/__tests__/family-mode.test.tsx` | 3 | Household aggregation and encrypted member persistence |
+| `src/__tests__/what-if.test.tsx` | 1 | Non-mutating What-If Simulator |
+| `src/__tests__/help-and-safety.test.tsx` | 4 | Nearby Help online/offline fallback, filters, and safety guidance |
+| `src/__tests__/reminders-and-assisted.test.tsx` | 5 | Reminders, `.ics`, notifications, and Assisted Mode zero persistence |
+| `src/__tests__/ask-qa.test.tsx` | 5 | Online cited Q&A, grounded false, offline fallback, unreachable-service fallback, local unknown answer |
+| `src/__tests__/admin-portal.test.tsx` | 3 | Editor preview/submit with token header, review approval and version rollback, change monitor run and task resolution |
+| **Total** | **92** | **14 test files** |
+
+### Production bundle sizes (`apps/web/dist`)
+
+| Asset | Raw | Gzip |
+| --- | ---: | ---: |
+| `index.html` | 0.80 kB | 0.44 kB |
+| `manifest.webmanifest` | 0.54 kB | not reported by Vite |
+| `assets/index-B_FPr-V_.css` | 40.76 kB | 8.18 kB |
+| `assets/index-DWv3oCRt.js` (app + React + router + i18next + English copy + 20-scheme snapshot + local Q&A + admin UI + Dexie + qrcode) | 871.56 kB | **233.22 kB** |
+| `assets/workbox-window.prod.es5-XocebZZQ.js` | 5.64 kB | 2.20 kB |
+| `assets/hi-B9QpBI8U.js` (lazy Hindi locale) | 62.75 kB | 13.76 kB |
+| `assets/ta-DyshDzby.js` (lazy Tamil locale) | 79.73 kB | 14.29 kB |
+| `sw.js` (Workbox service worker; 1,699 bytes) | 1.70 kB | not reported by Vite |
+| `workbox-9c191d2f.js` (Workbox runtime; 15,112 bytes) | 15.11 kB | not reported by Vite |
+
+Workbox precache manifest: 14 entries, 1043.60 KiB total. Main JS gzip grew by 30.31 kB over Phase 5 (202.91 kB to 233.22 kB) for the 15 new scheme records, `/ask` local retriever, `/admin` panels, and 155 new `en`/`hi`/`ta` keys; no chart, map, date-picker, PDF, or canvas library is present. The ~233 kB main chunk is recorded as a Phase 7 lazy-splitting target (route-split `/ask` and `/admin` and review non-critical code before adding further client weight).
+
+### Files created or modified in Phase 6
+
+```text
+.env.example
+apps/api/alembic/versions/0002_admin_rules_and_change_monitor.py
+apps/api/app/adapters/messaging.py
+apps/api/app/config.py
+apps/api/app/context.py
+apps/api/app/db/__init__.py
+apps/api/app/db/models.py
+apps/api/app/main.py
+apps/api/app/routers/__init__.py
+apps/api/app/routers/admin.py
+apps/api/app/routers/bot.py
+apps/api/app/routers/public.py
+apps/api/app/routers/qa.py
+apps/api/app/rules_engine/__init__.py
+apps/api/app/rules_engine/loader.py
+apps/api/app/schemas.py
+apps/api/app/services/admin_rules.py
+apps/api/app/services/change_monitor.py
+apps/api/app/services/rag_qa.py
+apps/api/app/tasks/__init__.py
+apps/api/app/tasks/celery_app.py
+apps/api/tests/test_api_core.py
+apps/api/tests/test_api_persistence_and_security.py
+apps/api/tests/test_phase6_platform.py
+apps/api/tests/test_rules_engine.py
+apps/web/scripts/sync-schemes.mjs
+apps/web/src/App.tsx
+apps/web/src/__tests__/accessibility.test.tsx
+apps/web/src/__tests__/admin-portal.test.tsx
+apps/web/src/__tests__/ask-qa.test.tsx
+apps/web/src/__tests__/family-mode.test.tsx
+apps/web/src/__tests__/intake-and-results.test.tsx
+apps/web/src/__tests__/lib.test.ts
+apps/web/src/__tests__/reminders-and-assisted.test.tsx
+apps/web/src/__tests__/storage-and-sync.test.tsx
+apps/web/src/__tests__/what-if.test.tsx
+apps/web/src/components/Footer.tsx
+apps/web/src/components/TopBar.tsx
+apps/web/src/components/admin/AdminMonitorPanel.tsx
+apps/web/src/components/admin/AdminReviewPanel.tsx
+apps/web/src/components/admin/AdminRuleEditor.tsx
+apps/web/src/components/admin/AdminVersionsPanel.tsx
+apps/web/src/components/admin/feedback.ts
+apps/web/src/generated/schemes.json
+apps/web/src/i18n/locales/en.json
+apps/web/src/i18n/locales/hi.json
+apps/web/src/i18n/locales/ta.json
+apps/web/src/lib/localQa.ts
+apps/web/src/lib/yamlBuilder.ts
+apps/web/src/pages/AdminPage.tsx
+apps/web/src/pages/AskPage.tsx
+apps/web/src/pages/SchemeDetailPage.tsx
+apps/web/src/services/adminApi.ts
+apps/web/src/services/api.ts
+apps/web/src/styles/globals.css
+apps/web/src/types/scheme.ts
+docs/DECISIONS.md
+docs/PROGRESS.md
+docs/openapi.json
+packages/rules-engine-ts/tests/evaluator.test.ts
+schemes/central/e-shram-pmsym.yaml
+schemes/central/nsap-indira-gandhi-widow.yaml
+schemes/central/pm-fasal-bima.yaml
+schemes/central/pm-jan-dhan.yaml
+schemes/central/pm-mudra.yaml
+schemes/central/pm-svanidhi.yaml
+schemes/central/pm-ujjwala.yaml
+schemes/central/pmay-gramin.yaml
+schemes/up/up-cm-abhyudaya.yaml
+schemes/up/up-divyangjan-pension.yaml
+schemes/up/up-kisan-uday.yaml
+schemes/up/up-matritva-shishu-balika.yaml
+schemes/up/up-pre-matric-scholarship.yaml
+schemes/up/up-vishwakarma-shram-samman.yaml
+schemes/up/up-widow-pension.yaml
+```
+
 ## Phase 3 entry criteria (satisfied; retained for history)
 
 Phase 3 (React frontend and offline PWA foundation) did not begin until every item below was true and recorded in the review thread or issue tracker.
@@ -521,9 +662,9 @@ Phase 5 (multilingual access and language quality) does not begin until every it
 6. **Local-first and contract stability.** `npm run dev`, `npm run build`, and `npm test` still require zero environment variables; no mandatory cloud account, paid API, or telemetry is introduced; English fallback stays visible where a locale or scheme translation is missing; optional API calls remain governed by `docs/openapi.json` and the existing silent local fallbacks.
 7. **Phase 5 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 5 in progress with its agreed scope. No Phase 5 task may be merged during Phase 4, and no Phase 6 task may be merged during Phase 5.
 
-## Phase 6 entry criteria
+## Phase 6 entry criteria (satisfied; retained for history)
 
-Phase 6 (admin portal, change monitor, optional RAG Q&A, and extra scheme seeds) does not begin until every item below is true and recorded in the review thread or issue tracker.
+Phase 6 (admin portal, change monitor, optional RAG Q&A, and extra scheme seeds) did not begin until every item below was true and recorded in the review thread or issue tracker.
 
 1. **Phase 5 sign-off.** A maintainer has reviewed `/family`, `/help`, `/reminders`, the What-If Simulator on `/results`, the Assisted Mode toggle/banner and one-tap reset, the updated encrypted Dexie schema and wipe behavior, the 82 frontend tests (including zero critical/serious axe violations on ten surfaces), the bundle sizes and PWA artifacts above, and ADR-020 through ADR-024, with no unresolved blocking comment.
 2. **Clean verified baseline.** The working tree is clean on `main`, the Phase 5 commit exists, and from a fresh checkout after installing Python dependencies and running `npm install` at the root: `npm run sync-data` in `apps/web` reproduces `src/generated` without diff and reports 5 schemes, 23 languages, and 7 help centers; `npx tsc --noEmit` and `npm run build` in `apps/web` pass and emit `dist/manifest.webmanifest` and `dist/sw.js`; `npm test` reports 82 passed across 12 files; `python -m pytest` reports 69 passed; and `npm test` in `packages/rules-engine-ts` reports 47 passed.
@@ -533,8 +674,20 @@ Phase 6 (admin portal, change monitor, optional RAG Q&A, and extra scheme seeds)
 6. **i18n and accessibility plan.** Any new UI strings are added to `en.json`, `hi.json`, and `ta.json` in parity, axe coverage extends to new surfaces, and Read Aloud plus font-scale/low-literacy/low-bandwidth modes continue to work. Family Mode, What-If Simulator, Nearby Help, reminders, and Assisted Mode behaviors are treated as regression surfaces.
 7. **Phase 6 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 6 in progress with its agreed scope. No Phase 6 task may be merged during Phase 5 close-out, and no Phase 7 task may be merged during Phase 6.
 
+## Phase 7 entry criteria
+
+Phase 7 (containers, CI, Playwright end-to-end tests, and release hardening) does not begin until every item below is true and recorded in the review thread or issue tracker.
+
+1. **Phase 6 sign-off.** A maintainer has reviewed `/ask` and `/admin`, the 20-scheme catalogue and 147 QA cases, the 294-evaluation Python/TypeScript parity result, the admin diff/version/rollback flow, the human-gated change monitor and Celery stub, the grounded Q&A and offline fallback, the cacheable public API, the mock WhatsApp/SMS webhooks, the 80 backend / 159 TS / 92 frontend tests (including zero critical/serious axe violations on 12 surfaces), the bundle sizes and PWA artifacts above, and ADR-025 through ADR-029, with no unresolved blocking comment.
+2. **Clean verified baseline.** The working tree is clean on `main`, the Phase 6 commit exists, and from a fresh checkout after installing Python dependencies and running `npm install` at the root: `npm run sync-data` in `apps/web` reproduces `src/generated` without diff and reports 20 schemes, 23 languages, and 7 help centers; `npx tsc --noEmit` and `npm run build` in `apps/web` pass and emit `dist/manifest.webmanifest` and `dist/sw.js`; `npm test` reports 92 passed across 14 files; `python -m pytest` reports 80 passed; `python -m ruff check apps/api` passes; and `npm test` in `packages/rules-engine-ts` reports 159 passed.
+3. **Phase 7 scope frozen in writing.** The agreed scope is limited to Docker/Compose local stack, CI workflows, Playwright end-to-end tests, and release hardening. No new scheme scope, product feature, or paid service may be added unless explicitly approved; `npm run dev`, `npm test`, and `npm run build` in `apps/web` must still work with zero environment variables outside the optional Docker/CI paths.
+4. **Container and CI plan.** Compose services are optional and local-first (API, web, PostgreSQL/Redis only where exercised), use no committed secrets, keep SQLite/mock defaults working without Docker, run cross-platform Node/npm scripts, and CI runs the same Python lint/test, TS engine, and web sync/typecheck/test/build gates used in this phase on Windows and Linux.
+5. **Playwright and a11y plan.** End-to-end coverage names the critical citizen journeys (onboarding, intake, results, scheme detail, ask, admin guarded workflow) with deterministic local fixtures, no external network dependency in tests, and axe checks on new surfaces; existing Vitest/RTL coverage remains the fast unit/component layer.
+6. **Release hardening and bundle plan.** Address the ~233 kB main JS chunk by route-splitting `/ask` and `/admin` and reviewing precache growth; document admin token/deployment requirements (`ADMIN_API_TOKEN`, `ADMIN_RULES_DIR`), verify security headers/CORS/rate limits, review dependency and secret hygiene, and confirm zero-PII guarantees before sign-off.
+7. **Phase 7 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 7 in progress with its agreed scope. No Phase 7 task may be merged during Phase 6 close-out, and Phase 6 is closed for new feature work.
+
 ## Working agreement
 
 - One phase or sub-phase per session, followed by the verification gate and review.
 - A phase is complete only when its exit gate above is met and recorded here with a verification result.
-- Do not start Phase 6 as part of Phase 5 close-out.
+- Do not start Phase 7 as part of Phase 6 close-out.

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -32,8 +33,10 @@ from .middleware import (
     RateLimitMiddleware,
     SecurityHeadersMiddleware,
 )
-from .routers import catalog, community, eligibility, voice
+from .routers import admin, bot, catalog, community, eligibility, public, qa, voice
 from .rules_engine import load_schemes
+from .services.admin_rules import active_scheme_sequence, load_source_yaml_texts
+from .services.change_monitor import SourceFetcher, get_source_fetcher
 
 API_PREFIX = "/api/v1"
 APP_VERSION = "0.1.0"
@@ -61,6 +64,8 @@ def create_app(
     schemes: Sequence[Mapping[str, object]] | None = None,
     bhashini_adapter: BhashiniAdapter | None = None,
     llm_adapter: LLMAdapter | None = None,
+    source_fetcher: SourceFetcher | None = None,
+    rules_dir: Path | None = None,
 ) -> FastAPI:
     """Create a configured application instance.
 
@@ -70,9 +75,13 @@ def create_app(
 
     resolved_settings = settings or get_settings()
     raw_schemes = schemes if schemes is not None else load_schemes()
-    resolved_schemes = tuple(dict(scheme) for scheme in raw_schemes)
+    resolved_schemes = tuple(active_scheme_sequence(raw_schemes))
     resolved_bhashini = bhashini_adapter or get_bhashini_adapter(resolved_settings)
     resolved_llm = llm_adapter or get_llm_adapter(resolved_settings)
+    resolved_fetcher = source_fetcher or get_source_fetcher(resolved_settings.mock_mode)
+    resolved_rules_dir = rules_dir
+    if resolved_rules_dir is None and resolved_settings.admin_rules_dir.strip():
+        resolved_rules_dir = Path(resolved_settings.admin_rules_dir.strip())
 
     _init_sentry(resolved_settings)
 
@@ -93,6 +102,9 @@ def create_app(
         bhashini_adapter=resolved_bhashini,
         llm_adapter=resolved_llm,
         rate_limiter=rate_limiter,
+        source_fetcher=resolved_fetcher,
+        rules_dir=resolved_rules_dir,
+        scheme_yaml=load_source_yaml_texts(resolved_schemes),
     )
 
     @asynccontextmanager
@@ -138,14 +150,18 @@ def create_app(
         allow_origins=list(resolved_settings.cors_origins),
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
-        allow_headers=["Content-Type"],
-        expose_headers=["Retry-After"],
+        allow_headers=["Content-Type", "X-Admin-Token"],
+        expose_headers=["Retry-After", "Cache-Control"],
     )
 
     app.include_router(catalog.router, prefix=API_PREFIX)
     app.include_router(eligibility.router, prefix=API_PREFIX)
     app.include_router(voice.router, prefix=API_PREFIX)
     app.include_router(community.router, prefix=API_PREFIX)
+    app.include_router(qa.router, prefix=API_PREFIX)
+    app.include_router(public.router, prefix=API_PREFIX)
+    app.include_router(bot.router, prefix=API_PREFIX)
+    app.include_router(admin.router, prefix=API_PREFIX)
     return app
 
 

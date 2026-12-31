@@ -1,0 +1,158 @@
+id: up-kisan-uday
+slug: up-kisan-uday
+version: 1.0.0
+level: state
+state: UP
+category: farmer
+title:
+  en: "Uttar Pradesh Kisan Uday Yojana"
+  hi: "उत्तर प्रदेश किसान उदय योजना"
+summary:
+  en: "Agricultural support for farmers in Uttar Pradesh, notified by the state government for farming inputs or irrigation-related assistance subject to the current official order."
+  hi: "उत्तर प्रदेश के किसानों के लिए कृषि सहायता, जिसे राज्य सरकार ने वर्तमान आधिकारिक आदेश के अधीन कृषि आदानों या सिंचाई संबंधी सहायता के लिए अधिसूचित किया है।"
+benefit_summary:
+  en: "The benefit package is set by the current official order and may include input support, irrigation assistance, or loan linkage. No fixed annual amount is estimated here; check the official portal or the district agriculture office for the verified package."
+  hi: "लाभ पैकेज वर्तमान आधिकारिक आदेश से तय होता है और इसमें आदान सहायता, सिंचाई सहायता या ऋण संपर्क शामिल हो सकते हैं। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; सत्यापित पैकेज के लिए आधिकारिक पोर्टल या जिला कृषि कार्यालय देखें।"
+who_is_it_for:
+  en: "Adult landholding farmers residing in Uttar Pradesh with a bank account. This draft checks only core profile fields; the specific notified benefit component, land-size limits, and application windows must be verified with the official source before applying."
+  hi: "उत्तर प्रदेश के वयस्क भूमिधारक किसान, जिनके पास बैंक खाता है। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; विशिष्ट अधिसूचित लाभ घटक, भूमि-सीमा और आवेदन अवधि आवेदन से पहले आधिकारिक स्रोत से सत्यापित करनी होंगी।"
+estimated_annual_benefit_inr: null
+benefit_type: loan
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - "==": [{ "var": "occupation" }, "farmer"]
+    - ">=": [{ "var": "age" }, 18]
+    - ">": [{ "var": "land_holding_hectares" }, 0]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Applicant's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Applicant's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: occupation_farmer
+    field: occupation
+    condition:
+      "==": [{ "var": "occupation" }, "farmer"]
+    pass_reason_en: "Applicant's occupation is recorded as farmer."
+    fail_reason_en: "Applicant's occupation is not recorded as farmer."
+    pass_reason_hi: "आवेदक का व्यवसाय किसान दर्ज है।"
+    fail_reason_hi: "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: cultivable_land
+    field: land_holding_hectares
+    condition:
+      ">": [{ "var": "land_holding_hectares" }, 0]
+    pass_reason_en: "Applicant's recorded land holding is greater than zero hectares."
+    fail_reason_en: "Recorded land holding is zero hectares, so the applicant is not a landholding farmer."
+    pass_reason_hi: "आवेदक की दर्ज कृषि भूमि शून्य हेक्टेयर से अधिक है।"
+    fail_reason_hi: "दर्ज कृषि भूमि शून्य हेक्टेयर है, इसलिए आवेदक भूमिधारक किसान नहीं है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for assistance or loan processing."
+    fail_reason_en: "Applicant does not have a bank account for assistance or loan processing."
+    pass_reason_hi: "सहायता या ऋण प्रक्रिया के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "सहायता या ऋण प्रक्रिया के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: land_record
+    name_en: "Land ownership or cultivation record"
+    name_hi: "भूमि स्वामित्व या कृषि अभिलेख"
+    mandatory: true
+    note: "Used by the official agency to confirm landholding status. Do not upload identity or bank numbers to YojanaSetu."
+  - id: identity_proof
+    name_en: "Identity proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh agriculture portal at https://upagripardarshi.gov.in/ and use only the scheme or service links shown there."
+    - "Submit or check the application through the official link and keep the acknowledgement or reference number."
+    - "YojanaSetu does not submit applications; confirm the current benefit package and status on the official portal."
+  offline:
+    - "Contact the district or block agriculture office named in the official guidelines for application help."
+    - "Ask for a written acknowledgement and confirm every entry before submission."
+official_url: "https://upagripardarshi.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal or district agriculture office for current application dates."
+source_url: "https://upagripardarshi.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a farmer assistance scheme. Apply only through the official portal or a government agriculture office you have independently verified. Confirm any fee, subsidy, or loan claim against the official order before acting."
+test_cases:
+  - name: "UP farmer with land and a bank account is eligible"
+    profile:
+      state: UP
+      occupation: farmer
+      age: 35
+      land_holding_hectares: 1.5
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact boundaries of age 18 and minimum land holding pass"
+    profile:
+      state: UP
+      occupation: farmer
+      age: 18
+      land_holding_hectares: 0.1
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      state: UP
+      occupation: farmer
+      age: 40
+      land_holding_hectares: 1.0
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing land holding returns NEED_MORE_INFO"
+    profile:
+      state: UP
+      occupation: farmer
+      age: 40
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["land_holding_hectares"]
+  - name: "Salaried applicant is not eligible"
+    profile:
+      state: UP
+      occupation: salaried
+      age: 35
+      land_holding_hectares: 1.0
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant outside Uttar Pradesh is not eligible"
+    profile:
+      state: MH
+      occupation: farmer
+      age: 35
+      land_holding_hectares: 1.0
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Zero land holding is not eligible"
+    profile:
+      state: UP
+      occupation: farmer
+      age: 35
+      land_holding_hectares: 0
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

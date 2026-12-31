@@ -59,7 +59,10 @@ function isOfficialUrl(value) {
   }
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith(".gov.in");
+    return (
+      url.protocol === "https:" &&
+      (url.hostname.endsWith(".gov.in") || url.hostname.endsWith(".nic.in"))
+    );
   } catch {
     return false;
   }
@@ -123,7 +126,7 @@ function validateScheme(scheme, source) {
   }
   for (const key of ["official_url", "source_url"]) {
     if (!isOfficialUrl(scheme[key])) {
-      fail(`${source}: ${key} must be an https URL on an official .gov.in domain`);
+      fail(`${source}: ${key} must be an https URL on an official .gov.in or .nic.in domain`);
     }
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(scheme.last_verified)) {

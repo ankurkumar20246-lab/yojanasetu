@@ -94,7 +94,14 @@ def test_alembic_upgrade_head_creates_all_three_tables_on_sqlite(tmp_path: Path)
 
         inspector = inspect(engine)
         tables = set(inspector.get_table_names())
-        assert {"feedback_reports", "help_centers", "aggregate_metrics"}.issubset(tables)
+        assert {
+            "feedback_reports",
+            "help_centers",
+            "aggregate_metrics",
+            "rule_submissions",
+            "rule_versions",
+            "change_review_tasks",
+        }.issubset(tables)
         assert {column["name"] for column in inspector.get_columns("feedback_reports")} == {
             "id",
             "client_report_id",
@@ -133,21 +140,69 @@ def test_alembic_upgrade_head_creates_all_three_tables_on_sqlite(tmp_path: Path)
             item["name"] for item in inspector.get_unique_constraints("aggregate_metrics")
         }
         assert "uq_aggregate_metric_key" in metric_unique
+        assert {column["name"] for column in inspector.get_columns("rule_submissions")} == {
+            "id",
+            "scheme_id",
+            "scheme_slug",
+            "base_version",
+            "proposed_yaml",
+            "diff",
+            "status",
+            "submitted_by",
+            "review_note",
+            "created_at",
+            "reviewed_at",
+        }
+        assert {column["name"] for column in inspector.get_columns("rule_versions")} == {
+            "id",
+            "scheme_id",
+            "scheme_slug",
+            "version_number",
+            "yaml_content",
+            "diff",
+            "submission_id",
+            "change_note",
+            "created_at",
+        }
+        assert {column["name"] for column in inspector.get_columns("change_review_tasks")} == {
+            "id",
+            "scheme_id",
+            "scheme_slug",
+            "source_url",
+            "old_hash",
+            "new_hash",
+            "status",
+            "detected_at",
+            "resolved_at",
+            "resolution_note",
+        }
         with engine.connect() as connection:
             version = connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-        assert version == "0001_initial"
+        assert version == "0002_admin_rules"
 
         command.downgrade(config, "base")
         downgraded_tables = set(inspect(engine).get_table_names())
-        assert {"feedback_reports", "help_centers", "aggregate_metrics"}.isdisjoint(
-            downgraded_tables
-        )
+        assert {
+            "feedback_reports",
+            "help_centers",
+            "aggregate_metrics",
+            "rule_submissions",
+            "rule_versions",
+            "change_review_tasks",
+        }.isdisjoint(downgraded_tables)
 
         command.upgrade(config, "head")
         upgraded_tables = set(inspect(engine).get_table_names())
-        assert {"feedback_reports", "help_centers", "aggregate_metrics"}.issubset(upgraded_tables)
+        assert {
+            "feedback_reports",
+            "help_centers",
+            "aggregate_metrics",
+            "rule_submissions",
+            "rule_versions",
+            "change_review_tasks",
+        }.issubset(upgraded_tables)
     finally:
         engine.dispose()
 
@@ -261,9 +316,19 @@ def test_help_centers_endpoint_filters_seeded_rows(client: TestClient) -> None:
 
 def test_database_schema_has_no_pii_columns(app: FastAPI) -> None:
     inspector = inspect(app.state.context.engine)
-    feedback_columns = {column["name"] for column in inspector.get_columns("feedback_reports")}
-    metric_columns = {column["name"] for column in inspector.get_columns("aggregate_metrics")}
-    assert feedback_columns == {
+    assert set(inspector.get_table_names()) == {
+        "feedback_reports",
+        "help_centers",
+        "aggregate_metrics",
+        "rule_submissions",
+        "rule_versions",
+        "change_review_tasks",
+    }
+    table_columns = {
+        table: {column["name"] for column in inspector.get_columns(table)}
+        for table in inspector.get_table_names()
+    }
+    assert table_columns["feedback_reports"] == {
         "id",
         "client_report_id",
         "scheme_id",
@@ -273,9 +338,52 @@ def test_database_schema_has_no_pii_columns(app: FastAPI) -> None:
         "status",
         "created_at",
     }
-    assert metric_columns == {"id", "metric_type", "key", "subkey", "count", "updated_at"}
-    assert feedback_columns.isdisjoint(FORBIDDEN_IDENTITY_COLUMNS)
-    assert metric_columns.isdisjoint(FORBIDDEN_IDENTITY_COLUMNS)
+    assert table_columns["aggregate_metrics"] == {
+        "id",
+        "metric_type",
+        "key",
+        "subkey",
+        "count",
+        "updated_at",
+    }
+    assert table_columns["rule_submissions"] == {
+        "id",
+        "scheme_id",
+        "scheme_slug",
+        "base_version",
+        "proposed_yaml",
+        "diff",
+        "status",
+        "submitted_by",
+        "review_note",
+        "created_at",
+        "reviewed_at",
+    }
+    assert table_columns["rule_versions"] == {
+        "id",
+        "scheme_id",
+        "scheme_slug",
+        "version_number",
+        "yaml_content",
+        "diff",
+        "submission_id",
+        "change_note",
+        "created_at",
+    }
+    assert table_columns["change_review_tasks"] == {
+        "id",
+        "scheme_id",
+        "scheme_slug",
+        "source_url",
+        "old_hash",
+        "new_hash",
+        "status",
+        "detected_at",
+        "resolved_at",
+        "resolution_note",
+    }
+    for columns in table_columns.values():
+        assert columns.isdisjoint(FORBIDDEN_IDENTITY_COLUMNS)
 
 
 # --------------------------------------------------------------------------- feedback
@@ -412,18 +520,18 @@ def test_analytics_counts_are_aggregate_only(app: FastAPI, client: TestClient) -
 
     assert data["top_matched_schemes"][:2] == [
         {"scheme_id": "pm-jay", "status": "NEED_MORE_INFO", "count": 3},
-        {"scheme_id": "up-post-matric-scholarship", "status": "NEED_MORE_INFO", "count": 3},
+        {"scheme_id": "up-divyangjan-pension", "status": "NEED_MORE_INFO", "count": 3},
     ]
     assert data["top_blocking_fields"][:2] == [
-        {"field": "has_bank_account", "count": 4},
-        {"field": "is_dbt_enabled", "count": 4},
+        {"field": "has_bank_account", "count": 18},
+        {"field": "age", "count": 17},
     ]
     leading_counts = {item["field"]: item["count"] for item in data["top_blocking_fields"]}
-    assert leading_counts["age"] == 3
-    assert leading_counts["state"] == 3
+    assert leading_counts["age"] == 17
+    assert leading_counts["state"] == 11
     assert leading_counts["district"] == 3
-    assert leading_counts["ration_card_type"] == 3
-    assert leading_counts["annual_income_inr"] == 2
+    assert leading_counts["ration_card_type"] == 5
+    assert leading_counts["annual_income_inr"] == 9
 
     limited = client.get("/api/v1/analytics/summary", params={"limit": 2}).json()
     assert len(limited["top_matched_schemes"]) == 2
@@ -433,11 +541,26 @@ def test_analytics_counts_are_aggregate_only(app: FastAPI, client: TestClient) -
         metric_rows = list(session.scalars(select(AggregateMetric)).all())
     assert metric_rows
     scheme_ids = {
+        "e-shram-pmsym",
+        "nsap-indira-gandhi-widow",
+        "pm-fasal-bima",
+        "pm-jan-dhan",
         "pm-jay",
         "pm-kisan",
+        "pm-mudra",
+        "pm-svanidhi",
+        "pm-ujjwala",
+        "pmay-gramin",
+        "up-cm-abhyudaya",
+        "up-divyangjan-pension",
         "up-kanya-sumangala",
+        "up-kisan-uday",
+        "up-matritva-shishu-balika",
         "up-post-matric-scholarship",
+        "up-pre-matric-scholarship",
+        "up-vishwakarma-shram-samman",
         "up-vriddhavastha-pension",
+        "up-widow-pension",
     }
     statuses = {"ELIGIBLE", "LIKELY", "NEED_MORE_INFO", "NOT_ELIGIBLE"}
     for row in metric_rows:
@@ -606,6 +729,8 @@ def _clear_settings_environment(monkeypatch: pytest.MonkeyPatch) -> None:
         "LLM_BASE_URL",
         "LLM_MODEL",
         "SENTRY_DSN",
+        "ADMIN_API_TOKEN",
+        "ADMIN_RULES_DIR",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -629,6 +754,8 @@ def test_settings_defaults_match_local_first_contract(monkeypatch: pytest.Monkey
     assert settings.llm_base_url == ""
     assert settings.llm_model == ""
     assert settings.sentry_dsn == ""
+    assert settings.admin_api_token == "dev-admin-token"
+    assert settings.admin_rules_dir == ""
 
     postgres_url = "postgresql+psycopg://yojanasetu:secret@localhost:5432/yojanasetu"
     postgres = Settings(_env_file=None, use_sqlite=False, database_url=postgres_url)
@@ -651,9 +778,13 @@ def test_settings_reads_comma_and_json_cors_origins_from_env(
     _clear_settings_environment(monkeypatch)
     monkeypatch.setenv("CORS_ORIGINS", "http://a.example, http://b.example")
     monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "25")
+    monkeypatch.setenv("ADMIN_API_TOKEN", "env-secret-token")
+    monkeypatch.setenv("ADMIN_RULES_DIR", "C:/tmp/yojanasetu-rules")
     comma_settings = Settings(_env_file=None)
     assert comma_settings.cors_origins == ["http://a.example", "http://b.example"]
     assert comma_settings.rate_limit_per_minute == 25
+    assert comma_settings.admin_api_token == "env-secret-token"
+    assert comma_settings.admin_rules_dir == "C:/tmp/yojanasetu-rules"
 
     monkeypatch.setenv("CORS_ORIGINS", '["http://c.example"]')
     json_settings = Settings(_env_file=None)

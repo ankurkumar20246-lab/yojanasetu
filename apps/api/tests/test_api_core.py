@@ -37,6 +37,9 @@ RELEVANT_FIELDS_FULL_PROFILE: dict[str, object] = {
     "has_bank_account": True,
     "is_dbt_enabled": True,
     "family_size": 4,
+    "marital_status": "married",
+    "has_disability": False,
+    "disability_percentage": 0,
 }
 
 
@@ -60,7 +63,7 @@ def test_health_reports_local_first_configuration(client: TestClient) -> None:
         "app_name": "YojanaSetu",
         "mock_mode": True,
         "db_backend": "sqlite",
-        "schemes_loaded": 5,
+        "schemes_loaded": 20,
     }
 
 
@@ -85,35 +88,72 @@ def test_scheme_list_filters_and_localizes(client: TestClient) -> None:
     all_response = client.get("/api/v1/schemes")
     assert all_response.status_code == 200
     all_payload = all_response.json()
-    assert all_payload["total"] == 5
+    assert all_payload["total"] == 20
     assert [item["id"] for item in all_payload["schemes"]] == [
+        "e-shram-pmsym",
+        "nsap-indira-gandhi-widow",
+        "pm-fasal-bima",
+        "pm-jan-dhan",
         "pm-jay",
         "pm-kisan",
+        "pm-mudra",
+        "pm-svanidhi",
+        "pm-ujjwala",
+        "pmay-gramin",
+        "up-cm-abhyudaya",
+        "up-divyangjan-pension",
         "up-kanya-sumangala",
+        "up-kisan-uday",
+        "up-matritva-shishu-balika",
         "up-post-matric-scholarship",
+        "up-pre-matric-scholarship",
+        "up-vishwakarma-shram-samman",
         "up-vriddhavastha-pension",
+        "up-widow-pension",
     ]
 
     state_payload = client.get("/api/v1/schemes", params={"state": "up"}).json()
-    assert state_payload["total"] == 3
+    assert state_payload["total"] == 10
     assert {item["state"] for item in state_payload["schemes"]} == {"UP"}
 
     central_payload = client.get("/api/v1/schemes", params={"state": "ALL"}).json()
-    assert {item["id"] for item in central_payload["schemes"]} == {"pm-jay", "pm-kisan"}
+    assert central_payload["total"] == 10
+    assert {item["id"] for item in central_payload["schemes"]} == {
+        "e-shram-pmsym",
+        "nsap-indira-gandhi-widow",
+        "pm-fasal-bima",
+        "pm-jan-dhan",
+        "pm-jay",
+        "pm-kisan",
+        "pm-mudra",
+        "pm-svanidhi",
+        "pm-ujjwala",
+        "pmay-gramin",
+    }
 
     farmer_payload = client.get("/api/v1/schemes", params={"category": "farmer"}).json()
-    assert [item["id"] for item in farmer_payload["schemes"]] == ["pm-kisan"]
+    assert [item["id"] for item in farmer_payload["schemes"]] == [
+        "pm-fasal-bima",
+        "pm-kisan",
+        "up-kisan-uday",
+    ]
 
     level_payload = client.get("/api/v1/schemes", params={"level": "central"}).json()
-    assert level_payload["total"] == 2
+    assert level_payload["total"] == 10
 
     query_payload = client.get("/api/v1/schemes", params={"q": "scholarship"}).json()
-    assert [item["id"] for item in query_payload["schemes"]] == ["up-post-matric-scholarship"]
+    assert [item["id"] for item in query_payload["schemes"]] == [
+        "up-post-matric-scholarship",
+        "up-pre-matric-scholarship",
+    ]
 
     hindi_payload = client.get(
         "/api/v1/schemes", params={"lang": "hi", "category": "farmer"}
     ).json()
-    assert hindi_payload["schemes"][0]["title"] == "प्रधानमंत्री किसान सम्मान निधि (पीएम-किसान)"
+    assert (
+        hindi_payload["schemes"][0]["title"]
+        == "प्रधानमंत्री फसल बीमा योजना (पीएमएफबीवाई)"
+    )
 
     no_match = client.get("/api/v1/schemes", params={"q": "no-such-scheme-anywhere"}).json()
     assert no_match == {"schemes": [], "total": 0}
@@ -164,16 +204,46 @@ def test_evaluate_returns_sorted_results_and_benefit_total(client: TestClient) -
     payload = _evaluate(client, OLD_AGE_PROFILE)
     results = payload["results"]
     assert [item["scheme_id"] for item in results] == [
+        "pmay-gramin",
         "up-vriddhavastha-pension",
         "pm-jay",
+        "up-divyangjan-pension",
         "up-post-matric-scholarship",
+        "e-shram-pmsym",
+        "nsap-indira-gandhi-widow",
+        "pm-fasal-bima",
+        "pm-jan-dhan",
         "pm-kisan",
+        "pm-mudra",
+        "pm-svanidhi",
+        "pm-ujjwala",
+        "up-cm-abhyudaya",
         "up-kanya-sumangala",
+        "up-kisan-uday",
+        "up-matritva-shishu-balika",
+        "up-pre-matric-scholarship",
+        "up-vishwakarma-shram-samman",
+        "up-widow-pension",
     ]
     assert [item["status"] for item in results] == [
         "ELIGIBLE",
+        "ELIGIBLE",
         "NEED_MORE_INFO",
         "NEED_MORE_INFO",
+        "NEED_MORE_INFO",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
+        "NOT_ELIGIBLE",
         "NOT_ELIGIBLE",
         "NOT_ELIGIBLE",
     ]
@@ -282,24 +352,28 @@ def test_intake_extract_english_extracts_fields_and_next_question(client: TestCl
     assert payload["merged_profile"] == payload["extracted_fields"]
     assert payload["degraded"] is False
     assert payload["follow_up_question"] is None
-    assert payload["progress_percent"] == 27
+    assert payload["progress_percent"] == 22
     assert payload["missing_fields"] == [
         "annual_income_inr",
         "annual_income_range",
         "area_type",
+        "disability_percentage",
         "district",
         "education_level",
         "family_size",
+        "gender",
         "has_bank_account",
+        "has_disability",
         "is_dbt_enabled",
         "is_student",
+        "marital_status",
         "ration_card_type",
     ]
     question = payload["next_question"]
-    assert question["field"] == "area_type"
-    assert question["input_type"] == "enum"
+    assert question["field"] == "has_bank_account"
+    assert question["input_type"] == "boolean"
     assert question["allow_skip"] is True
-    assert [option["value"] for option in question["options"]] == ["rural", "urban", "unknown"]
+    assert [option["value"] for option in question["options"]] == ["true", "false"]
     assert question["skip_label"] == "Skip for now"
 
 
@@ -320,10 +394,10 @@ def test_intake_extract_hindi_and_skip_metadata(client: TestClient) -> None:
         "land_holding_hectares": 2.0,
     }
     question = payload["next_question"]
-    assert question["field"] == "area_type"
-    assert question["question"] == "व्यक्ति ग्रामीण या शहरी क्षेत्र में रहता है?"
+    assert question["field"] == "has_bank_account"
+    assert question["question"] == "क्या व्यक्ति का बैंक खाता है?"
     assert question["skip_label"] == "अभी छोड़ें"
-    assert any(option["label"] == "ग्रामीण" for option in question["options"])
+    assert any(option["label"] == "हाँ" for option in question["options"])
 
 
 def test_intake_extract_empty_profile_asks_age_first(client: TestClient) -> None:

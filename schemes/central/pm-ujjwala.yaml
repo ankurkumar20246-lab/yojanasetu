@@ -1,0 +1,142 @@
+id: pm-ujjwala
+slug: pm-ujjwala
+version: 1.0.0
+level: central
+state: ALL
+category: women
+title:
+  en: "Pradhan Mantri Ujjwala Yojana (PMUY)"
+  hi: "प्रधानमंत्री उज्ज्वला योजना (पीएमयूवाई)"
+summary:
+  en: "Deposit-free LPG connection support for eligible adult women from poor households, with beneficiary selection linked to the official ration and deprivation criteria."
+  hi: "गरीब परिवारों की पात्र वयस्क महिलाओं के लिए बिना जमा राशि के एलपीजी कनेक्शन सहायता, जिसमें लाभार्थी चयन आधिकारिक राशन और वंचना मानदंडों से जुड़ा है।"
+benefit_summary:
+  en: "Eligible beneficiaries receive an LPG connection and the first refill and stove support as notified by the official scheme from time to time. The value is in kind; no cash amount is estimated here."
+  hi: "पात्र लाभार्थियों को आधिकारिक योजना द्वारा समय-समय पर अधिसूचित एलपीजी कनेक्शन तथा पहला रिफिल और चूल्हा सहायता मिलती है। लाभ वस्तु रूप में है; यहाँ कोई नकद राशि अनुमानित नहीं की गई है।"
+who_is_it_for:
+  en: "Adult women from poor households who hold an eligible ration card and do not already have an LPG connection. This draft uses a BPL/AAY/PHH ration card as a proxy for household poverty; the final selection follows the official list."
+  hi: "गरीब परिवारों की वयस्क महिलाएँ, जिनके पास पात्र राशन कार्ड है और जिनके पास पहले से एलपीजी कनेक्शन नहीं है। यह प्रारूप घरेलू गरीबी के प्रॉक्सी के रूप में बीपीएल/एएवाई/पीएचएच राशन कार्ड का उपयोग करता है; अंतिम चयन आधिकारिक सूची के अनुसार होता है।"
+estimated_annual_benefit_inr: null
+benefit_type: in_kind
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "gender" }, "female"]
+    - ">=": [{ "var": "age" }, 18]
+    - "in": [{ "var": "ration_card_type" }, ["AAY", "PHH", "BPL"]]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: adult_woman
+    field: gender
+    condition:
+      "==": [{ "var": "gender" }, "female"]
+    pass_reason_en: "Applicant is recorded as female, which the scheme requires for the connection holder."
+    fail_reason_en: "Applicant is not recorded as female, so the scheme's woman-holder rule is not met."
+    pass_reason_hi: "आवेदक महिला दर्ज है, जिसकी आवश्यकता योजना कनेक्शन धारक के लिए रखती है।"
+    fail_reason_hi: "आवेदक महिला दर्ज नहीं है, इसलिए योजना का महिला-धारक नियम पूरा नहीं होता।"
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: eligible_ration_card
+    field: ration_card_type
+    condition:
+      "in": [{ "var": "ration_card_type" }, ["AAY", "PHH", "BPL"]]
+    pass_reason_en: "Ration card is recorded as AAY, PHH, or BPL, matching the draft poverty proxy."
+    fail_reason_en: "Ration card is not recorded as AAY, PHH, or BPL under the draft poverty proxy."
+    pass_reason_hi: "राशन कार्ड एएवाई, पीएचएच या बीपीएल दर्ज है, जो प्रारूपिक गरीबी प्रॉक्सी से मेल खाता है।"
+    fail_reason_hi: "राशन कार्ड प्रारूपिक गरीबी प्रॉक्सी के अनुसार एएवाई, पीएचएच या बीपीएल दर्ज नहीं है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for the scheme record and subsidy credit."
+    fail_reason_en: "Applicant does not have a bank account for the scheme record and subsidy credit."
+    pass_reason_hi: "योजना अभिलेख और सब्सिडी जमा के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "योजना अभिलेख और सब्सिडी जमा के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: ration_card
+    name_en: "Ration card or official family eligibility record"
+    name_hi: "राशन कार्ड या आधिकारिक परिवार पात्रता अभिलेख"
+    mandatory: true
+    note: "The official distributor or portal verifies the card. Do not upload identity numbers to YojanaSetu."
+  - id: identity_proof
+    name_en: "Identity proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official LPG portal at https://www.pmuy.gov.in/ and use only the links shown there."
+    - "Submit the new connection application through the official distributor or portal channel named there and keep the acknowledgement."
+    - "YojanaSetu does not submit applications; check connection and subsidy status only through the official distributor or portal."
+  offline:
+    - "Visit an authorised LPG distributor with the documents named in the official guidelines and ask for a written acknowledgement."
+    - "Confirm that the connection is issued in the applicant's name and that no agent fee was demanded."
+official_url: "https://www.pmuy.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for the current application process and any enrolment windows."
+source_url: "https://www.pmuy.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for an LPG connection. Apply only through an authorised distributor or the official portal. Verify any cash demand or door-step offer through the distributor or official helpline before paying."
+test_cases:
+  - name: "Adult woman with BPL ration card and bank account is eligible"
+    profile:
+      age: 30
+      gender: female
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact age boundary of 18 and AAY card pass"
+    profile:
+      age: 18
+      gender: female
+      ration_card_type: AAY
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 35
+      gender: female
+      ration_card_type: PHH
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing ration card returns NEED_MORE_INFO"
+    profile:
+      age: 30
+      gender: female
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["ration_card_type"]
+  - name: "Male applicant is not eligible"
+    profile:
+      age: 30
+      gender: male
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "APL ration card is not eligible under the draft proxy"
+    profile:
+      age: 30
+      gender: female
+      ration_card_type: APL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant under 18 is not eligible"
+    profile:
+      age: 17
+      gender: female
+      ration_card_type: BPL
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

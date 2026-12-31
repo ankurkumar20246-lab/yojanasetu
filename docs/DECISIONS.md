@@ -1,6 +1,6 @@
 # Architectural Decision Records
 
-Decisions accepted during Phases 0 through 4. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
+Decisions accepted during Phases 0 through 6. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -23,6 +23,16 @@ Decisions accepted during Phases 0 through 4. Each record states the context, th
 | [ADR-017](#adr-017-print-stylesheet-and-plain-text-export-instead-of-pdf-libraries) | Print stylesheet and plain-text export instead of PDF libraries | Accepted |
 | [ADR-018](#adr-018-browser-first-voice-adapters-and-guided-voice-flow) | Browser-first voice adapters with opt-in BHASHINI fallback and guided voice flow | Accepted |
 | [ADR-019](#adr-019-zero-pii-checklist-print-and-whatsapp-sms-qr-sharing) | Zero-PII checklist, print, and WhatsApp/SMS/SVG-QR sharing | Accepted |
+| [ADR-020](#adr-020-family-mode-and-conflict-aware-household-benefit-aggregation) | Family Mode and conflict-aware household benefit aggregation | Accepted |
+| [ADR-021](#adr-021-non-mutating-what-if-simulator) | Non-mutating What-If Simulator | Accepted |
+| [ADR-022](#adr-022-offline-first-nearby-help-directory-with-bundled-fallback) | Offline-first Nearby Help directory with bundled fallback | Accepted |
+| [ADR-023](#adr-023-rfc-5545-ics-export-and-strictly-opt-in-browser-notifications) | RFC 5545 `.ics` export and strictly opt-in browser notifications | Accepted |
+| [ADR-024](#adr-024-zero-persistence-assisted-csc-mode) | Zero-persistence Assisted CSC Mode | Accepted |
+| [ADR-025](#adr-025-20-scheme-governance-and-cross-language-parity) | 20-scheme governance and cross-language parity | Accepted |
+| [ADR-026](#adr-026-token-guarded-admin-rule-portal-with-validated-diff-versions-and-rollback) | Token-guarded admin rule portal with validated diff, versions, and rollback | Accepted |
+| [ADR-027](#adr-027-human-gated-change-monitor-with-hash-only-review-tasks) | Human-gated change monitor with hash-only review tasks | Accepted |
+| [ADR-028](#adr-028-deterministic-bm25-extractive-qa-with-citations-and-offline-fallback) | Deterministic BM25 extractive Q&A with citations and offline fallback | Accepted |
+| [ADR-029](#adr-029-cacheable-public-api-and-stateless-mock-messaging-adapters) | Cacheable public API and stateless mock messaging adapters | Accepted |
 
 ## ADR-001: Project name YojanaSetu
 
@@ -433,3 +443,81 @@ Decisions accepted during Phases 0 through 4. Each record states the context, th
 - A volunteer can enter Assisted Mode at any time; this deliberately wipes any previously saved local data on that browser so no prior citizen record remains. There is no cross-tab synchronization or recovery of cleared data.
 - Closing or reloading the tab in Assisted Mode loses the current citizen's unsaved answers by design; the volunteer can still hand over the screen mid-session and use "Next Citizen (Reset)" between citizens.
 - Assisted Mode does not disable non-PII public caching (schemes, languages, help centers) in the Workbox service worker, which contains no citizen data.
+
+## ADR-025: 20-scheme governance and cross-language parity
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Phase 6 expands the catalogue from 5 to 20 schemes so the deterministic rules core covers the main Central and Uttar Pradesh welfare categories. More seeded rules raise the risk of schema drift, stale source links, untested clauses, or divergence between the Python backend and TypeScript browser engines. Every new record is draft data until a human verifies it against the official source.
+
+**Decision.** Add 15 YAML records under `schemes/central/` and `schemes/up/`, reaching 10 Central and 10 Uttar Pradesh schemes across 10 required categories (`farmer`, `student`, `women`, `senior_citizen`, `disability`, `health`, `housing`, `unorganised_worker`, `small_business`, `financial_inclusion`). Each record must pass Draft 2020-12 schema validation, carry English and Hindi title and summary copy, at least 5 embedded non-PII QA cases (147 total), an official `.gov.in`/`.nic.in` `source_url`, an `https://` `official_url`, a safety note, `needs_verification: true`, and a `last_verified` date inside the existing 150/180-day freshness window. Every embedded case is evaluated by the Python engine in `test_phase6_platform.py` and by both engines in `packages/rules-engine-ts/tests/parity.test.ts`; the parity dump runs all 147 cases in `en` and `hi` (294 evaluations) and compares the complete result object, including status, confidence, reasons, missing fields, benefit amount, conflicts, and metadata. `scripts/sync-schemes.mjs` regenerates `src/generated/schemes.json` (20 schemes, 23 languages, 7 help centers) before web tests and builds.
+
+**Consequences.**
+
+- Any regression in a new scheme's JSON Logic, clauses, translated reasons, or metadata fails either the backend suite or the cross-language parity test.
+- All 20 records remain visibly marked `needs_verification: true`; the catalogue now exposes 20 draft schemes, not 20 officially certified rules.
+- The bundled scheme snapshot grows the main web JS chunk to ~233 kB gzip; Phase 7 should split routes/admin code before adding more heavy client features.
+- The added seeds remain data-only: no new Python or TypeScript eligibility operator is introduced.
+
+## ADR-026: Token-guarded admin rule portal with validated diff, versions, and rollback
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Rule stewards need to correct scheme copy or clauses without hand-editing files and without risking an invalid rule reaching citizens. The admin surface must be separate from citizen data, work with zero mandatory cloud services, and preserve a review trail.
+
+**Decision.** Add Alembic revision `0002_admin_rules` with `rule_submissions`, `rule_versions`, and `change_review_tasks` tables. `/api/v1/admin/*` endpoints require an `X-Admin-Token` header compared in constant time with `ADMIN_API_TOKEN` (default `dev-admin-token` for local development). The web `/admin` page holds the token only in React state for the open tab and sends it only in that header. Submissions run the same schema parser and evaluate every embedded test case before being stored as `pending` with a unified diff; preview validates and diffs without storing anything. Approval re-validates the stored YAML (so a tampered pending row still fails), snapshots an append-only `rule_versions` row with an incrementing `version_number`, updates the in-memory active scheme tuple, and writes YAML only when `ADMIN_RULES_DIR` is configured. Rejection records a review note without touching active rules. Rollback re-validates the target version, activates it, and records the rollback as a new version entry rather than deleting history. The `/admin` UI exposes tabbed Editor, Review, Versions, and Monitor panels with a deterministic form-to-YAML field patcher (`yamlBuilder.ts`), raw YAML editing, preview diff, submission queue, version history, and rollback controls.
+
+**Consequences.**
+
+- Approved changes are immediately visible to the running API process, while restarts reload repository YAML unless `ADMIN_RULES_DIR` persists approved files; the rules directory is therefore the explicit persistence switch.
+- Version history is append-only and rollbacks are auditable; a rollback is a new version number, not a history rewrite.
+- The default admin token is local-only; production deployments must override `ADMIN_API_TOKEN` and should keep the admin route off public networks.
+- No citizen data is accepted by or stored in the admin tables; schema limits cap YAML at 500,000 characters, review notes at 1,000 characters, and actor labels at 120 characters.
+
+## ADR-027: Human-gated change monitor with hash-only review tasks
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Official scheme pages change, and automated scraping can quietly corrupt eligibility rules if it is allowed to rewrite YAML. The project needs an early-warning signal that works offline by default and never stores page content or citizen data.
+
+**Decision.** `services/change_monitor.py` iterates loaded schemes and fetches each `source_url` through an injectable `SourceFetcher`: `MockSourceFetcher` by default in `MOCK_MODE`, or `HttpSourceFetcher` with `httpx` and a 10-second timeout when mock mode is disabled. Only a lowercase SHA-256 hash is stored in `change_review_tasks`; page bodies are discarded. The first successful fetch for a source records a resolved baseline row (`resolution_note="baseline"`). A later hash mismatch opens one `open` task per distinct new hash, stores `old_hash`/`new_hash`, and records fetch failures by scheme slug instead of failing the run. The monitor never edits scheme YAML, creates submissions, or creates rule versions. Resolving or dismissing a task records the note and timestamp only. `POST /api/v1/admin/change-monitor/run`, `GET /api/v1/admin/change-tasks`, and `POST /api/v1/admin/change-tasks/{task_id}/resolve` expose the workflow behind the admin token. `app/tasks/celery_app.py` defines an hourly `change-monitor-hourly` beat entry and an import-safe stub when Celery is not installed; the local-first execution path is the admin endpoint, and the Celery task is a placeholder that reports local configuration.
+
+**Consequences.**
+
+- The monitor is advisory only; a changed official page always requires a human to create, review, and approve a rule change.
+- No fetched page text, citizen input, or contact data is persisted; only public URLs and hashes are stored.
+- Celery and Redis remain optional; tests import the task module and run the monitor with the mock fetcher without any broker or network access.
+
+## ADR-028: Deterministic BM25 extractive Q&A with citations and offline fallback
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Citizens and volunteers need quick answers from the verified scheme records without relying on a hosted language model that can invent eligibility advice or leak queries. The feature must also work offline and degrade silently when no API is reachable.
+
+**Decision.** `POST /api/v1/qa` accepts `question` (1-1000 characters, non-blank), `lang`, and an optional `scheme_slug` (404 when unknown). `services/rag_qa.py` builds deterministic chunks only from documented scheme fields already present in the loaded YAML: title, summary, benefit summary, who it is for, deadlines, helpline, owner, safety note, required documents, application steps, and eligibility clauses. Tokenisation is Unicode-aware, lowercases, removes stopwords and one-character tokens, and scores chunks with BM25 (`k1=1.5`, `b=0.75`). A chunk must match at least half of the unique query tokens (`ceil(n/2)`) to qualify. The top two distinct chunks are returned as an extractive answer joined by blank lines, with citations containing `scheme_id`, `slug`, `title`, `section`, `source_url`, and `excerpt`, plus a localised disclaimer. Unsupported questions return `grounded: false`, no citations, and the localised "I don't know" message. The web `/ask` page calls the endpoint when online, sends only the question, language, and optional scheme slug, and falls back silently to `src/lib/localQa.ts`, a mirrored deterministic BM25 search over the bundled scheme snapshot, when offline or on any request failure. Online/offline and grounded/unknown badges make the source and confidence visible.
+
+**Consequences.**
+
+- Answers are extractive and traceable to official-source-backed scheme fields; no LLM, vector store, embedding model, or external network call is used, and there is no hallucinated prose.
+- Questions that do not share enough terms with reviewed records intentionally return "I don't know" rather than a guess; exact wording matters more than semantic paraphrase.
+- The endpoint receives the question text only from an explicit user submit; no profile or identifying data is included, and the browser fallback works with zero backend configuration.
+- Tests cover cited online answers, ungrounded responses, offline local fallback, service-unreachable fallback, and the local unknown-answer path.
+
+## ADR-029: Cacheable public API and stateless mock messaging adapters
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** External civic tools and lightweight messaging channels need read-only access to the scheme catalogue and a way to answer common scheme questions without a citizen account. The project must not expose citizen data or require paid messaging providers in the default setup.
+
+**Decision.** Add read-only public endpoints under `/api/v1/public`: `GET /public/schemes` supports `state`, `category`, `level`, `limit` (1-100), `offset`, and `lang` with pagination metadata; `GET /public/schemes/{slug}` returns one localised scheme or 404; `GET /public/stats` returns aggregate counts only (total, `needs_verification`, by level, category, freshness, latest/oldest verified date). All three send `Cache-Control: public, max-age=300, stale-while-revalidate=60` and perform no database writes. Add `POST /api/v1/bot/webhook/{channel}` for `whatsapp` and `sms` through `adapters/messaging.py` mock adapters. The adapters parse common flat and nested WhatsApp payload shapes and SMS `From`/`Body` shapes, reject blank or over-2000-character messages, reject any message containing a 12-digit Aadhaar-like number with 422 before lookup, hash the sender identifier to a 24-character session id, keep only matched public scheme slugs in a lock-protected in-process map, and reply with up to three matching public scheme summaries (title, summary, benefit, official URL, last verified) plus the localised disclaimer. Unsupported channels return 404. Both features are documented in regenerated `docs/openapi.json` (28 paths).
+
+**Consequences.**
+
+- Public responses are safe to cache because they contain only reviewed public scheme metadata and aggregate counts; no citizen PII table or log is touched.
+- Bot adapters are explicitly mock/local shapes, not production WhatsApp/SMS transports, and session state is process-local and lost on restart; there is no message persistence.
+- Aadhaar-like numbers are rejected before processing and are not echoed in error responses; tests verify table counts remain unchanged for all public and bot calls.

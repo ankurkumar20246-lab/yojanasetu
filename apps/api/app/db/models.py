@@ -15,6 +15,7 @@ from sqlalchemy import (
     DateTime,
     Integer,
     String,
+    Text,
     UniqueConstraint,
     func,
     text,
@@ -41,6 +42,8 @@ HELP_CENTER_TYPES: tuple[str, ...] = (
     "helpline",
 )
 METRIC_TYPES: tuple[str, ...] = ("scheme_match", "blocking_field")
+SUBMISSION_STATUSES: tuple[str, ...] = ("pending", "approved", "rejected")
+CHANGE_TASK_STATUSES: tuple[str, ...] = ("open", "resolved", "dismissed")
 
 
 def _utc_now() -> datetime:
@@ -134,3 +137,90 @@ class AggregateMetric(Base):
         onupdate=_utc_now,
         server_default=func.now(),
     )
+
+
+class RuleSubmission(Base):
+    """A proposed scheme YAML change reviewed by an administrator. No citizen data."""
+
+    __tablename__ = "rule_submissions"
+    __table_args__ = (
+        CheckConstraint(
+            _in_clause("status", SUBMISSION_STATUSES),
+            name="ck_rule_submission_status",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    scheme_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    scheme_slug: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    base_version: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    proposed_yaml: Mapped[str] = mapped_column(Text, nullable=False)
+    diff: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="pending", server_default=text("'pending'")
+    )
+    submitted_by: Mapped[str] = mapped_column(
+        String(120), nullable=False, default="admin", server_default=text("'admin'")
+    )
+    review_note: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utc_now,
+        server_default=func.now(),
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class RuleVersion(Base):
+    """Immutable snapshot of an approved scheme YAML for version history and rollback."""
+
+    __tablename__ = "rule_versions"
+    __table_args__ = (
+        UniqueConstraint("scheme_slug", "version_number", name="uq_rule_version_number"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    scheme_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    scheme_slug: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    version_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    yaml_content: Mapped[str] = mapped_column(Text, nullable=False)
+    diff: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    submission_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    change_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utc_now,
+        server_default=func.now(),
+    )
+
+
+class ChangeReviewTask(Base):
+    """Official-source hash change alert. It never stores rules or edits YAML automatically."""
+
+    __tablename__ = "change_review_tasks"
+    __table_args__ = (
+        CheckConstraint(
+            _in_clause("status", CHANGE_TASK_STATUSES),
+            name="ck_change_review_task_status",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    scheme_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
+    scheme_slug: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    source_url: Mapped[str] = mapped_column(String(500), nullable=False)
+    old_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    new_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(
+        String(16), nullable=False, default="open", server_default=text("'open'")
+    )
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=_utc_now,
+        server_default=func.now(),
+    )
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolution_note: Mapped[str | None] = mapped_column(String(500), nullable=True)

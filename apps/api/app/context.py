@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -13,13 +14,18 @@ from .adapters.bhashini import BhashiniAdapter
 from .adapters.llm_base import LLMAdapter
 from .config import Settings
 from .middleware import RateLimiter
+from .services.change_monitor import SourceFetcher
 
 SessionFactory = sessionmaker[Session]
 
 
-@dataclass(frozen=True)
+@dataclass
 class AppContext:
-    """Runtime collaborators created once per application instance."""
+    """Runtime collaborators created once per application instance.
+
+    ``schemes`` is intentionally mutable through the admin rule service so an
+    approved version or rollback takes effect without restarting the API.
+    """
 
     settings: Settings
     schemes: tuple[dict[str, object], ...]
@@ -28,6 +34,9 @@ class AppContext:
     bhashini_adapter: BhashiniAdapter
     llm_adapter: LLMAdapter
     rate_limiter: RateLimiter
+    source_fetcher: SourceFetcher
+    rules_dir: Path | None = None
+    scheme_yaml: dict[str, str] = field(default_factory=dict)
 
 
 def get_context(request: Request) -> AppContext:

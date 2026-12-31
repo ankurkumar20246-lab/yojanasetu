@@ -464,3 +464,219 @@ class AnalyticsSummaryResponse(BaseModel):
 
     top_matched_schemes: list[SchemeMatchMetricModel]
     top_blocking_fields: list[BlockingFieldMetricModel]
+
+
+# --------------------------------------------------------------------------- Q&A
+
+
+class QARequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=1000)
+    lang: LanguageCode = "en"
+    scheme_slug: str | None = Field(
+        default=None, min_length=1, max_length=120, pattern=SLUG_PATTERN
+    )
+
+    @field_validator("question")
+    @classmethod
+    def _non_blank_question(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("question must not be blank")
+        return stripped
+
+
+class QACitationModel(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    scheme_id: str
+    slug: str
+    title: str
+    section: str
+    source_url: str
+    excerpt: str
+
+
+class QAResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    answer: str
+    grounded: bool
+    citations: list[QACitationModel]
+    disclaimer: str
+
+
+# --------------------------------------------------------------------------- admin
+
+
+class RuleSubmissionCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    proposed_yaml: str = Field(min_length=1, max_length=500_000)
+    submitted_by: str = Field(default="admin", max_length=120)
+    review_note: str | None = Field(default=None, max_length=1000)
+
+
+class RuleSubmissionResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    id: str
+    scheme_id: str
+    scheme_slug: str
+    base_version: str | None
+    proposed_yaml: str
+    diff: str
+    status: Literal["pending", "approved", "rejected"]
+    submitted_by: str
+    review_note: str | None
+    created_at: datetime
+    reviewed_at: datetime | None
+
+
+class RuleSubmissionCreateResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    submission: RuleSubmissionResponse
+    cases_checked: int = Field(ge=0)
+
+
+class RulePreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    proposed_yaml: str = Field(min_length=1, max_length=500_000)
+
+
+class RulePreviewResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    valid: bool
+    cases_checked: int = Field(ge=0)
+    diff: str
+    detail: str | None = None
+    scheme_slug: str | None = None
+
+
+class RuleCurrentYamlResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    slug: str
+    yaml_content: str
+    version: str | None
+
+
+class RuleSubmissionListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    submissions: list[RuleSubmissionResponse]
+    total: int = Field(ge=0)
+
+
+class RuleSubmissionRejectRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    review_note: str | None = Field(default=None, max_length=1000)
+
+
+class RuleVersionResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    id: str
+    scheme_id: str
+    scheme_slug: str
+    version_number: int = Field(ge=1)
+    yaml_content: str
+    diff: str
+    submission_id: str | None
+    change_note: str | None
+    created_at: datetime
+
+
+class RuleSubmissionApproveResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    submission: RuleSubmissionResponse
+    version: RuleVersionResponse
+
+
+class RuleVersionListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    versions: list[RuleVersionResponse]
+    total: int = Field(ge=0)
+
+
+class ChangeMonitorRunResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    checked: int = Field(ge=0)
+    changed: int = Field(ge=0)
+    baseline_created: int = Field(ge=0)
+    tasks_created: int = Field(ge=0)
+    failures: list[str]
+
+
+class ChangeTaskResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", from_attributes=True)
+
+    id: str
+    scheme_id: str
+    scheme_slug: str
+    source_url: str
+    old_hash: str | None
+    new_hash: str
+    status: Literal["open", "resolved", "dismissed"]
+    detected_at: datetime
+    resolved_at: datetime | None
+    resolution_note: str | None
+
+
+class ChangeTaskListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    tasks: list[ChangeTaskResponse]
+    total: int = Field(ge=0)
+
+
+class ChangeTaskResolveRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    resolution_note: str | None = Field(default=None, max_length=500)
+    dismiss: bool = False
+
+
+# --------------------------------------------------------------------------- public API
+
+
+class PublicSchemeListResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schemes: list[SchemeSummary]
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1)
+    offset: int = Field(ge=0)
+
+
+class PublicStatsResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    total_schemes: int = Field(ge=0)
+    needs_verification: int = Field(ge=0)
+    by_level: dict[str, int]
+    by_category: dict[str, int]
+    freshness: dict[str, int]
+    latest_verified: str | None
+    oldest_verified: str | None
+
+
+# --------------------------------------------------------------------------- bot
+
+
+class BotWebhookResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    channel: str
+    session_id: str
+    reply: str
+    outbound: dict[str, object]
+    matched_schemes: list[str]

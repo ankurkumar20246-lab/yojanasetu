@@ -1,0 +1,232 @@
+id: up-widow-pension
+slug: up-widow-pension
+version: 1.0.0
+level: state
+state: UP
+category: women
+title:
+  en: "Uttar Pradesh Widow Pension (Rani Laxmibai Pension)"
+  hi: "उत्तर प्रदेश विधवा पेंशन (रानी लक्ष्मीबाई पेंशन)"
+summary:
+  en: "Monthly social-security pension for widowed residents of Uttar Pradesh whose household income is within the official area-specific ceiling and who are not receiving a conflicting pension."
+  hi: "उत्तर प्रदेश की विधवा निवासियों के लिए मासिक सामाजिक सुरक्षा पेंशन, जिनकी पारिवारिक आय आधिकारिक क्षेत्र-विशिष्ट सीमा के भीतर है और जो किसी परस्पर विरोधी पेंशन का लाभ नहीं ले रही हैं।"
+benefit_summary:
+  en: "Monthly pension credited by direct benefit transfer. The draft estimate is INR 12,000 per year (INR 1,000 per month) and must be confirmed against the current official order."
+  hi: "प्रत्यक्ष लाभ अंतरण द्वारा मासिक पेंशन। प्रारूपिक अनुमान प्रति वर्ष ₹12,000 (प्रति माह ₹1,000) है और इसे वर्तमान आधिकारिक आदेश से सत्यापित करना आवश्यक है।"
+who_is_it_for:
+  en: "Widowed women aged 18 or older residing in Uttar Pradesh with annual household income within the official ceiling of INR 46,080 in rural areas and INR 56,460 in urban areas. This draft applies the lower rural ceiling uniformly as a conservative placeholder until the area-specific rule is reviewed."
+  hi: "उत्तर प्रदेश की 18 वर्ष या अधिक आयु की विधवा महिलाएँ, जिनकी वार्षिक पारिवारिक आय ग्रामीण क्षेत्रों में ₹46,080 और शहरी क्षेत्रों में ₹56,460 की आधिकारिक सीमा के भीतर है। क्षेत्र-विशिष्ट नियम की समीक्षा तक यह प्रारूप एकरूपता से निचली ग्रामीण सीमा लागू करता है।"
+estimated_annual_benefit_inr: 12000
+benefit_type: pension
+mutually_exclusive_with:
+  - up-vriddhavastha-pension
+  - up-divyangjan-pension
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - "==": [{ "var": "gender" }, "female"]
+    - "==": [{ "var": "marital_status" }, "widowed"]
+    - ">=": [{ "var": "age" }, 18]
+    - "<=": [{ "var": "annual_income_inr" }, 46080]
+    - "==": [{ "var": "has_bank_account" }, true]
+    - "==": [{ "var": "is_dbt_enabled" }, true]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Applicant's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Applicant's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: female_applicant
+    field: gender
+    condition:
+      "==": [{ "var": "gender" }, "female"]
+    pass_reason_en: "Applicant is recorded as female, which the widow pension requires."
+    fail_reason_en: "Applicant is not recorded as female, so the widow pension rule is not met."
+    pass_reason_hi: "आवेदक महिला दर्ज है, जिसकी आवश्यकता विधवा पेंशन रखती है।"
+    fail_reason_hi: "आवेदक महिला दर्ज नहीं है, इसलिए विधवा पेंशन नियम पूरा नहीं होता।"
+  - id: widowed_marital_status
+    field: marital_status
+    condition:
+      "==": [{ "var": "marital_status" }, "widowed"]
+    pass_reason_en: "Applicant's marital status is recorded as widowed."
+    fail_reason_en: "Applicant's marital status is not recorded as widowed."
+    pass_reason_hi: "आवेदक की वैवाहिक स्थिति विधवा दर्ज है।"
+    fail_reason_hi: "आवेदक की वैवाहिक स्थिति विधवा दर्ज नहीं है।"
+  - id: age_18_plus
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: income_within_draft_ceiling
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 46080]
+    pass_reason_en: "Annual household income is INR 46,080 or less, within the conservative draft ceiling."
+    fail_reason_en: "Annual household income is above the conservative draft ceiling of INR 46,080, or the urban ceiling needs verification."
+    pass_reason_hi: "वार्षिक पारिवारिक आय ₹46,080 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।"
+    fail_reason_hi: "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹46,080 से अधिक है, या शहरी सीमा सत्यापन की मांग करती है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for pension credit."
+    fail_reason_en: "Applicant does not have a bank account for pension credit."
+    pass_reason_hi: "पेंशन जमा करने के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "पेंशन जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+  - id: dbt_enabled
+    field: is_dbt_enabled
+    condition:
+      "==": [{ "var": "is_dbt_enabled" }, true]
+    pass_reason_en: "Applicant's bank account is enabled for direct benefit transfer."
+    fail_reason_en: "Applicant's bank account is not enabled for direct benefit transfer."
+    pass_reason_hi: "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।"
+    fail_reason_hi: "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+required_documents:
+  - id: widow_status_proof
+    name_en: "Proof of widow status as specified by the official authority"
+    name_hi: "आधिकारिक प्राधिकरण द्वारा निर्दिष्ट विधवा स्थिति का प्रमाण"
+    mandatory: true
+    note: "The official office may verify it with the issuing authority. Do not upload identity numbers to YojanaSetu."
+  - id: age_proof
+    name_en: "Age proof such as voter card, ration card, or birth record"
+    name_hi: "आयु प्रमाण, जैसे मतदाता कार्ड, राशन कार्ड या जन्म अभिलेख"
+    mandatory: true
+    note: null
+  - id: income_certificate
+    name_en: "Income certificate issued by the competent authority"
+    name_hi: "सक्षम प्राधिकारी द्वारा जारी आय प्रमाण पत्र"
+    mandatory: true
+    note: "The official office may verify the certificate with the issuing authority."
+  - id: residence_proof
+    name_en: "Proof of residence in Uttar Pradesh"
+    name_hi: "उत्तर प्रदेश में निवास का प्रमाण"
+    mandatory: true
+    note: null
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh social pension portal at https://sspy-up.gov.in/ and use only the application or service links shown there."
+    - "Submit the pension application through the official link and keep the acknowledgement or reference number."
+    - "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Apply through the Gram Panchayat or the local municipal or block social welfare office as instructed on the official portal."
+    - "Ask for a written receipt and confirm that the bank details entered by the official office are correct."
+official_url: "https://sspy-up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current application or verification dates."
+source_url: "https://sspy-up.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or continue a widow pension. Pension payments are credited only to the beneficiary's own bank account. Verify any door-to-door verification visit through the local office before sharing documents."
+test_cases:
+  - name: "Widow aged 45 within the income ceiling is eligible"
+    profile:
+      age: 45
+      gender: female
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 40000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Exact boundaries of age 18 and income 46080 pass"
+    profile:
+      age: 18
+      gender: female
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 46080
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 50
+      gender: female
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 30000
+      is_dbt_enabled: true
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing DBT flag returns LIKELY"
+    profile:
+      age: 50
+      gender: female
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 30000
+      has_bank_account: true
+    expected_status: LIKELY
+    expected_missing_fields: ["is_dbt_enabled"]
+  - name: "Missing income returns NEED_MORE_INFO"
+    profile:
+      age: 50
+      gender: female
+      marital_status: widowed
+      state: UP
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["annual_income_inr"]
+  - name: "Male applicant is not eligible"
+    profile:
+      age: 50
+      gender: male
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 30000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Married applicant is not eligible"
+    profile:
+      age: 45
+      gender: female
+      marital_status: married
+      state: UP
+      annual_income_inr: 30000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant outside Uttar Pradesh is not eligible"
+    profile:
+      age: 45
+      gender: female
+      marital_status: widowed
+      state: MH
+      annual_income_inr: 30000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft ceiling is not eligible"
+    profile:
+      age: 45
+      gender: female
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 60000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant under 18 is not eligible"
+    profile:
+      age: 17
+      gender: female
+      marital_status: widowed
+      state: UP
+      annual_income_inr: 30000
+      has_bank_account: true
+      is_dbt_enabled: true
+    expected_status: NOT_ELIGIBLE

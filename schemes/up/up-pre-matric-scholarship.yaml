@@ -1,0 +1,197 @@
+id: up-pre-matric-scholarship
+slug: up-pre-matric-scholarship
+version: 1.0.0
+level: state
+state: UP
+category: student
+title:
+  en: "Uttar Pradesh Pre-Matric Scholarship"
+  hi: "उत्तर प्रदेश प्री-मैट्रिक छात्रवृत्ति"
+summary:
+  en: "Scholarship support for students in Uttar Pradesh enrolled in Classes 1 to 10, subject to family income and other conditions set by the official scholarship portal."
+  hi: "उत्तर प्रदेश में कक्षा 1 से 10 में अध्ययनरत विद्यार्थियों के लिए छात्रवृत्ति सहायता, पारिवारिक आय और आधिकारिक छात्रवृत्ति पोर्टल द्वारा निर्धारित अन्य शर्तों के अधीन।"
+benefit_summary:
+  en: "Scholarship and related allowances vary by class, category, and institution as notified on the official scholarship portal. No reliable annual amount is estimated here; check the official portal for the applicable award."
+  hi: "छात्रवृत्ति और संबंधित भत्ते आधिकारिक छात्रवृत्ति पोर्टल पर अधिसूचित कक्षा, श्रेणी और संस्थान के अनुसार भिन्न होते हैं। यहाँ कोई विश्वसनीय वार्षिक राशि अनुमानित नहीं की गई है; लागू पुरस्कार राशि आधिकारिक पोर्टल पर देखें।"
+who_is_it_for:
+  en: "Students domiciled in Uttar Pradesh aged 6 to 18 enrolled in Classes 1 to 10 whose family income is within the draft ceiling of INR 2,00,000. The exact income ceiling may depend on category and must be verified on the official scholarship portal."
+  hi: "उत्तर प्रदेश के अधिवासी 6 से 18 वर्ष आयु के विद्यार्थी, जो कक्षा 1 से 10 में अध्ययनरत हैं और जिनके परिवार की आय प्रारूपिक सीमा ₹2,00,000 के भीतर है। सटीक आय सीमा श्रेणी पर निर्भर हो सकती है और आधिकारिक छात्रवृत्ति पोर्टल पर सत्यापित करनी होगी।"
+estimated_annual_benefit_inr: null
+benefit_type: scholarship
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - "==": [{ "var": "state" }, "UP"]
+    - "==": [{ "var": "is_student" }, true]
+    - "in": [{ "var": "education_level" }, ["primary", "secondary"]]
+    - ">=": [{ "var": "age" }, 6]
+    - "<=": [{ "var": "age" }, 18]
+    - "<=": [{ "var": "annual_income_inr" }, 200000]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: state_uttar_pradesh
+    field: state
+    condition:
+      "==": [{ "var": "state" }, "UP"]
+    pass_reason_en: "Student's state is recorded as Uttar Pradesh."
+    fail_reason_en: "Student's state is not recorded as Uttar Pradesh."
+    pass_reason_hi: "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज है।"
+    fail_reason_hi: "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+  - id: currently_student
+    field: is_student
+    condition:
+      "==": [{ "var": "is_student" }, true]
+    pass_reason_en: "Applicant is recorded as a currently enrolled student."
+    fail_reason_en: "Applicant is not recorded as a currently enrolled student."
+    pass_reason_hi: "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज है।"
+    fail_reason_hi: "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज नहीं है।"
+  - id: pre_matric_level
+    field: education_level
+    condition:
+      "in": [{ "var": "education_level" }, ["primary", "secondary"]]
+    pass_reason_en: "Education level is recorded as primary or secondary, within the pre-matric classes."
+    fail_reason_en: "Education level is not recorded as primary or secondary under the draft pre-matric rule."
+    pass_reason_hi: "शिक्षा स्तर प्राथमिक या माध्यमिक दर्ज है, जो प्री-मैट्रिक कक्षाओं के भीतर है।"
+    fail_reason_hi: "शिक्षा स्तर प्रारूपिक प्री-मैट्रिक नियम के अनुसार प्राथमिक या माध्यमिक दर्ज नहीं है।"
+  - id: age_min_6
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 6]
+    pass_reason_en: "Student is 6 years of age or older."
+    fail_reason_en: "Student is under 6 years of age."
+    pass_reason_hi: "विद्यार्थी की आयु 6 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "विद्यार्थी की आयु 6 वर्ष से कम है।"
+  - id: age_max_18
+    field: age
+    condition:
+      "<=": [{ "var": "age" }, 18]
+    pass_reason_en: "Student is 18 years of age or younger, within the draft school-age band."
+    fail_reason_en: "Student is older than 18 years, outside the draft school-age band."
+    pass_reason_hi: "विद्यार्थी की आयु 18 वर्ष या उससे कम है, जो प्रारूपिक स्कूल-आयु सीमा के भीतर है।"
+    fail_reason_hi: "विद्यार्थी की आयु 18 वर्ष से अधिक है, जो प्रारूपिक स्कूल-आयु सीमा से बाहर है।"
+  - id: income_within_draft_ceiling
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 200000]
+    pass_reason_en: "Family income is INR 2,00,000 or less, within the draft ceiling."
+    fail_reason_en: "Family income is above the draft ceiling of INR 2,00,000, or the category-specific ceiling must be checked."
+    pass_reason_hi: "पारिवारिक आय ₹2,00,000 या उससे कम है, जो प्रारूपिक सीमा के भीतर है।"
+    fail_reason_hi: "पारिवारिक आय प्रारूपिक सीमा ₹2,00,000 से अधिक है, या श्रेणी-विशिष्ट सीमा जाँचनी होगी।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Student has a bank account for scholarship disbursal."
+    fail_reason_en: "Student does not have a bank account for scholarship disbursal."
+    pass_reason_hi: "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता है।"
+    fail_reason_hi: "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता नहीं है।"
+required_documents:
+  - id: school_enrolment_proof
+    name_en: "School enrolment or bonafide certificate"
+    name_hi: "स्कूल नामांकन या बोनाफाइड प्रमाण पत्र"
+    mandatory: true
+    note: "Upload documents only on the official scholarship portal, never to YojanaSetu."
+  - id: income_certificate
+    name_en: "Family income certificate"
+    name_hi: "परिवार का आय प्रमाण पत्र"
+    mandatory: true
+    note: "The official portal or school may verify it with the issuing authority."
+  - id: domicile_certificate
+    name_en: "Uttar Pradesh domicile or residence certificate"
+    name_hi: "उत्तर प्रदेश अधिवास या निवास प्रमाण पत्र"
+    mandatory: true
+    note: null
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official Uttar Pradesh scholarship portal at https://scholarship.up.gov.in/ and use only the fresh or renewal registration links shown there."
+    - "Complete registration and upload documents only on the official portal, then keep the registration number and acknowledgement."
+    - "Track verification and payment status on the official portal; YojanaSetu does not submit applications."
+  offline:
+    - "Contact the school office or the district social welfare office named on the official portal for help with registration or correction."
+    - "Ask for a written acknowledgement and confirm that the bank account is in the student's name as required by the official scheme."
+official_url: "https://scholarship.up.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current fresh and renewal registration dates."
+source_url: "https://scholarship.up.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a scholarship. Upload documents only on the official scholarship portal and verify any link or message through the school or the portal before acting on it."
+test_cases:
+  - name: "UP primary student within the income ceiling is eligible"
+    profile:
+      age: 12
+      state: UP
+      is_student: true
+      education_level: primary
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact lower boundaries of age 6 and income 200000 pass"
+    profile:
+      age: 6
+      state: UP
+      is_student: true
+      education_level: primary
+      annual_income_inr: 200000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact upper age boundary of 18 passes"
+    profile:
+      age: 18
+      state: UP
+      is_student: true
+      education_level: secondary
+      annual_income_inr: 150000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 12
+      state: UP
+      is_student: true
+      education_level: secondary
+      annual_income_inr: 100000
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing student flag returns NEED_MORE_INFO"
+    profile:
+      age: 12
+      state: UP
+      education_level: secondary
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["is_student"]
+  - name: "Higher-secondary level is not eligible under the pre-matric rule"
+    profile:
+      age: 16
+      state: UP
+      is_student: true
+      education_level: higher_secondary
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft ceiling is not eligible"
+    profile:
+      age: 12
+      state: UP
+      is_student: true
+      education_level: primary
+      annual_income_inr: 250000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Student outside Uttar Pradesh is not eligible"
+    profile:
+      age: 12
+      state: MH
+      is_student: true
+      education_level: primary
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

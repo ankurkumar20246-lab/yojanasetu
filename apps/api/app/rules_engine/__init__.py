@@ -26,6 +26,7 @@ from .loader import (
     is_stale,
     load_scheme_file,
     load_schemes,
+    parse_scheme_yaml,
     stale_schemes,
 )
 
@@ -49,5 +50,6 @@ __all__ = [
     "is_stale",
     "load_scheme_file",
     "load_schemes",
+    "parse_scheme_yaml",
     "stale_schemes",
 ]

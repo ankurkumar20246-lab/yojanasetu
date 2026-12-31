@@ -79,6 +79,39 @@ def iter_scheme_files(root: Path | None = None) -> list[Path]:
     return sorted(files, key=lambda path: path.as_posix())
 
 
+def parse_scheme_yaml(text: str) -> dict[str, object]:
+    """Parse YAML text and validate the scheme record and embedded QA profiles."""
+
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise SchemeLoadError(f"invalid YAML: {exc}") from exc
+    if not isinstance(data, dict):
+        raise SchemeLoadError("top-level YAML value must be a mapping")
+
+    scheme = cast(dict[str, object], data)
+    scheme_errors = list(_validator("scheme.schema.json").iter_errors(scheme))
+    if scheme_errors:
+        raise SchemeLoadError(f"scheme schema validation failed: {_format_errors(scheme_errors)}")
+
+    profile_validator = _validator("profile.schema.json")
+    test_cases = scheme.get("test_cases")
+    if not isinstance(test_cases, list):
+        raise SchemeLoadError("test_cases must be a list")
+    for index, test_case in enumerate(test_cases):
+        if not isinstance(test_case, dict):
+            raise SchemeLoadError(f"test_cases[{index}] must be an object")
+        case_name = test_case.get("name", f"index {index}")
+        profile = test_case.get("profile")
+        profile_errors = list(profile_validator.iter_errors(profile))
+        if profile_errors:
+            raise SchemeLoadError(
+                f"test case '{case_name}' profile failed profile.schema.json: "
+                f"{_format_errors(profile_errors)}"
+            )
+    return scheme
+
+
 def load_scheme_file(path: Path) -> dict[str, object]:
     """Parse one YAML scheme and validate it and all embedded QA profiles."""
 
@@ -87,36 +120,9 @@ def load_scheme_file(path: Path) -> dict[str, object]:
     except OSError as exc:
         raise SchemeLoadError(f"{path}: cannot read file: {exc}") from exc
     try:
-        data = yaml.safe_load(text)
-    except yaml.YAMLError as exc:
-        raise SchemeLoadError(f"{path}: invalid YAML: {exc}") from exc
-    if not isinstance(data, dict):
-        raise SchemeLoadError(f"{path}: top-level YAML value must be a mapping")
-
-    scheme = cast(dict[str, object], data)
-    scheme_errors = list(_validator("scheme.schema.json").iter_errors(scheme))
-    if scheme_errors:
-        raise SchemeLoadError(
-            f"{path}: scheme schema validation failed: {_format_errors(scheme_errors)}"
-        )
-
-    profile_validator = _validator("profile.schema.json")
-    test_cases = scheme.get("test_cases")
-    if not isinstance(test_cases, list):
-        raise SchemeLoadError(f"{path}: test_cases must be a list")
-    for index, test_case in enumerate(test_cases):
-        if not isinstance(test_case, dict):
-            raise SchemeLoadError(f"{path}: test_cases[{index}] must be an object")
-        case_name = test_case.get("name", f"index {index}")
-        profile = test_case.get("profile")
-        profile_errors = list(profile_validator.iter_errors(profile))
-        if profile_errors:
-            raise SchemeLoadError(
-                f"{path}: test case '{case_name}' profile failed profile.schema.json: "
-                f"{_format_errors(profile_errors)}"
-            )
-
-    return scheme
+        return parse_scheme_yaml(text)
+    except SchemeLoadError as exc:
+        raise SchemeLoadError(f"{path}: {exc}") from exc
 
 
 def load_schemes(root: Path | None = None) -> list[dict[str, object]]:

@@ -45,16 +45,16 @@ describe("Family Mode", () => {
 
     expect(household.members).toHaveLength(2);
     expect(household.members[0]).toMatchObject({
-      eligibleCount: 1,
+      eligibleCount: 3,
       likelyCount: 0,
       estimatedAnnualBenefitInr: 6000,
     });
     expect(household.members[1]).toMatchObject({
-      eligibleCount: 2,
+      eligibleCount: 4,
       likelyCount: 0,
       estimatedAnnualBenefitInr: 512000,
     });
-    expect(household.totalEligible).toBe(3);
+    expect(household.totalEligible).toBe(7);
     expect(household.totalLikely).toBe(0);
     expect(household.combinedEstimatedAnnualBenefitInr).toBe(518000);
     expect(household.combinedEstimatedAnnualBenefitInr).toBe(

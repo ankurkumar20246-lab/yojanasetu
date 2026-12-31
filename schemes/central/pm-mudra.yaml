@@ -1,0 +1,125 @@
+id: pm-mudra
+slug: pm-mudra
+version: 1.0.0
+level: central
+state: ALL
+category: small_business
+title:
+  en: "Pradhan Mantri MUDRA Yojana (PMMY)"
+  hi: "प्रधानमंत्री मुद्रा योजना (पीएमएमवाई)"
+summary:
+  en: "Collateral-free micro-enterprise loans for non-farm income-generating activities, offered through participating banks and financial institutions in Shishu, Kishore, and Tarun categories."
+  hi: "गैर-कृषि आय-सृजन गतिविधियों के लिए बिना जमानत के सूक्ष्म उद्यम ऋण, जो सहभागी बैंकों और वित्तीय संस्थानों द्वारा शिशु, किशोर और तरुण श्रेणियों में दिए जाते हैं।"
+benefit_summary:
+  en: "Access to micro-enterprise loans in the official Shishu, Kishore, and Tarun categories. This is a loan product; the sanctioned amount depends on the lender's assessment and no annual benefit amount is estimated here."
+  hi: "आधिकारिक शिशु, किशोर और तरुण श्रेणियों में सूक्ष्म उद्यम ऋण की सुविधा। यह एक ऋण उत्पाद है; स्वीकृत राशि ऋणदाता के आकलन पर निर्भर करती है और यहाँ कोई वार्षिक लाभ राशि अनुमानित नहीं की गई है।"
+who_is_it_for:
+  en: "Adults starting or running a non-farm micro enterprise who need working-capital or equipment finance and hold a bank account. This draft uses small-business, self-employed, or unorganised-worker occupation and a bank account as proxies; the lender makes the final credit decision."
+  hi: "ऐसे वयस्क जो गैर-कृषि सूक्ष्म उद्यम शुरू कर रहे हैं या चला रहे हैं, जिन्हें कार्यशील पूँजी या उपकरण वित्त चाहिए और जिनके पास बैंक खाता है। यह प्रारूप लघु व्यवसाय, स्वरोजगार या असंगठित कामगार व्यवसाय और बैंक खाते का प्रॉक्सी के रूप में उपयोग करता है; अंतिम ऋण निर्णय ऋणदाता करता है।"
+estimated_annual_benefit_inr: null
+benefit_type: loan
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - ">=": [{ "var": "age" }, 18]
+    - "in": [{ "var": "occupation" }, ["small_business", "self_employed", "unorganised_worker"]]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: enterprise_occupation
+    field: occupation
+    condition:
+      "in": [{ "var": "occupation" }, ["small_business", "self_employed", "unorganised_worker"]]
+    pass_reason_en: "Occupation is recorded as small business, self-employed, or unorganised worker, matching a non-farm enterprise."
+    fail_reason_en: "Occupation is not recorded as a non-farm enterprise category under the draft rule."
+    pass_reason_hi: "व्यवसाय लघु व्यवसाय, स्वरोजगार या असंगठित कामगार दर्ज है, जो गैर-कृषि उद्यम से मेल खाता है।"
+    fail_reason_hi: "व्यवसाय प्रारूपिक नियम के अनुसार गैर-कृषि उद्यम श्रेणी में दर्ज नहीं है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for loan processing and repayment."
+    fail_reason_en: "Applicant does not have a bank account for loan processing and repayment."
+    pass_reason_hi: "ऋण प्रक्रिया और पुनर्भुगतान के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "ऋण प्रक्रिया और पुनर्भुगतान के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: identity_proof
+    name_en: "Identity proof as specified by the lender or official portal"
+    name_hi: "ऋणदाता या आधिकारिक पोर्टल द्वारा निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only with the official lender, never in YojanaSetu."
+  - id: address_proof
+    name_en: "Address proof as specified by the lender"
+    name_hi: "ऋणदाता द्वारा निर्दिष्ट पता प्रमाण"
+    mandatory: true
+    note: null
+  - id: business_proof
+    name_en: "Business or activity proof requested by the lender"
+    name_hi: "ऋणदाता द्वारा माँगा गया व्यवसाय या गतिविधि प्रमाण"
+    mandatory: false
+    note: "The lender decides which supporting records are needed for the loan category."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official JanSamarth portal at https://www.jansamarth.gov.in/ and use only the links shown there to locate a MUDRA loan or a participating lender."
+    - "Submit the loan application only through the official portal or lender channel and keep the application reference."
+    - "YojanaSetu does not submit loan applications or promise a sanction; verify eligibility and terms with the participating lender."
+  offline:
+    - "Visit a participating bank or microfinance branch with the documents named by the lender and ask for a written acknowledgement."
+    - "Read the sanction letter and repayment schedule carefully, and confirm all charges before signing."
+official_url: "https://www.jansamarth.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; there is no single public deadline. Check with the official lender for current processing dates."
+source_url: "https://www.jansamarth.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an advance fee, share an OTP, or share Aadhaar or bank account numbers to a loan agent. MUDRA loans are offered only through participating banks and financial institutions. Verify every lender, fee, and repayment term through the official portal or branch before signing any document."
+test_cases:
+  - name: "Small-business applicant with a bank account is eligible"
+    profile:
+      age: 30
+      occupation: small_business
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact age boundary of 18 passes for a self-employed applicant"
+    profile:
+      age: 18
+      occupation: self_employed
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns NEED_MORE_INFO below the LIKELY threshold"
+    profile:
+      age: 32
+      occupation: small_business
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing occupation returns NEED_MORE_INFO"
+    profile:
+      age: 32
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["occupation"]
+  - name: "Salaried applicant is not eligible"
+    profile:
+      age: 30
+      occupation: salaried
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant under 18 is not eligible"
+    profile:
+      age: 17
+      occupation: small_business
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

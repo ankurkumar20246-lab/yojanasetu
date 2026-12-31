@@ -2407,3 +2407,249 @@ html[data-low-bandwidth="true"] .reminders-page .decorative {
 :lang(hi) .reminder-card {
   font-family: "Noto Sans Devanagari", var(--font-sans);
 }
+
+/* ---------- Phase 6: Grounded Q&A and Admin rule portal ---------- */
+
+.ask-result-head,
+.admin-panel-head,
+.admin-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.ask-answer-body p {
+  margin: 0;
+}
+
+.ask-answer-body p + p {
+  margin-block-start: 0.75rem;
+}
+
+.ask-citation-list,
+.admin-submission-list,
+.admin-version-list,
+.admin-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ask-citation-card,
+.admin-submission-card,
+.admin-version-card,
+.admin-task-card {
+  padding: 0.875rem;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.ask-citation-card > * + *,
+.admin-submission-card > * + *,
+.admin-version-card > * + *,
+.admin-task-card > * + * {
+  margin-block-start: 0.6rem;
+}
+
+.ask-citation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.ask-citation-title,
+.admin-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.ask-citation-excerpt {
+  margin: 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 3px solid var(--color-line);
+  color: var(--color-muted);
+}
+
+.ask-citation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.admin-page {
+  max-width: 60rem;
+}
+
+.admin-token-card > * + * {
+  margin-block-start: 0.6rem;
+}
+
+.admin-feedback:empty {
+  display: none;
+}
+
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--color-line);
+}
+
+.admin-tab-active,
+.admin-tab[aria-selected="true"] {
+  border-color: var(--color-accent);
+  background: #e9f1ed;
+  color: var(--color-accent);
+}
+
+.admin-tab-panel[hidden] {
+  display: none;
+}
+
+.admin-tab-panel:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.admin-panel-head .section-title,
+.admin-tasks-head .subsection-title {
+  margin: 0;
+}
+
+.admin-editor-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.admin-editor-actions {
+  margin-block-start: 0;
+}
+
+.admin-builder-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.admin-builder-fieldset .subsection-title {
+  margin-block-start: 0;
+  padding: 0;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-field-wide {
+  grid-column: 1 / -1;
+}
+
+.admin-yaml-editor,
+.admin-diff {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.admin-yaml-editor {
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.admin-preview {
+  margin-block-start: 0.75rem;
+}
+
+.admin-diff {
+  margin: 0;
+  padding: 0.75rem;
+  max-height: 26rem;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-subtle);
+  color: var(--color-ink);
+  white-space: pre;
+}
+
+.admin-diff-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.admin-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.admin-meta-grid dt {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.admin-meta-grid dd {
+  margin: 0.1rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-meta-grid a {
+  color: var(--color-accent);
+  text-underline-offset: 2px;
+}
+
+.admin-hash {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.admin-run-summary > * + * {
+  margin-block-start: 0.6rem;
+}
+
+.admin-run-summary ul {
+  margin: 0.35rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.admin-submission-card .form-field,
+.admin-task-card .form-field {
+  margin-block-start: 0.6rem;
+}
+
+.admin-submission-card .form-actions,
+.admin-version-card .form-actions,
+.admin-task-card .form-actions {
+  margin-block-start: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .admin-editor-controls {
+    grid-template-columns: 1fr;
+  }
+}

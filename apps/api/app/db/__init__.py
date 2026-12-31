@@ -1,7 +1,14 @@
 """Database layer: SQLAlchemy 2.0 models, sessions, and seed helpers."""
 
 from .base import Base
-from .models import AggregateMetric, FeedbackReport, HelpCenter
+from .models import (
+    AggregateMetric,
+    ChangeReviewTask,
+    FeedbackReport,
+    HelpCenter,
+    RuleSubmission,
+    RuleVersion,
+)
 from .seed import HELP_CENTER_SEEDS, SeedResult, seed_help_centers
 from .session import (
     build_engine,
@@ -13,9 +20,12 @@ from .session import (
 __all__ = [
     "AggregateMetric",
     "Base",
+    "ChangeReviewTask",
     "FeedbackReport",
     "HELP_CENTER_SEEDS",
     "HelpCenter",
+    "RuleSubmission",
+    "RuleVersion",
     "SeedResult",
     "build_engine",
     "create_session_factory",

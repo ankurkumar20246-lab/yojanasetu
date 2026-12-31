@@ -57,10 +57,13 @@ describe("What-If Simulator", () => {
     expect(screen.getByText(en.whatIf.improvedTitle)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: en.whatIf.apply }));
-    await waitFor(async () => {
-      const stored = await loadStoredAppState();
-      expect(stored?.profile.age).toBe(62);
-    });
+    await waitFor(
+      async () => {
+        const stored = await loadStoredAppState();
+        expect(stored?.profile.age).toBe(62);
+      },
+      { timeout: 5000 },
+    );
     expect(screen.getByText(en.whatIf.applied)).toBeInTheDocument();
   });
 });

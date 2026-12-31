@@ -1,0 +1,142 @@
+id: pm-svanidhi
+slug: pm-svanidhi
+version: 1.0.0
+level: central
+state: ALL
+category: small_business
+title:
+  en: "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)"
+  hi: "प्रधानमंत्री स्ट्रीट वेंडर आत्मनिर्भर निधि (पीएम स्वनिधि)"
+summary:
+  en: "Working-capital loan support for eligible urban street vendors to help resume and grow their livelihood activity, with loan tiers and interest subsidy set by the official guidelines."
+  hi: "पात्र शहरी रेहड़ी-पटरी विक्रेताओं को उनकी आजीविका फिर से शुरू करने और बढ़ाने के लिए कार्यशील पूँजी ऋण सहायता, जिसमें ऋण श्रेणियाँ और ब्याज सब्सिडी आधिकारिक दिशानिर्देशों से तय होती हैं।"
+benefit_summary:
+  en: "Access to working-capital loans in tiers as notified officially, with interest subsidy and timely-repayment incentives as set by the scheme. This is a loan, not a cash grant, and no annual benefit amount is estimated here."
+  hi: "आधिकारिक रूप से अधिसूचित श्रेणियों में कार्यशील पूँजी ऋण की सुविधा, जिसमें ब्याज सब्सिडी और समय पर पुनर्भुगतान प्रोत्साहन योजना द्वारा तय होते हैं। यह ऋण है, नकद अनुदान नहीं, और यहाँ कोई वार्षिक लाभ राशि अनुमानित नहीं की गई है।"
+who_is_it_for:
+  en: "Street vendors who can show a certificate of vending or letter of recommendation as required by the official portal. This draft uses self-employment or small-business occupation and an income proxy up to INR 3,00,000; vendor certification must be verified separately."
+  hi: "रेहड़ी-पटरी विक्रेता जो आधिकारिक पोर्टल के अनुसार वेंडिंग प्रमाण पत्र या सिफारिश पत्र दिखा सकते हैं। यह प्रारूप स्वरोजगार या लघु व्यवसाय व्यवसाय और ₹3,00,000 तक की आय प्रॉक्सी का उपयोग करता है; विक्रेता प्रमाणन अलग से सत्यापित करना होगा।"
+estimated_annual_benefit_inr: null
+benefit_type: loan
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - ">=": [{ "var": "age" }, 18]
+    - "in": [{ "var": "occupation" }, ["small_business", "self_employed"]]
+    - "<=": [{ "var": "annual_income_inr" }, 300000]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: age_major
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: vendor_occupation_proxy
+    field: occupation
+    condition:
+      "in": [{ "var": "occupation" }, ["small_business", "self_employed"]]
+    pass_reason_en: "Occupation is recorded as small business or self-employed, matching the draft vendor proxy."
+    fail_reason_en: "Occupation is not recorded as small business or self-employed under the draft vendor proxy."
+    pass_reason_hi: "व्यवसाय लघु व्यवसाय या स्वरोजगार दर्ज है, जो प्रारूपिक विक्रेता प्रॉक्सी से मेल खाता है।"
+    fail_reason_hi: "व्यवसाय प्रारूपिक विक्रेता प्रॉक्सी के अनुसार लघु व्यवसाय या स्वरोजगार दर्ज नहीं है।"
+  - id: income_within_draft_ceiling
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 300000]
+    pass_reason_en: "Annual household income is INR 3,00,000 or less, within the conservative draft ceiling."
+    fail_reason_en: "Annual household income is above the conservative draft ceiling of INR 3,00,000."
+    pass_reason_hi: "वार्षिक पारिवारिक आय ₹3,00,000 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।"
+    fail_reason_hi: "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹3,00,000 से अधिक है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for loan disbursal and repayment."
+    fail_reason_en: "Applicant does not have a bank account for loan disbursal and repayment."
+    pass_reason_hi: "ऋण संवितरण और पुनर्भुगतान के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "ऋण संवितरण और पुनर्भुगतान के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: vendor_certificate
+    name_en: "Certificate of vending or letter of recommendation as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट वेंडिंग प्रमाण पत्र या सिफारिश पत्र"
+    mandatory: true
+    note: "Issued by the local urban body or the authority named on the official portal. Do not upload identity numbers to YojanaSetu."
+  - id: identity_proof
+    name_en: "Identity proof as specified on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण"
+    mandatory: true
+    note: "Enter identity details only on the official portal, never in YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+application_steps:
+  online:
+    - "Open the official PM SVANidhi portal at https://pmsvanidhi.mohua.gov.in/ and use only the links shown there."
+    - "Submit or check the loan application through the official portal or the participating bank or microfinance link named there, and keep the reference number."
+    - "YojanaSetu does not submit loan applications; verify sanction and repayment status only on the official portal or lender."
+  offline:
+    - "Visit the participating bank branch, urban local body camp, or Common Service Centre named in the official guidelines for application help."
+    - "Ask for a written acknowledgement and confirm the loan terms and repayment schedule before signing."
+official_url: "https://pmsvanidhi.mohua.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current application or verification dates."
+source_url: "https://pmsvanidhi.mohua.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a loan. PM SVANidhi loans are processed only through the official portal or participating lender. Read every repayment term before signing and verify any fee demand through the official portal or lender."
+test_cases:
+  - name: "Small-business applicant with income within the ceiling is eligible"
+    profile:
+      age: 30
+      occupation: small_business
+      annual_income_inr: 120000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact boundaries of age 18 and income 300000 pass"
+    profile:
+      age: 18
+      occupation: self_employed
+      annual_income_inr: 300000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 32
+      occupation: small_business
+      annual_income_inr: 100000
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing income returns NEED_MORE_INFO"
+    profile:
+      age: 32
+      occupation: small_business
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["annual_income_inr"]
+  - name: "Salaried applicant is not eligible"
+    profile:
+      age: 30
+      occupation: salaried
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft ceiling is not eligible"
+    profile:
+      age: 30
+      occupation: small_business
+      annual_income_inr: 500000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Applicant under 18 is not eligible"
+    profile:
+      age: 17
+      occupation: small_business
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

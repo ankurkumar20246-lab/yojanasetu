@@ -1,0 +1,158 @@
+id: e-shram-pmsym
+slug: e-shram-pmsym
+version: 1.0.0
+level: central
+state: ALL
+category: unorganised_worker
+title:
+  en: "e-Shram and Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)"
+  hi: "ई-श्रम और प्रधानमंत्री श्रम योगी मान-धन (पीएम-स्वयं)"
+summary:
+  en: "Registration and old-age pension support for eligible unorganised workers, based on the e-Shram registration and the PM-SYM pension scheme for workers aged 18 to 40."
+  hi: "पात्र असंगठित कामगारों के लिए पंजीकरण और वृद्धावस्था पेंशन सहायता, जो ई-श्रम पंजीकरण और 18 से 40 वर्ष आयु के कामगारों के लिए पीएम-स्वयं पेंशन योजना पर आधारित है।"
+benefit_summary:
+  en: "A minimum assured monthly pension after age 60 as set by the official PM-SYM rules, with a matching government contribution during the contribution period. The draft annual estimate is INR 36,000 (INR 3,000 per month) and must be confirmed against the current official notification."
+  hi: "आधिकारिक पीएम-स्वयं नियमों के अनुसार 60 वर्ष के बाद न्यूनतम गारंटीकृत मासिक पेंशन, जिसमें अंशदान अवधि के दौरान सरकार का समान अंशदान होता है। प्रारूपिक वार्षिक अनुमान ₹36,000 (प्रति माह ₹3,000) है और इसे वर्तमान आधिकारिक अधिसूचना से सत्यापित करना आवश्यक है।"
+who_is_it_for:
+  en: "Unorganised workers and agricultural labourers aged 18 to 40 whose annual income is within the draft ceiling of INR 1,80,000 and who are not members of a statutory pension or contributory scheme. This draft checks core profile fields only; scheme exclusions and the e-Shram registration must be verified on the official portal."
+  hi: "18 से 40 वर्ष आयु के असंगठित कामगार और कृषि मज़दूर, जिनकी वार्षिक आय प्रारूपिक सीमा ₹1,80,000 के भीतर है और जो किसी सांविधिक पेंशन या अंशदान योजना के सदस्य नहीं हैं। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; योजना के अपवाद और ई-श्रम पंजीकरण आधिकारिक पोर्टल पर सत्यापित करने होंगे।"
+estimated_annual_benefit_inr: 36000
+benefit_type: pension
+mutually_exclusive_with: []
+eligibility_rules:
+  and:
+    - ">=": [{ "var": "age" }, 18]
+    - "<=": [{ "var": "age" }, 40]
+    - "in": [{ "var": "occupation" }, ["unorganised_worker", "agricultural_labourer"]]
+    - "<=": [{ "var": "annual_income_inr" }, 180000]
+    - "==": [{ "var": "has_bank_account" }, true]
+rule_clauses:
+  - id: age_min_18
+    field: age
+    condition:
+      ">=": [{ "var": "age" }, 18]
+    pass_reason_en: "Applicant is 18 years of age or older."
+    fail_reason_en: "Applicant is under 18 years of age."
+    pass_reason_hi: "आवेदक की आयु 18 वर्ष या उससे अधिक है।"
+    fail_reason_hi: "आवेदक की आयु 18 वर्ष से कम है।"
+  - id: age_max_40
+    field: age
+    condition:
+      "<=": [{ "var": "age" }, 40]
+    pass_reason_en: "Applicant is 40 years of age or younger, within the PM-SYM entry age."
+    fail_reason_en: "Applicant is older than 40 years, outside the PM-SYM entry age."
+    pass_reason_hi: "आवेदक की आयु 40 वर्ष या उससे कम है, जो पीएम-स्वयं प्रवेश आयु के भीतर है।"
+    fail_reason_hi: "आवेदक की आयु 40 वर्ष से अधिक है, जो पीएम-स्वयं प्रवेश आयु से बाहर है।"
+  - id: unorganised_worker_occupation
+    field: occupation
+    condition:
+      "in": [{ "var": "occupation" }, ["unorganised_worker", "agricultural_labourer"]]
+    pass_reason_en: "Occupation is recorded as unorganised worker or agricultural labourer."
+    fail_reason_en: "Occupation is not recorded as unorganised worker or agricultural labourer."
+    pass_reason_hi: "व्यवसाय असंगठित कामगार या कृषि मज़दूर दर्ज है।"
+    fail_reason_hi: "व्यवसाय असंगठित कामगार या कृषि मज़दूर दर्ज नहीं है।"
+  - id: income_within_draft_ceiling
+    field: annual_income_inr
+    condition:
+      "<=": [{ "var": "annual_income_inr" }, 180000]
+    pass_reason_en: "Annual income is INR 1,80,000 or less, within the draft monthly-income proxy of INR 15,000."
+    fail_reason_en: "Annual income is above the draft ceiling of INR 1,80,000."
+    pass_reason_hi: "वार्षिक आय ₹1,80,000 या उससे कम है, जो ₹15,000 मासिक आय की प्रारूपिक सीमा के भीतर है।"
+    fail_reason_hi: "वार्षिक आय प्रारूपिक सीमा ₹1,80,000 से अधिक है।"
+  - id: bank_account_ready
+    field: has_bank_account
+    condition:
+      "==": [{ "var": "has_bank_account" }, true]
+    pass_reason_en: "Applicant has a bank account for pension contributions and credit."
+    fail_reason_en: "Applicant does not have a bank account for pension contributions and credit."
+    pass_reason_hi: "पेंशन अंशदान और जमा के लिए आवेदक का बैंक खाता है।"
+    fail_reason_hi: "पेंशन अंशदान और जमा के लिए आवेदक का बैंक खाता नहीं है।"
+required_documents:
+  - id: aadhaar_kyc
+    name_en: "Aadhaar or other identity and KYC document accepted on the official portal"
+    name_hi: "आधिकारिक पोर्टल पर स्वीकृत आधार या अन्य पहचान और केवाईसी दस्तावेज़"
+    mandatory: true
+    note: "Complete KYC only on the official portal or with an authorised official. Do not upload identity numbers to YojanaSetu."
+  - id: bank_passbook
+    name_en: "Bank account passbook"
+    name_hi: "बैंक खाता पासबुक"
+    mandatory: true
+    note: "YojanaSetu stores only the non-PII boolean has_bank_account."
+  - id: mobile_number
+    name_en: "Mobile number for official notifications"
+    name_hi: "आधिकारिक सूचनाओं के लिए मोबाइल नंबर"
+    mandatory: false
+    note: "Share a mobile number only on the official portal; YojanaSetu never asks for it."
+application_steps:
+  online:
+    - "Open the official e-Shram portal at https://eshram.gov.in/ and use only the links shown there."
+    - "Complete e-Shram registration or the PM-SYM enrolment link named on the official portal and keep the reference number."
+    - "YojanaSetu does not register workers or collect contributions; check status only on the official portal."
+  offline:
+    - "Visit a Common Service Centre or the office named in the official guidelines for registration help and ask for a written acknowledgement."
+    - "Confirm the pension contribution amount and schedule before paying anything; never pay cash to an individual agent."
+official_url: "https://eshram.gov.in/"
+helpline: "Not verified for this draft; confirm current contact details on the official portal."
+deadlines: "Not verified for this draft; check the official portal for current registration and enrolment processes."
+source_url: "https://eshram.gov.in/"
+last_verified: "2026-12-30"
+owner: "YojanaSetu data steward (to be assigned before verification)"
+needs_verification: true
+safety_note: "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers for e-Shram registration or PM-SYM enrolment. Contributions are debited only through the official auto-debit arrangement described on the official portal. Verify any call, link, or demand for money through the official portal or a government office before acting."
+test_cases:
+  - name: "Unorganised worker aged 25 within the income ceiling is eligible"
+    profile:
+      age: 25
+      occupation: unorganised_worker
+      annual_income_inr: 120000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact lower boundaries of age 18 and income 180000 pass"
+    profile:
+      age: 18
+      occupation: agricultural_labourer
+      annual_income_inr: 180000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Exact upper age boundary of 40 passes"
+    profile:
+      age: 40
+      occupation: unorganised_worker
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: ELIGIBLE
+  - name: "Missing bank-account flag returns LIKELY"
+    profile:
+      age: 25
+      occupation: unorganised_worker
+      annual_income_inr: 120000
+    expected_status: LIKELY
+    expected_missing_fields: ["has_bank_account"]
+  - name: "Missing income returns NEED_MORE_INFO"
+    profile:
+      age: 25
+      occupation: unorganised_worker
+      has_bank_account: true
+    expected_status: NEED_MORE_INFO
+    expected_missing_fields: ["annual_income_inr"]
+  - name: "Applicant aged 41 is not eligible"
+    profile:
+      age: 41
+      occupation: unorganised_worker
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Income above the draft ceiling is not eligible"
+    profile:
+      age: 25
+      occupation: unorganised_worker
+      annual_income_inr: 200000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE
+  - name: "Salaried applicant is not eligible"
+    profile:
+      age: 25
+      occupation: salaried
+      annual_income_inr: 100000
+      has_bank_account: true
+    expected_status: NOT_ELIGIBLE

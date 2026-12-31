@@ -1,5 +1,1121 @@
 [
   {
+    "id": "e-shram-pmsym",
+    "slug": "e-shram-pmsym",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "unorganised_worker",
+    "title": {
+      "en": "e-Shram and Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+      "hi": "ई-श्रम और प्रधानमंत्री श्रम योगी मान-धन (पीएम-स्वयं)"
+    },
+    "summary": {
+      "en": "Registration and old-age pension support for eligible unorganised workers, based on the e-Shram registration and the PM-SYM pension scheme for workers aged 18 to 40.",
+      "hi": "पात्र असंगठित कामगारों के लिए पंजीकरण और वृद्धावस्था पेंशन सहायता, जो ई-श्रम पंजीकरण और 18 से 40 वर्ष आयु के कामगारों के लिए पीएम-स्वयं पेंशन योजना पर आधारित है।"
+    },
+    "benefit_summary": {
+      "en": "A minimum assured monthly pension after age 60 as set by the official PM-SYM rules, with a matching government contribution during the contribution period. The draft annual estimate is INR 36,000 (INR 3,000 per month) and must be confirmed against the current official notification.",
+      "hi": "आधिकारिक पीएम-स्वयं नियमों के अनुसार 60 वर्ष के बाद न्यूनतम गारंटीकृत मासिक पेंशन, जिसमें अंशदान अवधि के दौरान सरकार का समान अंशदान होता है। प्रारूपिक वार्षिक अनुमान ₹36,000 (प्रति माह ₹3,000) है और इसे वर्तमान आधिकारिक अधिसूचना से सत्यापित करना आवश्यक है।"
+    },
+    "who_is_it_for": {
+      "en": "Unorganised workers and agricultural labourers aged 18 to 40 whose annual income is within the draft ceiling of INR 1,80,000 and who are not members of a statutory pension or contributory scheme. This draft checks core profile fields only; scheme exclusions and the e-Shram registration must be verified on the official portal.",
+      "hi": "18 से 40 वर्ष आयु के असंगठित कामगार और कृषि मज़दूर, जिनकी वार्षिक आय प्रारूपिक सीमा ₹1,80,000 के भीतर है और जो किसी सांविधिक पेंशन या अंशदान योजना के सदस्य नहीं हैं। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; योजना के अपवाद और ई-श्रम पंजीकरण आधिकारिक पोर्टल पर सत्यापित करने होंगे।"
+    },
+    "estimated_annual_benefit_inr": 36000,
+    "benefit_type": "pension",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "age"
+            },
+            40
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "unorganised_worker",
+              "agricultural_labourer"
+            ]
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            180000
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_min_18",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "age_max_40",
+        "field": "age",
+        "condition": {
+          "<=": [
+            {
+              "var": "age"
+            },
+            40
+          ]
+        },
+        "pass_reason_en": "Applicant is 40 years of age or younger, within the PM-SYM entry age.",
+        "fail_reason_en": "Applicant is older than 40 years, outside the PM-SYM entry age.",
+        "pass_reason_hi": "आवेदक की आयु 40 वर्ष या उससे कम है, जो पीएम-स्वयं प्रवेश आयु के भीतर है।",
+        "fail_reason_hi": "आवेदक की आयु 40 वर्ष से अधिक है, जो पीएम-स्वयं प्रवेश आयु से बाहर है।"
+      },
+      {
+        "id": "unorganised_worker_occupation",
+        "field": "occupation",
+        "condition": {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "unorganised_worker",
+              "agricultural_labourer"
+            ]
+          ]
+        },
+        "pass_reason_en": "Occupation is recorded as unorganised worker or agricultural labourer.",
+        "fail_reason_en": "Occupation is not recorded as unorganised worker or agricultural labourer.",
+        "pass_reason_hi": "व्यवसाय असंगठित कामगार या कृषि मज़दूर दर्ज है।",
+        "fail_reason_hi": "व्यवसाय असंगठित कामगार या कृषि मज़दूर दर्ज नहीं है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            180000
+          ]
+        },
+        "pass_reason_en": "Annual income is INR 1,80,000 or less, within the draft monthly-income proxy of INR 15,000.",
+        "fail_reason_en": "Annual income is above the draft ceiling of INR 1,80,000.",
+        "pass_reason_hi": "वार्षिक आय ₹1,80,000 या उससे कम है, जो ₹15,000 मासिक आय की प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक आय प्रारूपिक सीमा ₹1,80,000 से अधिक है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for pension contributions and credit.",
+        "fail_reason_en": "Applicant does not have a bank account for pension contributions and credit.",
+        "pass_reason_hi": "पेंशन अंशदान और जमा के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "पेंशन अंशदान और जमा के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "aadhaar_kyc",
+        "name_en": "Aadhaar or other identity and KYC document accepted on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर स्वीकृत आधार या अन्य पहचान और केवाईसी दस्तावेज़",
+        "mandatory": true,
+        "note": "Complete KYC only on the official portal or with an authorised official. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      },
+      {
+        "id": "mobile_number",
+        "name_en": "Mobile number for official notifications",
+        "name_hi": "आधिकारिक सूचनाओं के लिए मोबाइल नंबर",
+        "mandatory": false,
+        "note": "Share a mobile number only on the official portal; YojanaSetu never asks for it."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official e-Shram portal at https://eshram.gov.in/ and use only the links shown there.",
+        "Complete e-Shram registration or the PM-SYM enrolment link named on the official portal and keep the reference number.",
+        "YojanaSetu does not register workers or collect contributions; check status only on the official portal."
+      ],
+      "offline": [
+        "Visit a Common Service Centre or the office named in the official guidelines for registration help and ask for a written acknowledgement.",
+        "Confirm the pension contribution amount and schedule before paying anything; never pay cash to an individual agent."
+      ]
+    },
+    "official_url": "https://eshram.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current registration and enrolment processes.",
+    "source_url": "https://eshram.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers for e-Shram registration or PM-SYM enrolment. Contributions are debited only through the official auto-debit arrangement described on the official portal. Verify any call, link, or demand for money through the official portal or a government office before acting.",
+    "test_cases": [
+      {
+        "name": "Unorganised worker aged 25 within the income ceiling is eligible",
+        "profile": {
+          "age": 25,
+          "occupation": "unorganised_worker",
+          "annual_income_inr": 120000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact lower boundaries of age 18 and income 180000 pass",
+        "profile": {
+          "age": 18,
+          "occupation": "agricultural_labourer",
+          "annual_income_inr": 180000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact upper age boundary of 40 passes",
+        "profile": {
+          "age": 40,
+          "occupation": "unorganised_worker",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 25,
+          "occupation": "unorganised_worker",
+          "annual_income_inr": 120000
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing income returns NEED_MORE_INFO",
+        "profile": {
+          "age": 25,
+          "occupation": "unorganised_worker",
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr"
+        ]
+      },
+      {
+        "name": "Applicant aged 41 is not eligible",
+        "profile": {
+          "age": 41,
+          "occupation": "unorganised_worker",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "age": 25,
+          "occupation": "unorganised_worker",
+          "annual_income_inr": 200000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "age": 25,
+          "occupation": "salaried",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "nsap-indira-gandhi-widow",
+    "slug": "nsap-indira-gandhi-widow",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "women",
+    "title": {
+      "en": "Indira Gandhi National Widow Pension Scheme (IGNWPS)",
+      "hi": "इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना (आईजीएनडब्ल्यूपीएस)"
+    },
+    "summary": {
+      "en": "Social-security pension under the National Social Assistance Programme for widows in the official age band from households below the poverty line, with state governments often adding a top-up.",
+      "hi": "राष्ट्रीय सामाजिक सहायता कार्यक्रम के अंतर्गत आधिकारिक आयु-सीमा की विधवाओं के लिए सामाजिक सुरक्षा पेंशन, गरीबी रेखा से नीचे के परिवारों के लिए, जिसमें राज्य सरकारें अक्सर अतिरिक्त राशि जोड़ती हैं।"
+    },
+    "benefit_summary": {
+      "en": "Central assistance is credited to the beneficiary's bank account and many states add a top-up, so the total monthly amount varies by state. No single annual amount is estimated here; confirm the current central and state amounts through the official portal.",
+      "hi": "केंद्रीय सहायता लाभार्थी के बैंक खाते में जमा होती है और कई राज्य अतिरिक्त राशि जोड़ते हैं, इसलिए कुल मासिक राशि राज्य के अनुसार बदलती है। यहाँ कोई एकल वार्षिक राशि अनुमानित नहीं की गई है; वर्तमान केंद्रीय और राज्य राशि आधिकारिक पोर्टल से पुष्टि करें।"
+    },
+    "who_is_it_for": {
+      "en": "Widowed women aged 40 to 79 from households below the poverty line, holding an eligible ration card. This draft uses the AAY, PHH, or BPL ration card as the poverty proxy; the final beneficiary list is maintained by the official authority.",
+      "hi": "गरीबी रेखा से नीचे के परिवारों की 40 से 79 वर्ष आयु की विधवा महिलाएँ, जिनके पास पात्र राशन कार्ड है। यह प्रारूप एएवाई, पीएचएच या बीपीएल राशन कार्ड को गरीबी प्रॉक्सी के रूप में उपयोग करता है; अंतिम लाभार्थी सूची आधिकारिक प्राधिकरण द्वारा रखी जाती है।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "pension",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "marital_status"
+            },
+            "widowed"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            40
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "age"
+            },
+            79
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "ration_card_type"
+            },
+            [
+              "AAY",
+              "PHH",
+              "BPL"
+            ]
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "female_applicant",
+        "field": "gender",
+        "condition": {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as female, which the widow pension requires.",
+        "fail_reason_en": "Applicant is not recorded as female, so the widow pension rule is not met.",
+        "pass_reason_hi": "आवेदक महिला दर्ज है, जिसकी आवश्यकता विधवा पेंशन रखती है।",
+        "fail_reason_hi": "आवेदक महिला दर्ज नहीं है, इसलिए विधवा पेंशन नियम पूरा नहीं होता।"
+      },
+      {
+        "id": "widowed_marital_status",
+        "field": "marital_status",
+        "condition": {
+          "==": [
+            {
+              "var": "marital_status"
+            },
+            "widowed"
+          ]
+        },
+        "pass_reason_en": "Applicant's marital status is recorded as widowed.",
+        "fail_reason_en": "Applicant's marital status is not recorded as widowed.",
+        "pass_reason_hi": "आवेदक की वैवाहिक स्थिति विधवा दर्ज है।",
+        "fail_reason_hi": "आवेदक की वैवाहिक स्थिति विधवा दर्ज नहीं है।"
+      },
+      {
+        "id": "age_min_40",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            40
+          ]
+        },
+        "pass_reason_en": "Applicant is 40 years of age or older.",
+        "fail_reason_en": "Applicant is under 40 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 40 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 40 वर्ष से कम है।"
+      },
+      {
+        "id": "age_max_79",
+        "field": "age",
+        "condition": {
+          "<=": [
+            {
+              "var": "age"
+            },
+            79
+          ]
+        },
+        "pass_reason_en": "Applicant is 79 years of age or younger, within the official age band.",
+        "fail_reason_en": "Applicant is older than 79 years, outside the official age band.",
+        "pass_reason_hi": "आवेदक की आयु 79 वर्ष या उससे कम है, जो आधिकारिक आयु-सीमा के भीतर है।",
+        "fail_reason_hi": "आवेदक की आयु 79 वर्ष से अधिक है, जो आधिकारिक आयु-सीमा से बाहर है।"
+      },
+      {
+        "id": "eligible_ration_card",
+        "field": "ration_card_type",
+        "condition": {
+          "in": [
+            {
+              "var": "ration_card_type"
+            },
+            [
+              "AAY",
+              "PHH",
+              "BPL"
+            ]
+          ]
+        },
+        "pass_reason_en": "Ration card is recorded as AAY, PHH, or BPL, matching the draft poverty proxy.",
+        "fail_reason_en": "Ration card is not recorded as AAY, PHH, or BPL under the draft poverty proxy.",
+        "pass_reason_hi": "राशन कार्ड एएवाई, पीएचएच या बीपीएल दर्ज है, जो प्रारूपिक गरीबी प्रॉक्सी से मेल खाता है।",
+        "fail_reason_hi": "राशन कार्ड प्रारूपिक गरीबी प्रॉक्सी के अनुसार एएवाई, पीएचएच या बीपीएल दर्ज नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for pension credit.",
+        "fail_reason_en": "Applicant does not have a bank account for pension credit.",
+        "pass_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "widow_status_proof",
+        "name_en": "Proof of widow status as specified by the official authority",
+        "name_hi": "आधिकारिक प्राधिकरण द्वारा निर्दिष्ट विधवा स्थिति का प्रमाण",
+        "mandatory": true,
+        "note": "The issuing authority may verify it independently. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "age_proof",
+        "name_en": "Age proof such as voter card, ration card, or birth record",
+        "name_hi": "आयु प्रमाण, जैसे मतदाता कार्ड, राशन कार्ड या जन्म अभिलेख",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "ration_card",
+        "name_en": "Ration card or official family eligibility record",
+        "name_hi": "राशन कार्ड या आधिकारिक परिवार पात्रता अभिलेख",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official National Social Assistance Programme portal at https://nsap.nic.in/ and use only the links shown there.",
+        "Use the application or status link on the official portal; many states also accept applications through their own social welfare portal.",
+        "YojanaSetu does not submit applications; check sanction and payment status only on the official portal or state portal."
+      ],
+      "offline": [
+        "Apply through the Gram Panchayat or the local block or municipal social welfare office as instructed on the official portal.",
+        "Ask for a written receipt and confirm that the bank account is in the beneficiary's own name."
+      ]
+    },
+    "official_url": "https://nsap.nic.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal or state social welfare office for current application and verification dates.",
+    "source_url": "https://nsap.nic.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or continue a widow pension. Pension payments are credited only to the beneficiary's own bank account. Verify any door-to-door verification visit through the local office before sharing documents.",
+    "test_cases": [
+      {
+        "name": "Widow aged 50 with BPL card and bank account is eligible",
+        "profile": {
+          "age": 50,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact lower age boundary of 40 and AAY card pass",
+        "profile": {
+          "age": 40,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "AAY",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact upper age boundary of 79 and PHH card pass",
+        "profile": {
+          "age": 79,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "PHH",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 55,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "BPL"
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing marital status returns NEED_MORE_INFO",
+        "profile": {
+          "age": 55,
+          "gender": "female",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "marital_status"
+        ]
+      },
+      {
+        "name": "Applicant aged 39 is not eligible",
+        "profile": {
+          "age": 39,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant aged 80 is not eligible",
+        "profile": {
+          "age": 80,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Male applicant is not eligible",
+        "profile": {
+          "age": 55,
+          "gender": "male",
+          "marital_status": "widowed",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "APL ration card is not eligible under the draft proxy",
+        "profile": {
+          "age": 55,
+          "gender": "female",
+          "marital_status": "widowed",
+          "ration_card_type": "APL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "pm-fasal-bima",
+    "slug": "pm-fasal-bima",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "farmer",
+    "title": {
+      "en": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+      "hi": "प्रधानमंत्री फसल बीमा योजना (पीएमएफबीवाई)"
+    },
+    "summary": {
+      "en": "Crop insurance for notified crops against losses from non-preventable natural risks, with premium shares set by the official scheme and notifications.",
+      "hi": "अधिसूचित फसलों को गैर-रोकथाम योग्य प्राकृतिक जोखिमों से हुई हानि के विरुद्ध फसल बीमा, जिसमें प्रीमियम अंश आधिकारिक योजना और अधिसूचनाओं द्वारा तय होते हैं।"
+    },
+    "benefit_summary": {
+      "en": "Claim payouts depend on the notified sum insured, crop, area, and assessed loss. No fixed annual amount is estimated here; check the official portal and the current season notification.",
+      "hi": "दावा भुगतान अधिसूचित बीमित राशि, फसल, क्षेत्र और आकलित हानि पर निर्भर करता है। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; आधिकारिक पोर्टल और वर्तमान मौसम अधिसूचना देखें।"
+    },
+    "who_is_it_for": {
+      "en": "Farmers growing notified crops in notified areas who have a cultivable land holding and a bank account. This draft checks only core profile fields; loanee or non-loanee status, enrolment cut-off dates, and local crop notifications must be verified on the official portal.",
+      "hi": "अधिसूचित क्षेत्रों में अधिसूचित फसलें उगाने वाले किसान, जिनके पास कृषि योग्य भूमि और बैंक खाता है। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; ऋणी या गैर-ऋणी स्थिति, नामांकन की अंतिम तिथि और स्थानीय फसल अधिसूचनाएँ आधिकारिक पोर्टल पर सत्यापित करनी होंगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "insurance",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "occupation"
+            },
+            "farmer"
+          ]
+        },
+        {
+          ">": [
+            {
+              "var": "land_holding_hectares"
+            },
+            0
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "occupation_farmer",
+        "field": "occupation",
+        "condition": {
+          "==": [
+            {
+              "var": "occupation"
+            },
+            "farmer"
+          ]
+        },
+        "pass_reason_en": "Applicant's occupation is recorded as farmer.",
+        "fail_reason_en": "Applicant's occupation is not recorded as farmer.",
+        "pass_reason_hi": "आवेदक का व्यवसाय किसान दर्ज है।",
+        "fail_reason_hi": "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+      },
+      {
+        "id": "cultivable_land",
+        "field": "land_holding_hectares",
+        "condition": {
+          ">": [
+            {
+              "var": "land_holding_hectares"
+            },
+            0
+          ]
+        },
+        "pass_reason_en": "Applicant's recorded land holding is greater than zero hectares.",
+        "fail_reason_en": "Recorded land holding is zero hectares, so the applicant is not a landholding farmer.",
+        "pass_reason_hi": "आवेदक की दर्ज कृषि भूमि शून्य हेक्टेयर से अधिक है।",
+        "fail_reason_hi": "दर्ज कृषि भूमि शून्य हेक्टेयर है, इसलिए आवेदक भूमिधारक किसान नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for claim settlement.",
+        "fail_reason_en": "Applicant does not have a bank account for claim settlement.",
+        "pass_reason_hi": "दावा निपटान के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "दावा निपटान के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "land_record",
+        "name_en": "Land ownership or cultivation record for the insured crop",
+        "name_hi": "बीमित फसल के लिए भूमि स्वामित्व या कृषि अभिलेख",
+        "mandatory": true,
+        "note": "Used by the official agency to confirm the notified crop and area. Do not upload identity or bank numbers to YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      },
+      {
+        "id": "sowing_certificate",
+        "name_en": "Sowing certificate or self-declaration as required by the official portal",
+        "name_hi": "आधिकारिक पोर्टल के अनुसार बुवाई प्रमाण पत्र या स्व-घोषणा",
+        "mandatory": false,
+        "note": "Required only in the circumstances stated in the current season notification."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official PMFBY portal at https://pmfby.gov.in/ and use only the links shown there.",
+        "Enrol or check the crop insurance status through the official portal or the notified insurance company link, and keep the acknowledgement.",
+        "YojanaSetu does not enrol farmers or submit claims; report a loss through the channel named in the official notification."
+      ],
+      "offline": [
+        "Contact the local agriculture office, bank branch named in the notification, or notified insurance intermediary for enrolment help.",
+        "Ask for a written acknowledgement and confirm the crop, area, and bank details recorded."
+      ]
+    },
+    "official_url": "https://pmfby.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; enrolment and claim cut-off dates are set by the current season notification.",
+    "source_url": "https://pmfby.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to enrol in or claim crop insurance. Premiums and claims are handled only through the official portal, notified insurer, or government office you have independently verified.",
+    "test_cases": [
+      {
+        "name": "Farmer with land and a bank account is eligible",
+        "profile": {
+          "age": 35,
+          "occupation": "farmer",
+          "land_holding_hectares": 1.2,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact age boundary of 18 passes",
+        "profile": {
+          "age": 18,
+          "occupation": "farmer",
+          "land_holding_hectares": 0.1,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 40,
+          "occupation": "farmer",
+          "land_holding_hectares": 1
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing land holding returns NEED_MORE_INFO",
+        "profile": {
+          "age": 45,
+          "occupation": "farmer",
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "land_holding_hectares"
+        ]
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "age": 35,
+          "occupation": "salaried",
+          "land_holding_hectares": 1,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Zero land holding is not eligible",
+        "profile": {
+          "age": 35,
+          "occupation": "farmer",
+          "land_holding_hectares": 0,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant under 18 is not eligible",
+        "profile": {
+          "age": 17,
+          "occupation": "farmer",
+          "land_holding_hectares": 1,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "pm-jan-dhan",
+    "slug": "pm-jan-dhan",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "financial_inclusion",
+    "title": {
+      "en": "Pradhan Mantri Jan-Dhan Yojana (PMJDY)",
+      "hi": "प्रधानमंत्री जन-धन योजना (पीएमजेडीवाई)"
+    },
+    "summary": {
+      "en": "Universal access to a basic savings bank account with RuPay card, accident insurance cover, and overdraft facility as notified by the official scheme, especially for people who do not yet have a bank account.",
+      "hi": "रुपे कार्ड, दुर्घटना बीमा कवर और आधिकारिक योजना द्वारा अधिसूचित ओवरड्राफ्ट सुविधा के साथ बुनियादी बचत बैंक खाते तक सार्वभौमिक पहुँच, विशेष रूप से उन लोगों के लिए जिनके पास अभी बैंक खाता नहीं है।"
+    },
+    "benefit_summary": {
+      "en": "A zero-balance basic savings account with a RuPay card and the insurance and overdraft benefits notified by the official scheme. Insurance and overdraft amounts are subject to the official conditions and are not estimated here.",
+      "hi": "रुपे कार्ड के साथ शून्य-शेष बुनियादी बचत खाता और आधिकारिक योजना द्वारा अधिसूचित बीमा तथा ओवरड्राफ्ट लाभ। बीमा और ओवरड्राफ्ट राशि आधिकारिक शर्तों के अधीन है और यहाँ अनुमानित नहीं की गई है।"
+    },
+    "who_is_it_for": {
+      "en": "Residents aged 10 or older who do not already have a bank account and want to open a basic savings account under the scheme. This draft checks age, state, residence type, and unbanked status; guardian requirements for minors and KYC must be confirmed at the bank.",
+      "hi": "10 वर्ष या अधिक आयु के निवासी जिनके पास पहले से बैंक खाता नहीं है और जो योजना के अंतर्गत बुनियादी बचत खाता खोलना चाहते हैं। यह प्रारूप आयु, राज्य, निवास प्रकार और बैंक-रहित स्थिति जाँचता है; नाबालिगों के लिए अभिभावक आवश्यकताएँ और केवाईसी बैंक में पुष्टि करनी होगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "insurance",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            10
+          ]
+        },
+        {
+          "!=": [
+            {
+              "var": "state"
+            },
+            ""
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            false
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "area_type"
+            },
+            [
+              "rural",
+              "urban"
+            ]
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_min_10",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            10
+          ]
+        },
+        "pass_reason_en": "Applicant is 10 years of age or older.",
+        "fail_reason_en": "Applicant is under 10 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 10 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 10 वर्ष से कम है।"
+      },
+      {
+        "id": "state_recorded",
+        "field": "state",
+        "condition": {
+          "!=": [
+            {
+              "var": "state"
+            },
+            ""
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded.",
+        "fail_reason_en": "Applicant's state is not recorded.",
+        "pass_reason_hi": "आवेदक का राज्य दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य दर्ज नहीं है।"
+      },
+      {
+        "id": "unbanked_status",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            false
+          ]
+        },
+        "pass_reason_en": "Applicant does not already have a bank account, matching the scheme's target group.",
+        "fail_reason_en": "Applicant already has a bank account, so a new Jan-Dhan account opening is not indicated.",
+        "pass_reason_hi": "आवेदक के पास पहले से बैंक खाता नहीं है, जो योजना के लक्ष्य समूह से मेल खाता है।",
+        "fail_reason_hi": "आवेदक के पास पहले से बैंक खाता है, इसलिए नया जन-धन खाता खोलना संकेतित नहीं है।"
+      },
+      {
+        "id": "area_type_known",
+        "field": "area_type",
+        "condition": {
+          "in": [
+            {
+              "var": "area_type"
+            },
+            [
+              "rural",
+              "urban"
+            ]
+          ]
+        },
+        "pass_reason_en": "Residence area type is recorded as rural or urban.",
+        "fail_reason_en": "Residence area type is not recorded as rural or urban.",
+        "pass_reason_hi": "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज है।",
+        "fail_reason_hi": "निवास का क्षेत्र प्रकार ग्रामीण या शहरी दर्ज नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof accepted by the bank under official KYC norms",
+        "name_hi": "आधिकारिक केवाईसी मानदंडों के अनुसार बैंक द्वारा स्वीकृत पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Submit KYC documents only at the bank or official banking channel. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "address_proof",
+        "name_en": "Address proof as accepted by the bank",
+        "name_hi": "बैंक द्वारा स्वीकृत पता प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "passport_photo",
+        "name_en": "Passport-size photograph, where requested by the bank",
+        "name_hi": "पासपोर्ट आकार की फ़ोटो, जहाँ बैंक द्वारा माँगी जाए",
+        "mandatory": false,
+        "note": "Small accounts may follow simplified KYC rules as stated by the bank."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official PMJDY portal at https://pmjdy.gov.in/ and use only the links shown there to find the account-opening process.",
+        "Use official bank or JanSamarth links named there where available, and keep the application reference.",
+        "YojanaSetu does not open accounts; verify your account and RuPay card status only with the bank."
+      ],
+      "offline": [
+        "Visit the nearest bank branch or the Bank Mitra named in the official guidelines with the KYC documents and ask for a written acknowledgement.",
+        "Confirm all account, RuPay card, and overdraft terms from the bank before operating the account."
+      ]
+    },
+    "official_url": "https://pmjdy.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; account opening is ongoing. Check with the bank or official portal for current processes.",
+    "source_url": "https://pmjdy.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to open a bank account. Jan-Dhan accounts are opened only at a bank branch, a verified Bank Mitra, or the official banking channel. Never hand your RuPay card, PIN, or passbook to an agent.",
+    "test_cases": [
+      {
+        "name": "Unbanked adult in a recorded state is eligible",
+        "profile": {
+          "age": 30,
+          "state": "UP",
+          "has_bank_account": false,
+          "area_type": "rural"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact age boundary of 10 passes",
+        "profile": {
+          "age": 10,
+          "state": "UP",
+          "has_bank_account": false,
+          "area_type": "urban"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 30,
+          "state": "UP",
+          "area_type": "rural"
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing age returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "has_bank_account": false,
+          "area_type": "rural"
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "age"
+        ]
+      },
+      {
+        "name": "Applicant aged 9 is not eligible",
+        "profile": {
+          "age": 9,
+          "state": "UP",
+          "has_bank_account": false,
+          "area_type": "rural"
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant who already has a bank account is not eligible for a new Jan-Dhan account",
+        "profile": {
+          "age": 30,
+          "state": "UP",
+          "has_bank_account": true,
+          "area_type": "rural"
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
     "id": "pm-jay",
     "slug": "pm-jay",
     "version": "1.0.0",
@@ -544,6 +1660,1628 @@
     ]
   },
   {
+    "id": "pm-mudra",
+    "slug": "pm-mudra",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "small_business",
+    "title": {
+      "en": "Pradhan Mantri MUDRA Yojana (PMMY)",
+      "hi": "प्रधानमंत्री मुद्रा योजना (पीएमएमवाई)"
+    },
+    "summary": {
+      "en": "Collateral-free micro-enterprise loans for non-farm income-generating activities, offered through participating banks and financial institutions in Shishu, Kishore, and Tarun categories.",
+      "hi": "गैर-कृषि आय-सृजन गतिविधियों के लिए बिना जमानत के सूक्ष्म उद्यम ऋण, जो सहभागी बैंकों और वित्तीय संस्थानों द्वारा शिशु, किशोर और तरुण श्रेणियों में दिए जाते हैं।"
+    },
+    "benefit_summary": {
+      "en": "Access to micro-enterprise loans in the official Shishu, Kishore, and Tarun categories. This is a loan product; the sanctioned amount depends on the lender's assessment and no annual benefit amount is estimated here.",
+      "hi": "आधिकारिक शिशु, किशोर और तरुण श्रेणियों में सूक्ष्म उद्यम ऋण की सुविधा। यह एक ऋण उत्पाद है; स्वीकृत राशि ऋणदाता के आकलन पर निर्भर करती है और यहाँ कोई वार्षिक लाभ राशि अनुमानित नहीं की गई है।"
+    },
+    "who_is_it_for": {
+      "en": "Adults starting or running a non-farm micro enterprise who need working-capital or equipment finance and hold a bank account. This draft uses small-business, self-employed, or unorganised-worker occupation and a bank account as proxies; the lender makes the final credit decision.",
+      "hi": "ऐसे वयस्क जो गैर-कृषि सूक्ष्म उद्यम शुरू कर रहे हैं या चला रहे हैं, जिन्हें कार्यशील पूँजी या उपकरण वित्त चाहिए और जिनके पास बैंक खाता है। यह प्रारूप लघु व्यवसाय, स्वरोजगार या असंगठित कामगार व्यवसाय और बैंक खाते का प्रॉक्सी के रूप में उपयोग करता है; अंतिम ऋण निर्णय ऋणदाता करता है।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "loan",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "small_business",
+              "self_employed",
+              "unorganised_worker"
+            ]
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "enterprise_occupation",
+        "field": "occupation",
+        "condition": {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "small_business",
+              "self_employed",
+              "unorganised_worker"
+            ]
+          ]
+        },
+        "pass_reason_en": "Occupation is recorded as small business, self-employed, or unorganised worker, matching a non-farm enterprise.",
+        "fail_reason_en": "Occupation is not recorded as a non-farm enterprise category under the draft rule.",
+        "pass_reason_hi": "व्यवसाय लघु व्यवसाय, स्वरोजगार या असंगठित कामगार दर्ज है, जो गैर-कृषि उद्यम से मेल खाता है।",
+        "fail_reason_hi": "व्यवसाय प्रारूपिक नियम के अनुसार गैर-कृषि उद्यम श्रेणी में दर्ज नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for loan processing and repayment.",
+        "fail_reason_en": "Applicant does not have a bank account for loan processing and repayment.",
+        "pass_reason_hi": "ऋण प्रक्रिया और पुनर्भुगतान के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "ऋण प्रक्रिया और पुनर्भुगतान के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified by the lender or official portal",
+        "name_hi": "ऋणदाता या आधिकारिक पोर्टल द्वारा निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only with the official lender, never in YojanaSetu."
+      },
+      {
+        "id": "address_proof",
+        "name_en": "Address proof as specified by the lender",
+        "name_hi": "ऋणदाता द्वारा निर्दिष्ट पता प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "business_proof",
+        "name_en": "Business or activity proof requested by the lender",
+        "name_hi": "ऋणदाता द्वारा माँगा गया व्यवसाय या गतिविधि प्रमाण",
+        "mandatory": false,
+        "note": "The lender decides which supporting records are needed for the loan category."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official JanSamarth portal at https://www.jansamarth.gov.in/ and use only the links shown there to locate a MUDRA loan or a participating lender.",
+        "Submit the loan application only through the official portal or lender channel and keep the application reference.",
+        "YojanaSetu does not submit loan applications or promise a sanction; verify eligibility and terms with the participating lender."
+      ],
+      "offline": [
+        "Visit a participating bank or microfinance branch with the documents named by the lender and ask for a written acknowledgement.",
+        "Read the sanction letter and repayment schedule carefully, and confirm all charges before signing."
+      ]
+    },
+    "official_url": "https://www.jansamarth.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; there is no single public deadline. Check with the official lender for current processing dates.",
+    "source_url": "https://www.jansamarth.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an advance fee, share an OTP, or share Aadhaar or bank account numbers to a loan agent. MUDRA loans are offered only through participating banks and financial institutions. Verify every lender, fee, and repayment term through the official portal or branch before signing any document.",
+    "test_cases": [
+      {
+        "name": "Small-business applicant with a bank account is eligible",
+        "profile": {
+          "age": 30,
+          "occupation": "small_business",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact age boundary of 18 passes for a self-employed applicant",
+        "profile": {
+          "age": 18,
+          "occupation": "self_employed",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns NEED_MORE_INFO below the LIKELY threshold",
+        "profile": {
+          "age": 32,
+          "occupation": "small_business"
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing occupation returns NEED_MORE_INFO",
+        "profile": {
+          "age": 32,
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "occupation"
+        ]
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "age": 30,
+          "occupation": "salaried",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant under 18 is not eligible",
+        "profile": {
+          "age": 17,
+          "occupation": "small_business",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "pm-svanidhi",
+    "slug": "pm-svanidhi",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "small_business",
+    "title": {
+      "en": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+      "hi": "प्रधानमंत्री स्ट्रीट वेंडर आत्मनिर्भर निधि (पीएम स्वनिधि)"
+    },
+    "summary": {
+      "en": "Working-capital loan support for eligible urban street vendors to help resume and grow their livelihood activity, with loan tiers and interest subsidy set by the official guidelines.",
+      "hi": "पात्र शहरी रेहड़ी-पटरी विक्रेताओं को उनकी आजीविका फिर से शुरू करने और बढ़ाने के लिए कार्यशील पूँजी ऋण सहायता, जिसमें ऋण श्रेणियाँ और ब्याज सब्सिडी आधिकारिक दिशानिर्देशों से तय होती हैं।"
+    },
+    "benefit_summary": {
+      "en": "Access to working-capital loans in tiers as notified officially, with interest subsidy and timely-repayment incentives as set by the scheme. This is a loan, not a cash grant, and no annual benefit amount is estimated here.",
+      "hi": "आधिकारिक रूप से अधिसूचित श्रेणियों में कार्यशील पूँजी ऋण की सुविधा, जिसमें ब्याज सब्सिडी और समय पर पुनर्भुगतान प्रोत्साहन योजना द्वारा तय होते हैं। यह ऋण है, नकद अनुदान नहीं, और यहाँ कोई वार्षिक लाभ राशि अनुमानित नहीं की गई है।"
+    },
+    "who_is_it_for": {
+      "en": "Street vendors who can show a certificate of vending or letter of recommendation as required by the official portal. This draft uses self-employment or small-business occupation and an income proxy up to INR 3,00,000; vendor certification must be verified separately.",
+      "hi": "रेहड़ी-पटरी विक्रेता जो आधिकारिक पोर्टल के अनुसार वेंडिंग प्रमाण पत्र या सिफारिश पत्र दिखा सकते हैं। यह प्रारूप स्वरोजगार या लघु व्यवसाय व्यवसाय और ₹3,00,000 तक की आय प्रॉक्सी का उपयोग करता है; विक्रेता प्रमाणन अलग से सत्यापित करना होगा।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "loan",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "small_business",
+              "self_employed"
+            ]
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            300000
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "vendor_occupation_proxy",
+        "field": "occupation",
+        "condition": {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "small_business",
+              "self_employed"
+            ]
+          ]
+        },
+        "pass_reason_en": "Occupation is recorded as small business or self-employed, matching the draft vendor proxy.",
+        "fail_reason_en": "Occupation is not recorded as small business or self-employed under the draft vendor proxy.",
+        "pass_reason_hi": "व्यवसाय लघु व्यवसाय या स्वरोजगार दर्ज है, जो प्रारूपिक विक्रेता प्रॉक्सी से मेल खाता है।",
+        "fail_reason_hi": "व्यवसाय प्रारूपिक विक्रेता प्रॉक्सी के अनुसार लघु व्यवसाय या स्वरोजगार दर्ज नहीं है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            300000
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 3,00,000 or less, within the conservative draft ceiling.",
+        "fail_reason_en": "Annual household income is above the conservative draft ceiling of INR 3,00,000.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹3,00,000 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹3,00,000 से अधिक है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for loan disbursal and repayment.",
+        "fail_reason_en": "Applicant does not have a bank account for loan disbursal and repayment.",
+        "pass_reason_hi": "ऋण संवितरण और पुनर्भुगतान के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "ऋण संवितरण और पुनर्भुगतान के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "vendor_certificate",
+        "name_en": "Certificate of vending or letter of recommendation as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट वेंडिंग प्रमाण पत्र या सिफारिश पत्र",
+        "mandatory": true,
+        "note": "Issued by the local urban body or the authority named on the official portal. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official PM SVANidhi portal at https://pmsvanidhi.mohua.gov.in/ and use only the links shown there.",
+        "Submit or check the loan application through the official portal or the participating bank or microfinance link named there, and keep the reference number.",
+        "YojanaSetu does not submit loan applications; verify sanction and repayment status only on the official portal or lender."
+      ],
+      "offline": [
+        "Visit the participating bank branch, urban local body camp, or Common Service Centre named in the official guidelines for application help.",
+        "Ask for a written acknowledgement and confirm the loan terms and repayment schedule before signing."
+      ]
+    },
+    "official_url": "https://pmsvanidhi.mohua.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current application or verification dates.",
+    "source_url": "https://pmsvanidhi.mohua.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a loan. PM SVANidhi loans are processed only through the official portal or participating lender. Read every repayment term before signing and verify any fee demand through the official portal or lender.",
+    "test_cases": [
+      {
+        "name": "Small-business applicant with income within the ceiling is eligible",
+        "profile": {
+          "age": 30,
+          "occupation": "small_business",
+          "annual_income_inr": 120000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 18 and income 300000 pass",
+        "profile": {
+          "age": 18,
+          "occupation": "self_employed",
+          "annual_income_inr": 300000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 32,
+          "occupation": "small_business",
+          "annual_income_inr": 100000
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing income returns NEED_MORE_INFO",
+        "profile": {
+          "age": 32,
+          "occupation": "small_business",
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr"
+        ]
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "age": 30,
+          "occupation": "salaried",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "age": 30,
+          "occupation": "small_business",
+          "annual_income_inr": 500000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant under 18 is not eligible",
+        "profile": {
+          "age": 17,
+          "occupation": "small_business",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "pm-ujjwala",
+    "slug": "pm-ujjwala",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "women",
+    "title": {
+      "en": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+      "hi": "प्रधानमंत्री उज्ज्वला योजना (पीएमयूवाई)"
+    },
+    "summary": {
+      "en": "Deposit-free LPG connection support for eligible adult women from poor households, with beneficiary selection linked to the official ration and deprivation criteria.",
+      "hi": "गरीब परिवारों की पात्र वयस्क महिलाओं के लिए बिना जमा राशि के एलपीजी कनेक्शन सहायता, जिसमें लाभार्थी चयन आधिकारिक राशन और वंचना मानदंडों से जुड़ा है।"
+    },
+    "benefit_summary": {
+      "en": "Eligible beneficiaries receive an LPG connection and the first refill and stove support as notified by the official scheme from time to time. The value is in kind; no cash amount is estimated here.",
+      "hi": "पात्र लाभार्थियों को आधिकारिक योजना द्वारा समय-समय पर अधिसूचित एलपीजी कनेक्शन तथा पहला रिफिल और चूल्हा सहायता मिलती है। लाभ वस्तु रूप में है; यहाँ कोई नकद राशि अनुमानित नहीं की गई है।"
+    },
+    "who_is_it_for": {
+      "en": "Adult women from poor households who hold an eligible ration card and do not already have an LPG connection. This draft uses a BPL/AAY/PHH ration card as a proxy for household poverty; the final selection follows the official list.",
+      "hi": "गरीब परिवारों की वयस्क महिलाएँ, जिनके पास पात्र राशन कार्ड है और जिनके पास पहले से एलपीजी कनेक्शन नहीं है। यह प्रारूप घरेलू गरीबी के प्रॉक्सी के रूप में बीपीएल/एएवाई/पीएचएच राशन कार्ड का उपयोग करता है; अंतिम चयन आधिकारिक सूची के अनुसार होता है।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "in_kind",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "ration_card_type"
+            },
+            [
+              "AAY",
+              "PHH",
+              "BPL"
+            ]
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "adult_woman",
+        "field": "gender",
+        "condition": {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as female, which the scheme requires for the connection holder.",
+        "fail_reason_en": "Applicant is not recorded as female, so the scheme's woman-holder rule is not met.",
+        "pass_reason_hi": "आवेदक महिला दर्ज है, जिसकी आवश्यकता योजना कनेक्शन धारक के लिए रखती है।",
+        "fail_reason_hi": "आवेदक महिला दर्ज नहीं है, इसलिए योजना का महिला-धारक नियम पूरा नहीं होता।"
+      },
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "eligible_ration_card",
+        "field": "ration_card_type",
+        "condition": {
+          "in": [
+            {
+              "var": "ration_card_type"
+            },
+            [
+              "AAY",
+              "PHH",
+              "BPL"
+            ]
+          ]
+        },
+        "pass_reason_en": "Ration card is recorded as AAY, PHH, or BPL, matching the draft poverty proxy.",
+        "fail_reason_en": "Ration card is not recorded as AAY, PHH, or BPL under the draft poverty proxy.",
+        "pass_reason_hi": "राशन कार्ड एएवाई, पीएचएच या बीपीएल दर्ज है, जो प्रारूपिक गरीबी प्रॉक्सी से मेल खाता है।",
+        "fail_reason_hi": "राशन कार्ड प्रारूपिक गरीबी प्रॉक्सी के अनुसार एएवाई, पीएचएच या बीपीएल दर्ज नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for the scheme record and subsidy credit.",
+        "fail_reason_en": "Applicant does not have a bank account for the scheme record and subsidy credit.",
+        "pass_reason_hi": "योजना अभिलेख और सब्सिडी जमा के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "योजना अभिलेख और सब्सिडी जमा के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "ration_card",
+        "name_en": "Ration card or official family eligibility record",
+        "name_hi": "राशन कार्ड या आधिकारिक परिवार पात्रता अभिलेख",
+        "mandatory": true,
+        "note": "The official distributor or portal verifies the card. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official LPG portal at https://www.pmuy.gov.in/ and use only the links shown there.",
+        "Submit the new connection application through the official distributor or portal channel named there and keep the acknowledgement.",
+        "YojanaSetu does not submit applications; check connection and subsidy status only through the official distributor or portal."
+      ],
+      "offline": [
+        "Visit an authorised LPG distributor with the documents named in the official guidelines and ask for a written acknowledgement.",
+        "Confirm that the connection is issued in the applicant's name and that no agent fee was demanded."
+      ]
+    },
+    "official_url": "https://www.pmuy.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for the current application process and any enrolment windows.",
+    "source_url": "https://www.pmuy.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for an LPG connection. Apply only through an authorised distributor or the official portal. Verify any cash demand or door-step offer through the distributor or official helpline before paying.",
+    "test_cases": [
+      {
+        "name": "Adult woman with BPL ration card and bank account is eligible",
+        "profile": {
+          "age": 30,
+          "gender": "female",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact age boundary of 18 and AAY card pass",
+        "profile": {
+          "age": 18,
+          "gender": "female",
+          "ration_card_type": "AAY",
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 35,
+          "gender": "female",
+          "ration_card_type": "PHH"
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing ration card returns NEED_MORE_INFO",
+        "profile": {
+          "age": 30,
+          "gender": "female",
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "ration_card_type"
+        ]
+      },
+      {
+        "name": "Male applicant is not eligible",
+        "profile": {
+          "age": 30,
+          "gender": "male",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "APL ration card is not eligible under the draft proxy",
+        "profile": {
+          "age": 30,
+          "gender": "female",
+          "ration_card_type": "APL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant under 18 is not eligible",
+        "profile": {
+          "age": 17,
+          "gender": "female",
+          "ration_card_type": "BPL",
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "pmay-gramin",
+    "slug": "pmay-gramin",
+    "version": "1.0.0",
+    "level": "central",
+    "state": "ALL",
+    "category": "housing",
+    "title": {
+      "en": "Pradhan Mantri Awas Yojana - Gramin (PMAY-G)",
+      "hi": "प्रधानमंत्री आवास योजना - ग्रामीण (पीएमएवाई-जी)"
+    },
+    "summary": {
+      "en": "Rural housing assistance for eligible households to build or upgrade a pucca house, with beneficiary selection based on official deprivation criteria and local verification.",
+      "hi": "पात्र ग्रामीण परिवारों को पक्का घर बनाने या सुधारने के लिए आवास सहायता, जिसमें लाभार्थी चयन आधिकारिक वंचना मानदंडों और स्थानीय सत्यापन पर आधारित होता है।"
+    },
+    "benefit_summary": {
+      "en": "Assistance is released in instalments by direct benefit transfer after construction milestones, with unit assistance and additional components set by the official guidelines. No single annual amount is estimated here.",
+      "hi": "निर्माण चरणों के बाद किस्तों में प्रत्यक्ष लाभ अंतरण द्वारा सहायता जारी की जाती है, और इकाई सहायता तथा अन्य घटक आधिकारिक दिशानिर्देशों से तय होते हैं। यहाँ कोई एकल वार्षिक राशि अनुमानित नहीं की गई है।"
+    },
+    "who_is_it_for": {
+      "en": "Rural households without a pucca house who meet the official beneficiary selection criteria. This draft uses a conservative income ceiling of INR 3,00,000 and rural residence as proxies only; the final eligibility depends on the official list and local verification.",
+      "hi": "बिना पक्के घर वाले ग्रामीण परिवार जो आधिकारिक लाभार्थी चयन मानदंड पूरे करते हैं। यह प्रारूप केवल प्रॉक्सी के रूप में ₹3,00,000 की रूढ़िवादी आय सीमा और ग्रामीण निवास का उपयोग करता है; अंतिम पात्रता आधिकारिक सूची और स्थानीय सत्यापन पर निर्भर करती है।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "subsidy",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "area_type"
+            },
+            "rural"
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            300000
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "rural_residence",
+        "field": "area_type",
+        "condition": {
+          "==": [
+            {
+              "var": "area_type"
+            },
+            "rural"
+          ]
+        },
+        "pass_reason_en": "Applicant's residence is recorded as rural.",
+        "fail_reason_en": "Applicant's residence is not recorded as rural, so the Gramin scheme does not apply.",
+        "pass_reason_hi": "आवेदक का निवास ग्रामीण दर्ज है।",
+        "fail_reason_hi": "आवेदक का निवास ग्रामीण दर्ज नहीं है, इसलिए ग्रामीण योजना लागू नहीं होती।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            300000
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 3,00,000 or less, within the conservative draft ceiling.",
+        "fail_reason_en": "Annual household income is above the conservative draft ceiling of INR 3,00,000.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹3,00,000 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹3,00,000 से अधिक है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Household has a bank account for instalment credit.",
+        "fail_reason_en": "Household does not have a bank account for instalment credit.",
+        "pass_reason_hi": "किस्त जमा करने के लिए परिवार का बैंक खाता है।",
+        "fail_reason_hi": "किस्त जमा करने के लिए परिवार का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Household bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Household bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "परिवार का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "परिवार का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "beneficiary_verification",
+        "name_en": "Official beneficiary verification or selection record",
+        "name_hi": "आधिकारिक लाभार्थी सत्यापन या चयन अभिलेख",
+        "mandatory": true,
+        "note": "The block or panchayat office confirms the beneficiary record. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      },
+      {
+        "id": "job_card",
+        "name_en": "MGNREGA job card, where applicable under the official guidelines",
+        "name_hi": "आधिकारिक दिशानिर्देशों के अनुसार मनरेगा जॉब कार्ड, जहाँ लागू हो",
+        "mandatory": false,
+        "note": "A convergence component may require the job card; confirm with the local office."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official PMAY-G portal at https://pmayg.nic.in/ and use only the links shown there.",
+        "Check beneficiary status or submit the information requested by the portal, and keep the acknowledgement.",
+        "YojanaSetu does not submit applications or track instalments; verify payment status only on the official portal."
+      ],
+      "offline": [
+        "Contact the Gram Panchayat or block office for beneficiary verification and application assistance.",
+        "Ask for a written acknowledgement and confirm the bank account is in the beneficiary's name."
+      ]
+    },
+    "official_url": "https://pmayg.nic.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal or local office for current verification and construction-stage dates.",
+    "source_url": "https://pmayg.nic.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or claim a housing instalment. Instalments are credited only to the beneficiary's own bank account. Verify any demand for money or documents through the Gram Panchayat or block office before acting.",
+    "test_cases": [
+      {
+        "name": "Rural household within the draft income ceiling is eligible",
+        "profile": {
+          "area_type": "rural",
+          "annual_income_inr": 120000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact income boundary of 300000 passes",
+        "profile": {
+          "area_type": "rural",
+          "annual_income_inr": 300000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing DBT flag returns LIKELY",
+        "profile": {
+          "area_type": "rural",
+          "annual_income_inr": 150000,
+          "has_bank_account": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "is_dbt_enabled"
+        ]
+      },
+      {
+        "name": "Missing income returns NEED_MORE_INFO",
+        "profile": {
+          "area_type": "rural",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr"
+        ]
+      },
+      {
+        "name": "Urban household is not eligible",
+        "profile": {
+          "area_type": "urban",
+          "annual_income_inr": 100000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "area_type": "rural",
+          "annual_income_inr": 400000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Empty profile returns NEED_MORE_INFO with all fields missing",
+        "profile": {},
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr",
+          "area_type",
+          "has_bank_account",
+          "is_dbt_enabled"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "up-cm-abhyudaya",
+    "slug": "up-cm-abhyudaya",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "student",
+    "title": {
+      "en": "Mukhyamantri Abhyudaya Yojana",
+      "hi": "मुख्यमंत्री अभ्युदय योजना"
+    },
+    "summary": {
+      "en": "Free coaching and mentorship support for students in Uttar Pradesh preparing for competitive examinations, delivered through selected centres and online classes as notified officially.",
+      "hi": "उत्तर प्रदेश में प्रतियोगी परीक्षाओं की तैयारी कर रहे विद्यार्थियों के लिए निःशुल्क कोचिंग और मार्गदर्शन सहायता, जो आधिकारिक रूप से अधिसूचित चयनित केंद्रों और ऑनलाइन कक्षाओं के माध्यम से दी जाती है।"
+    },
+    "benefit_summary": {
+      "en": "Selected students receive free coaching, study material, and mentorship through the notified centres and online platforms. The benefit is in kind; no cash amount is estimated here.",
+      "hi": "चयनित विद्यार्थियों को अधिसूचित केंद्रों और ऑनलाइन प्लेटफ़ॉर्म के माध्यम से निःशुल्क कोचिंग, अध्ययन सामग्री और मार्गदर्शन मिलता है। लाभ वस्तु रूप में है; यहाँ कोई नकद राशि अनुमानित नहीं की गई है।"
+    },
+    "who_is_it_for": {
+      "en": "Students in Uttar Pradesh aged 15 to 35 who are currently enrolled in secondary, higher-secondary, diploma, undergraduate, or postgraduate study and preparing for competitive examinations. This draft checks only core profile fields; selection tests or centre capacity rules must be verified on the official portal.",
+      "hi": "उत्तर प्रदेश के 15 से 35 वर्ष आयु के विद्यार्थी, जो वर्तमान में माध्यमिक, उच्चतर माध्यमिक, डिप्लोमा, स्नातक या स्नातकोत्तर पढ़ाई में नामांकित हैं और प्रतियोगी परीक्षाओं की तैयारी कर रहे हैं। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; चयन परीक्षा या केंद्र क्षमता नियम आधिकारिक पोर्टल पर सत्यापित करने होंगे।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "in_kind",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_student"
+            },
+            true
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            15
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "age"
+            },
+            35
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "education_level"
+            },
+            [
+              "secondary",
+              "higher_secondary",
+              "diploma",
+              "graduate",
+              "postgraduate"
+            ]
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Student's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Student's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "currently_student",
+        "field": "is_student",
+        "condition": {
+          "==": [
+            {
+              "var": "is_student"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as a currently enrolled student.",
+        "fail_reason_en": "Applicant is not recorded as a currently enrolled student.",
+        "pass_reason_hi": "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज है।",
+        "fail_reason_hi": "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज नहीं है।"
+      },
+      {
+        "id": "age_min_15",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            15
+          ]
+        },
+        "pass_reason_en": "Applicant is 15 years of age or older.",
+        "fail_reason_en": "Applicant is under 15 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 15 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 15 वर्ष से कम है।"
+      },
+      {
+        "id": "age_max_35",
+        "field": "age",
+        "condition": {
+          "<=": [
+            {
+              "var": "age"
+            },
+            35
+          ]
+        },
+        "pass_reason_en": "Applicant is 35 years of age or younger, within the draft eligibility band.",
+        "fail_reason_en": "Applicant is older than 35 years, outside the draft eligibility band.",
+        "pass_reason_hi": "आवेदक की आयु 35 वर्ष या उससे कम है, जो प्रारूपिक पात्रता सीमा के भीतर है।",
+        "fail_reason_hi": "आवेदक की आयु 35 वर्ष से अधिक है, जो प्रारूपिक पात्रता सीमा से बाहर है।"
+      },
+      {
+        "id": "eligible_education_level",
+        "field": "education_level",
+        "condition": {
+          "in": [
+            {
+              "var": "education_level"
+            },
+            [
+              "secondary",
+              "higher_secondary",
+              "diploma",
+              "graduate",
+              "postgraduate"
+            ]
+          ]
+        },
+        "pass_reason_en": "Education level is recorded as secondary or above, matching the draft competitive-exam preparation band.",
+        "fail_reason_en": "Education level is not recorded as secondary or above under the draft rule.",
+        "pass_reason_hi": "शिक्षा स्तर माध्यमिक या उससे ऊपर दर्ज है, जो प्रारूपिक प्रतियोगी परीक्षा तैयारी सीमा से मेल खाता है।",
+        "fail_reason_hi": "शिक्षा स्तर प्रारूपिक नियम के अनुसार माध्यमिक या उससे ऊपर दर्ज नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "student_id",
+        "name_en": "Student identity or enrolment proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट विद्यार्थी पहचान या नामांकन प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "previous_marksheet",
+        "name_en": "Mark sheet of the last qualifying examination",
+        "name_hi": "पिछली उत्तीर्ण परीक्षा की अंकतालिका",
+        "mandatory": false,
+        "note": "Requested for some streams or centres as stated in the official guidelines."
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh government portal at https://up.gov.in/ and navigate only to the Abhyudaya Yojana page or the official Abhyudaya portal link shown there.",
+        "Register through the official link for the chosen coaching stream and keep the registration number or acknowledgement.",
+        "Check class schedule, centre allotment, and selection status only on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Contact the notified Abhyudaya centre or district administration office named in the official guidelines for registration help.",
+        "Ask for a written acknowledgement and confirm that no fee is demanded for coaching under the scheme."
+      ]
+    },
+    "official_url": "https://up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current registration, selection, and class dates.",
+    "source_url": "https://up.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers for free coaching registration. Abhyudaya coaching is notified as free; verify any fee demand or selection message through the official portal or district administration before paying or sharing documents.",
+    "test_cases": [
+      {
+        "name": "UP higher-secondary student aged 20 is eligible",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "age": 20,
+          "education_level": "higher_secondary"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact lower boundaries of age 15 and secondary level pass",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "age": 15,
+          "education_level": "secondary"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact upper age boundary of 35 and postgraduate level pass",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "age": 35,
+          "education_level": "postgraduate"
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing student flag returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "age": 20,
+          "education_level": "graduate"
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "is_student"
+        ]
+      },
+      {
+        "name": "Applicant aged 36 is not eligible",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "age": 36,
+          "education_level": "graduate"
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant with no formal education level is not eligible",
+        "profile": {
+          "state": "UP",
+          "is_student": true,
+          "age": 20,
+          "education_level": "none"
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Student outside Uttar Pradesh is not eligible",
+        "profile": {
+          "state": "MH",
+          "is_student": true,
+          "age": 20,
+          "education_level": "graduate"
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-divyangjan-pension",
+    "slug": "up-divyangjan-pension",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "disability",
+    "title": {
+      "en": "Uttar Pradesh Divyangjan Pension",
+      "hi": "उत्तर प्रदेश दिव्यांगजन पेंशन"
+    },
+    "summary": {
+      "en": "Monthly social-security pension for residents of Uttar Pradesh with a significant disability whose household income is within the official area-specific ceiling and who are not receiving a conflicting pension.",
+      "hi": "उत्तर प्रदेश के महत्वपूर्ण दिव्यांगता वाले निवासियों के लिए मासिक सामाजिक सुरक्षा पेंशन, जिनकी पारिवारिक आय आधिकारिक क्षेत्र-विशिष्ट सीमा के भीतर है और जो किसी परस्पर विरोधी पेंशन का लाभ नहीं ले रहे हैं।"
+    },
+    "benefit_summary": {
+      "en": "Monthly pension credited by direct benefit transfer. The draft estimate is INR 12,000 per year (INR 1,000 per month) and must be confirmed against the current official order.",
+      "hi": "प्रत्यक्ष लाभ अंतरण द्वारा मासिक पेंशन। प्रारूपिक अनुमान प्रति वर्ष ₹12,000 (प्रति माह ₹1,000) है और इसे वर्तमान आधिकारिक आदेश से सत्यापित करना आवश्यक है।"
+    },
+    "who_is_it_for": {
+      "en": "Residents of Uttar Pradesh aged 18 or older with a disability of at least 40 percent as certified by the competent authority, and annual household income within the official ceiling of INR 46,080 in rural areas and INR 56,460 in urban areas. This draft applies the lower rural ceiling uniformly as a conservative placeholder until the area-specific rule is reviewed.",
+      "hi": "उत्तर प्रदेश के 18 वर्ष या अधिक आयु के निवासी, जिनके पास सक्षम प्राधिकारी द्वारा प्रमाणित कम से कम 40 प्रतिशत दिव्यांगता है, और जिनकी वार्षिक पारिवारिक आय ग्रामीण क्षेत्रों में ₹46,080 तथा शहरी क्षेत्रों में ₹56,460 की आधिकारिक सीमा के भीतर है। क्षेत्र-विशिष्ट नियम की समीक्षा तक यह प्रारूप एकरूपता से निचली ग्रामीण सीमा लागू करता है।"
+    },
+    "estimated_annual_benefit_inr": 12000,
+    "benefit_type": "pension",
+    "mutually_exclusive_with": [
+      "up-vriddhavastha-pension",
+      "up-widow-pension"
+    ],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_disability"
+            },
+            true
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "disability_percentage"
+            },
+            40
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            46080
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "has_disability",
+        "field": "has_disability",
+        "condition": {
+          "==": [
+            {
+              "var": "has_disability"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has recorded a disability.",
+        "fail_reason_en": "Applicant has not recorded a disability.",
+        "pass_reason_hi": "आवेदक ने दिव्यांगता दर्ज की है।",
+        "fail_reason_hi": "आवेदक ने दिव्यांगता दर्ज नहीं की है।"
+      },
+      {
+        "id": "disability_40_percent",
+        "field": "disability_percentage",
+        "condition": {
+          ">=": [
+            {
+              "var": "disability_percentage"
+            },
+            40
+          ]
+        },
+        "pass_reason_en": "Recorded disability percentage is 40 percent or more.",
+        "fail_reason_en": "Recorded disability percentage is below 40 percent.",
+        "pass_reason_hi": "दर्ज दिव्यांगता प्रतिशत 40 प्रतिशत या उससे अधिक है।",
+        "fail_reason_hi": "दर्ज दिव्यांगता प्रतिशत 40 प्रतिशत से कम है।"
+      },
+      {
+        "id": "age_18_plus",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            46080
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 46,080 or less, within the conservative draft ceiling.",
+        "fail_reason_en": "Annual household income is above the conservative draft ceiling of INR 46,080, or the urban ceiling needs verification.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹46,080 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹46,080 से अधिक है, या शहरी सीमा सत्यापन की मांग करती है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for pension credit.",
+        "fail_reason_en": "Applicant does not have a bank account for pension credit.",
+        "pass_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant's bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Applicant's bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "disability_certificate",
+        "name_en": "Disability certificate issued by the competent medical authority",
+        "name_hi": "सक्षम चिकित्सा प्राधिकरण द्वारा जारी दिव्यांगता प्रमाण पत्र",
+        "mandatory": true,
+        "note": "The official office may verify the certificate. Do not upload medical records or identity numbers to YojanaSetu."
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Income certificate issued by the competent authority",
+        "name_hi": "सक्षम प्राधिकारी द्वारा जारी आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh social pension portal at https://sspy-up.gov.in/ and use only the application or service links shown there.",
+        "Submit the pension application through the official link and keep the acknowledgement or reference number.",
+        "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Apply through the Gram Panchayat or the local municipal or block social welfare office as instructed on the official portal.",
+        "Ask for a written receipt and confirm that the bank details entered by the official office are correct."
+      ]
+    },
+    "official_url": "https://sspy-up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current application or verification dates.",
+    "source_url": "https://sspy-up.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or continue a disability pension. Pension payments are credited only to the beneficiary's own bank account. Verify any door-to-door verification visit through the local office before sharing documents.",
+    "test_cases": [
+      {
+        "name": "Adult with 50 percent disability within the income ceiling is eligible",
+        "profile": {
+          "age": 35,
+          "state": "UP",
+          "has_disability": true,
+          "disability_percentage": 50,
+          "annual_income_inr": 40000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 18, disability 40, and income 46080 pass",
+        "profile": {
+          "age": 18,
+          "state": "UP",
+          "has_disability": true,
+          "disability_percentage": 40,
+          "annual_income_inr": 46080,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 40,
+          "state": "UP",
+          "has_disability": true,
+          "disability_percentage": 60,
+          "annual_income_inr": 30000,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing disability percentage returns NEED_MORE_INFO",
+        "profile": {
+          "age": 40,
+          "state": "UP",
+          "has_disability": true,
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "disability_percentage"
+        ]
+      },
+      {
+        "name": "Disability below 40 percent is not eligible",
+        "profile": {
+          "age": 40,
+          "state": "UP",
+          "has_disability": true,
+          "disability_percentage": 39,
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant without a recorded disability is not eligible",
+        "profile": {
+          "age": 40,
+          "state": "UP",
+          "has_disability": false,
+          "disability_percentage": 0,
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant outside Uttar Pradesh is not eligible",
+        "profile": {
+          "age": 40,
+          "state": "MH",
+          "has_disability": true,
+          "disability_percentage": 60,
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "age": 40,
+          "state": "UP",
+          "has_disability": true,
+          "disability_percentage": 60,
+          "annual_income_inr": 60000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
     "id": "up-kanya-sumangala",
     "slug": "up-kanya-sumangala",
     "version": "1.0.0",
@@ -859,6 +3597,604 @@
           "state": "UP",
           "annual_income_inr": 200000,
           "age": 26,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-kisan-uday",
+    "slug": "up-kisan-uday",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "farmer",
+    "title": {
+      "en": "Uttar Pradesh Kisan Uday Yojana",
+      "hi": "उत्तर प्रदेश किसान उदय योजना"
+    },
+    "summary": {
+      "en": "Agricultural support for farmers in Uttar Pradesh, notified by the state government for farming inputs or irrigation-related assistance subject to the current official order.",
+      "hi": "उत्तर प्रदेश के किसानों के लिए कृषि सहायता, जिसे राज्य सरकार ने वर्तमान आधिकारिक आदेश के अधीन कृषि आदानों या सिंचाई संबंधी सहायता के लिए अधिसूचित किया है।"
+    },
+    "benefit_summary": {
+      "en": "The benefit package is set by the current official order and may include input support, irrigation assistance, or loan linkage. No fixed annual amount is estimated here; check the official portal or the district agriculture office for the verified package.",
+      "hi": "लाभ पैकेज वर्तमान आधिकारिक आदेश से तय होता है और इसमें आदान सहायता, सिंचाई सहायता या ऋण संपर्क शामिल हो सकते हैं। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; सत्यापित पैकेज के लिए आधिकारिक पोर्टल या जिला कृषि कार्यालय देखें।"
+    },
+    "who_is_it_for": {
+      "en": "Adult landholding farmers residing in Uttar Pradesh with a bank account. This draft checks only core profile fields; the specific notified benefit component, land-size limits, and application windows must be verified with the official source before applying.",
+      "hi": "उत्तर प्रदेश के वयस्क भूमिधारक किसान, जिनके पास बैंक खाता है। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; विशिष्ट अधिसूचित लाभ घटक, भूमि-सीमा और आवेदन अवधि आवेदन से पहले आधिकारिक स्रोत से सत्यापित करनी होंगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "loan",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "occupation"
+            },
+            "farmer"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          ">": [
+            {
+              "var": "land_holding_hectares"
+            },
+            0
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "occupation_farmer",
+        "field": "occupation",
+        "condition": {
+          "==": [
+            {
+              "var": "occupation"
+            },
+            "farmer"
+          ]
+        },
+        "pass_reason_en": "Applicant's occupation is recorded as farmer.",
+        "fail_reason_en": "Applicant's occupation is not recorded as farmer.",
+        "pass_reason_hi": "आवेदक का व्यवसाय किसान दर्ज है।",
+        "fail_reason_hi": "आवेदक का व्यवसाय किसान दर्ज नहीं है।"
+      },
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "cultivable_land",
+        "field": "land_holding_hectares",
+        "condition": {
+          ">": [
+            {
+              "var": "land_holding_hectares"
+            },
+            0
+          ]
+        },
+        "pass_reason_en": "Applicant's recorded land holding is greater than zero hectares.",
+        "fail_reason_en": "Recorded land holding is zero hectares, so the applicant is not a landholding farmer.",
+        "pass_reason_hi": "आवेदक की दर्ज कृषि भूमि शून्य हेक्टेयर से अधिक है।",
+        "fail_reason_hi": "दर्ज कृषि भूमि शून्य हेक्टेयर है, इसलिए आवेदक भूमिधारक किसान नहीं है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for assistance or loan processing.",
+        "fail_reason_en": "Applicant does not have a bank account for assistance or loan processing.",
+        "pass_reason_hi": "सहायता या ऋण प्रक्रिया के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "सहायता या ऋण प्रक्रिया के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "land_record",
+        "name_en": "Land ownership or cultivation record",
+        "name_hi": "भूमि स्वामित्व या कृषि अभिलेख",
+        "mandatory": true,
+        "note": "Used by the official agency to confirm landholding status. Do not upload identity or bank numbers to YojanaSetu."
+      },
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh agriculture portal at https://upagripardarshi.gov.in/ and use only the scheme or service links shown there.",
+        "Submit or check the application through the official link and keep the acknowledgement or reference number.",
+        "YojanaSetu does not submit applications; confirm the current benefit package and status on the official portal."
+      ],
+      "offline": [
+        "Contact the district or block agriculture office named in the official guidelines for application help.",
+        "Ask for a written acknowledgement and confirm every entry before submission."
+      ]
+    },
+    "official_url": "https://upagripardarshi.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal or district agriculture office for current application dates.",
+    "source_url": "https://upagripardarshi.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a farmer assistance scheme. Apply only through the official portal or a government agriculture office you have independently verified. Confirm any fee, subsidy, or loan claim against the official order before acting.",
+    "test_cases": [
+      {
+        "name": "UP farmer with land and a bank account is eligible",
+        "profile": {
+          "state": "UP",
+          "occupation": "farmer",
+          "age": 35,
+          "land_holding_hectares": 1.5,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 18 and minimum land holding pass",
+        "profile": {
+          "state": "UP",
+          "occupation": "farmer",
+          "age": 18,
+          "land_holding_hectares": 0.1,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "state": "UP",
+          "occupation": "farmer",
+          "age": 40,
+          "land_holding_hectares": 1
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing land holding returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "occupation": "farmer",
+          "age": 40,
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "land_holding_hectares"
+        ]
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "state": "UP",
+          "occupation": "salaried",
+          "age": 35,
+          "land_holding_hectares": 1,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant outside Uttar Pradesh is not eligible",
+        "profile": {
+          "state": "MH",
+          "occupation": "farmer",
+          "age": 35,
+          "land_holding_hectares": 1,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Zero land holding is not eligible",
+        "profile": {
+          "state": "UP",
+          "occupation": "farmer",
+          "age": 35,
+          "land_holding_hectares": 0,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-matritva-shishu-balika",
+    "slug": "up-matritva-shishu-balika",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "women",
+    "title": {
+      "en": "Uttar Pradesh Matritva Shishu Balika Yojana",
+      "hi": "उत्तर प्रदेश मातृत्व शिशु बालिका योजना"
+    },
+    "summary": {
+      "en": "Maternity and girl-child support for women in Uttar Pradesh, with stage-wise assistance and eligibility conditions as notified by the state government.",
+      "hi": "उत्तर प्रदेश की महिलाओं के लिए मातृत्व और बालिका सहायता, जिसमें राज्य सरकार द्वारा अधिसूचित चरण-वार सहायता और पात्रता शर्तें लागू होती हैं।"
+    },
+    "benefit_summary": {
+      "en": "Assistance is linked to notified maternity and girl-child milestones and is credited by direct benefit transfer. No fixed annual amount is estimated here; check the official portal or the current state order for verified amounts.",
+      "hi": "सहायता अधिसूचित मातृत्व और बालिका चरणों से जुड़ी है और प्रत्यक्ष लाभ अंतरण द्वारा जमा की जाती है। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; सत्यापित राशि के लिए आधिकारिक पोर्टल या वर्तमान राज्य आदेश देखें।"
+    },
+    "who_is_it_for": {
+      "en": "Women aged 18 to 49 residing in Uttar Pradesh with a bank account enabled for direct benefit transfer. This draft checks only core profile fields; pregnancy or delivery stage, birth order, and any other notified conditions must be verified on the official portal.",
+      "hi": "उत्तर प्रदेश की 18 से 49 वर्ष आयु की महिलाएँ, जिनका बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है। यह प्रारूप केवल मुख्य प्रोफ़ाइल क्षेत्र जाँचता है; गर्भावस्था या प्रसव चरण, संतान क्रम और अन्य अधिसूचित शर्तें आधिकारिक पोर्टल पर सत्यापित करनी होंगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "cash_dbt",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "age"
+            },
+            49
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "female_applicant",
+        "field": "gender",
+        "condition": {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as female, matching the scheme's woman beneficiary rule.",
+        "fail_reason_en": "Applicant is not recorded as female, so the scheme's woman beneficiary rule is not met.",
+        "pass_reason_hi": "आवेदक महिला दर्ज है, जो योजना के महिला लाभार्थी नियम से मेल खाती है।",
+        "fail_reason_hi": "आवेदक महिला दर्ज नहीं है, इसलिए योजना का महिला लाभार्थी नियम पूरा नहीं होता।"
+      },
+      {
+        "id": "age_min_18",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "age_max_49",
+        "field": "age",
+        "condition": {
+          "<=": [
+            {
+              "var": "age"
+            },
+            49
+          ]
+        },
+        "pass_reason_en": "Applicant is 49 years of age or younger, within the draft maternity age band.",
+        "fail_reason_en": "Applicant is older than 49 years, outside the draft maternity age band.",
+        "pass_reason_hi": "आवेदक की आयु 49 वर्ष या उससे कम है, जो प्रारूपिक मातृत्व आयु-सीमा के भीतर है।",
+        "fail_reason_hi": "आवेदक की आयु 49 वर्ष से अधिक है, जो प्रारूपिक मातृत्व आयु-सीमा से बाहर है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for assistance credit.",
+        "fail_reason_en": "Applicant does not have a bank account for assistance credit.",
+        "pass_reason_hi": "सहायता जमा करने के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "सहायता जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant's bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Applicant's bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "identity_proof",
+        "name_en": "Identity proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट पहचान प्रमाण",
+        "mandatory": true,
+        "note": "Enter identity details only on the official portal, never in YojanaSetu."
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      },
+      {
+        "id": "maternity_record",
+        "name_en": "Maternity or health record requested by the official authority",
+        "name_hi": "आधिकारिक प्राधिकरण द्वारा माँगा गया मातृत्व या स्वास्थ्य अभिलेख",
+        "mandatory": false,
+        "note": "Required only in the circumstances stated in the official guidelines; do not upload medical records to YojanaSetu."
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh government portal at https://up.gov.in/ and navigate only to the Matritva Shishu Balika scheme page or service link shown there.",
+        "Submit the application or check the instalment through the official link and keep the acknowledgement or reference number.",
+        "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Contact the Anganwadi centre, health worker, or the office named in the official guidelines for application help.",
+        "Ask for a written acknowledgement and confirm that the bank account is in the beneficiary's own name."
+      ]
+    },
+    "official_url": "https://up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal or local office for current registration and verification dates.",
+    "source_url": "https://up.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for maternity or girl-child assistance. Instalments are credited only to the beneficiary's own bank account. Verify any door-to-door offer or document request through the Anganwadi centre or the official office before sharing anything.",
+    "test_cases": [
+      {
+        "name": "Woman aged 28 in Uttar Pradesh with DBT-ready account is eligible",
+        "profile": {
+          "state": "UP",
+          "gender": "female",
+          "age": 28,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact lower age boundary of 18 passes",
+        "profile": {
+          "state": "UP",
+          "gender": "female",
+          "age": 18,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact upper age boundary of 49 passes",
+        "profile": {
+          "state": "UP",
+          "gender": "female",
+          "age": 49,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "state": "UP",
+          "gender": "female",
+          "age": 28,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing gender returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "age": 28,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "gender"
+        ]
+      },
+      {
+        "name": "Male applicant is not eligible",
+        "profile": {
+          "state": "UP",
+          "gender": "male",
+          "age": 28,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant aged 50 is not eligible",
+        "profile": {
+          "state": "UP",
+          "gender": "female",
+          "age": 50,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant outside Uttar Pradesh is not eligible",
+        "profile": {
+          "state": "MH",
+          "gender": "female",
+          "age": 28,
           "has_bank_account": true,
           "is_dbt_enabled": true
         },
@@ -1213,6 +4549,657 @@
     ]
   },
   {
+    "id": "up-pre-matric-scholarship",
+    "slug": "up-pre-matric-scholarship",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "student",
+    "title": {
+      "en": "Uttar Pradesh Pre-Matric Scholarship",
+      "hi": "उत्तर प्रदेश प्री-मैट्रिक छात्रवृत्ति"
+    },
+    "summary": {
+      "en": "Scholarship support for students in Uttar Pradesh enrolled in Classes 1 to 10, subject to family income and other conditions set by the official scholarship portal.",
+      "hi": "उत्तर प्रदेश में कक्षा 1 से 10 में अध्ययनरत विद्यार्थियों के लिए छात्रवृत्ति सहायता, पारिवारिक आय और आधिकारिक छात्रवृत्ति पोर्टल द्वारा निर्धारित अन्य शर्तों के अधीन।"
+    },
+    "benefit_summary": {
+      "en": "Scholarship and related allowances vary by class, category, and institution as notified on the official scholarship portal. No reliable annual amount is estimated here; check the official portal for the applicable award.",
+      "hi": "छात्रवृत्ति और संबंधित भत्ते आधिकारिक छात्रवृत्ति पोर्टल पर अधिसूचित कक्षा, श्रेणी और संस्थान के अनुसार भिन्न होते हैं। यहाँ कोई विश्वसनीय वार्षिक राशि अनुमानित नहीं की गई है; लागू पुरस्कार राशि आधिकारिक पोर्टल पर देखें।"
+    },
+    "who_is_it_for": {
+      "en": "Students domiciled in Uttar Pradesh aged 6 to 18 enrolled in Classes 1 to 10 whose family income is within the draft ceiling of INR 2,00,000. The exact income ceiling may depend on category and must be verified on the official scholarship portal.",
+      "hi": "उत्तर प्रदेश के अधिवासी 6 से 18 वर्ष आयु के विद्यार्थी, जो कक्षा 1 से 10 में अध्ययनरत हैं और जिनके परिवार की आय प्रारूपिक सीमा ₹2,00,000 के भीतर है। सटीक आय सीमा श्रेणी पर निर्भर हो सकती है और आधिकारिक छात्रवृत्ति पोर्टल पर सत्यापित करनी होगी।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "scholarship",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_student"
+            },
+            true
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "education_level"
+            },
+            [
+              "primary",
+              "secondary"
+            ]
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            6
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            200000
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Student's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Student's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "विद्यार्थी का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "currently_student",
+        "field": "is_student",
+        "condition": {
+          "==": [
+            {
+              "var": "is_student"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as a currently enrolled student.",
+        "fail_reason_en": "Applicant is not recorded as a currently enrolled student.",
+        "pass_reason_hi": "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज है।",
+        "fail_reason_hi": "आवेदक वर्तमान में नामांकित विद्यार्थी दर्ज नहीं है।"
+      },
+      {
+        "id": "pre_matric_level",
+        "field": "education_level",
+        "condition": {
+          "in": [
+            {
+              "var": "education_level"
+            },
+            [
+              "primary",
+              "secondary"
+            ]
+          ]
+        },
+        "pass_reason_en": "Education level is recorded as primary or secondary, within the pre-matric classes.",
+        "fail_reason_en": "Education level is not recorded as primary or secondary under the draft pre-matric rule.",
+        "pass_reason_hi": "शिक्षा स्तर प्राथमिक या माध्यमिक दर्ज है, जो प्री-मैट्रिक कक्षाओं के भीतर है।",
+        "fail_reason_hi": "शिक्षा स्तर प्रारूपिक प्री-मैट्रिक नियम के अनुसार प्राथमिक या माध्यमिक दर्ज नहीं है।"
+      },
+      {
+        "id": "age_min_6",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            6
+          ]
+        },
+        "pass_reason_en": "Student is 6 years of age or older.",
+        "fail_reason_en": "Student is under 6 years of age.",
+        "pass_reason_hi": "विद्यार्थी की आयु 6 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "विद्यार्थी की आयु 6 वर्ष से कम है।"
+      },
+      {
+        "id": "age_max_18",
+        "field": "age",
+        "condition": {
+          "<=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Student is 18 years of age or younger, within the draft school-age band.",
+        "fail_reason_en": "Student is older than 18 years, outside the draft school-age band.",
+        "pass_reason_hi": "विद्यार्थी की आयु 18 वर्ष या उससे कम है, जो प्रारूपिक स्कूल-आयु सीमा के भीतर है।",
+        "fail_reason_hi": "विद्यार्थी की आयु 18 वर्ष से अधिक है, जो प्रारूपिक स्कूल-आयु सीमा से बाहर है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            200000
+          ]
+        },
+        "pass_reason_en": "Family income is INR 2,00,000 or less, within the draft ceiling.",
+        "fail_reason_en": "Family income is above the draft ceiling of INR 2,00,000, or the category-specific ceiling must be checked.",
+        "pass_reason_hi": "पारिवारिक आय ₹2,00,000 या उससे कम है, जो प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "पारिवारिक आय प्रारूपिक सीमा ₹2,00,000 से अधिक है, या श्रेणी-विशिष्ट सीमा जाँचनी होगी।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Student has a bank account for scholarship disbursal.",
+        "fail_reason_en": "Student does not have a bank account for scholarship disbursal.",
+        "pass_reason_hi": "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता है।",
+        "fail_reason_hi": "छात्रवृत्ति संवितरण के लिए विद्यार्थी का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "school_enrolment_proof",
+        "name_en": "School enrolment or bonafide certificate",
+        "name_hi": "स्कूल नामांकन या बोनाफाइड प्रमाण पत्र",
+        "mandatory": true,
+        "note": "Upload documents only on the official scholarship portal, never to YojanaSetu."
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Family income certificate",
+        "name_hi": "परिवार का आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": "The official portal or school may verify it with the issuing authority."
+      },
+      {
+        "id": "domicile_certificate",
+        "name_en": "Uttar Pradesh domicile or residence certificate",
+        "name_hi": "उत्तर प्रदेश अधिवास या निवास प्रमाण पत्र",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh scholarship portal at https://scholarship.up.gov.in/ and use only the fresh or renewal registration links shown there.",
+        "Complete registration and upload documents only on the official portal, then keep the registration number and acknowledgement.",
+        "Track verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Contact the school office or the district social welfare office named on the official portal for help with registration or correction.",
+        "Ask for a written acknowledgement and confirm that the bank account is in the student's name as required by the official scheme."
+      ]
+    },
+    "official_url": "https://scholarship.up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current fresh and renewal registration dates.",
+    "source_url": "https://scholarship.up.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for a scholarship. Upload documents only on the official scholarship portal and verify any link or message through the school or the portal before acting on it.",
+    "test_cases": [
+      {
+        "name": "UP primary student within the income ceiling is eligible",
+        "profile": {
+          "age": 12,
+          "state": "UP",
+          "is_student": true,
+          "education_level": "primary",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact lower boundaries of age 6 and income 200000 pass",
+        "profile": {
+          "age": 6,
+          "state": "UP",
+          "is_student": true,
+          "education_level": "primary",
+          "annual_income_inr": 200000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact upper age boundary of 18 passes",
+        "profile": {
+          "age": 18,
+          "state": "UP",
+          "is_student": true,
+          "education_level": "secondary",
+          "annual_income_inr": 150000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 12,
+          "state": "UP",
+          "is_student": true,
+          "education_level": "secondary",
+          "annual_income_inr": 100000
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing student flag returns NEED_MORE_INFO",
+        "profile": {
+          "age": 12,
+          "state": "UP",
+          "education_level": "secondary",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "is_student"
+        ]
+      },
+      {
+        "name": "Higher-secondary level is not eligible under the pre-matric rule",
+        "profile": {
+          "age": 16,
+          "state": "UP",
+          "is_student": true,
+          "education_level": "higher_secondary",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "age": 12,
+          "state": "UP",
+          "is_student": true,
+          "education_level": "primary",
+          "annual_income_inr": 250000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Student outside Uttar Pradesh is not eligible",
+        "profile": {
+          "age": 12,
+          "state": "MH",
+          "is_student": true,
+          "education_level": "primary",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-vishwakarma-shram-samman",
+    "slug": "up-vishwakarma-shram-samman",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "small_business",
+    "title": {
+      "en": "Uttar Pradesh Vishwakarma Shram Samman Yojana",
+      "hi": "उत्तर प्रदेश विश्वकर्मा श्रम सम्मान योजना"
+    },
+    "summary": {
+      "en": "Skill and enterprise support for traditional artisans and craftspeople in Uttar Pradesh, including toolkit or grant assistance and loan linkage as notified by the official guidelines.",
+      "hi": "उत्तर प्रदेश के पारंपरिक कारीगरों और शिल्पकारों के लिए कौशल और उद्यम सहायता, जिसमें आधिकारिक दिशानिर्देशों के अनुसार टूलकिट या अनुदान सहायता और ऋण संपर्क शामिल है।"
+    },
+    "benefit_summary": {
+      "en": "Toolkit or grant assistance and loan linkage are notified in the official guidelines and depend on the artisan category and application. No fixed annual amount is estimated here; check the official portal for the current package.",
+      "hi": "टूलकिट या अनुदान सहायता और ऋण संपर्क आधिकारिक दिशानिर्देशों में अधिसूचित हैं और कारीगर श्रेणी तथा आवेदन पर निर्भर करते हैं। यहाँ कोई निश्चित वार्षिक राशि अनुमानित नहीं की गई है; वर्तमान पैकेज के लिए आधिकारिक पोर्टल देखें।"
+    },
+    "who_is_it_for": {
+      "en": "Traditional artisans and craftspeople aged 18 or older residing in Uttar Pradesh whose occupation is small business, self-employment, or unorganised work and whose family income is within the draft ceiling of INR 2,00,000. Artisan trade and training criteria must be verified on the official portal.",
+      "hi": "उत्तर प्रदेश के 18 वर्ष या अधिक आयु के पारंपरिक कारीगर और शिल्पकार, जिनका व्यवसाय लघु व्यवसाय, स्वरोजगार या असंगठित कार्य है और जिनके परिवार की आय प्रारूपिक सीमा ₹2,00,000 के भीतर है। कारीगर व्यवसाय और प्रशिक्षण मानदंड आधिकारिक पोर्टल पर सत्यापित करने होंगे।"
+    },
+    "estimated_annual_benefit_inr": null,
+    "benefit_type": "subsidy",
+    "mutually_exclusive_with": [],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "small_business",
+              "self_employed",
+              "unorganised_worker"
+            ]
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            200000
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "age_major",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "artisan_occupation_proxy",
+        "field": "occupation",
+        "condition": {
+          "in": [
+            {
+              "var": "occupation"
+            },
+            [
+              "small_business",
+              "self_employed",
+              "unorganised_worker"
+            ]
+          ]
+        },
+        "pass_reason_en": "Occupation is recorded as small business, self-employed, or unorganised worker, matching the draft artisan proxy.",
+        "fail_reason_en": "Occupation is not recorded as small business, self-employed, or unorganised worker under the draft artisan proxy.",
+        "pass_reason_hi": "व्यवसाय लघु व्यवसाय, स्वरोजगार या असंगठित कामगार दर्ज है, जो प्रारूपिक कारीगर प्रॉक्सी से मेल खाता है।",
+        "fail_reason_hi": "व्यवसाय प्रारूपिक कारीगर प्रॉक्सी के अनुसार लघु व्यवसाय, स्वरोजगार या असंगठित कामगार दर्ज नहीं है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            200000
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 2,00,000 or less, within the draft ceiling.",
+        "fail_reason_en": "Annual household income is above the draft ceiling of INR 2,00,000.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹2,00,000 या उससे कम है, जो प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय प्रारूपिक सीमा ₹2,00,000 से अधिक है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for grant or loan credit.",
+        "fail_reason_en": "Applicant does not have a bank account for grant or loan credit.",
+        "pass_reason_hi": "अनुदान या ऋण जमा के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "अनुदान या ऋण जमा के लिए आवेदक का बैंक खाता नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "artisan_proof",
+        "name_en": "Artisan trade or skill proof as specified on the official portal",
+        "name_hi": "आधिकारिक पोर्टल पर निर्दिष्ट कारीगर व्यवसाय या कौशल प्रमाण",
+        "mandatory": true,
+        "note": "The official portal or district industries office confirms the trade. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Income certificate issued by the competent authority",
+        "name_hi": "सक्षम प्राधिकारी द्वारा जारी आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII boolean has_bank_account."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh government portal at https://up.gov.in/ and navigate only to the Vishwakarma Shram Samman scheme page or service link shown there.",
+        "Submit the application through the official link and keep the acknowledgement or registration number.",
+        "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Contact the district industries centre or the office named in the official guidelines for application help.",
+        "Ask for a written receipt and confirm the bank details entered by the official office are correct."
+      ]
+    },
+    "official_url": "https://up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current application or verification dates.",
+    "source_url": "https://up.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for artisan assistance. Apply only through the official portal or district industries office you have independently verified. Confirm every fee, training, or toolkit claim through the official office before paying anything.",
+    "test_cases": [
+      {
+        "name": "UP artisan with small business and income within the ceiling is eligible",
+        "profile": {
+          "state": "UP",
+          "age": 35,
+          "occupation": "small_business",
+          "annual_income_inr": 120000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 18 and income 200000 pass",
+        "profile": {
+          "state": "UP",
+          "age": 18,
+          "occupation": "unorganised_worker",
+          "annual_income_inr": 200000,
+          "has_bank_account": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "state": "UP",
+          "age": 35,
+          "occupation": "self_employed",
+          "annual_income_inr": 100000
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing income returns NEED_MORE_INFO",
+        "profile": {
+          "state": "UP",
+          "age": 35,
+          "occupation": "small_business",
+          "has_bank_account": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr"
+        ]
+      },
+      {
+        "name": "Salaried applicant is not eligible",
+        "profile": {
+          "state": "UP",
+          "age": 35,
+          "occupation": "salaried",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant outside Uttar Pradesh is not eligible",
+        "profile": {
+          "state": "MH",
+          "age": 35,
+          "occupation": "small_business",
+          "annual_income_inr": 100000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "state": "UP",
+          "age": 35,
+          "occupation": "small_business",
+          "annual_income_inr": 300000,
+          "has_bank_account": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
     "id": "up-vriddhavastha-pension",
     "slug": "up-vriddhavastha-pension",
     "version": "1.0.0",
@@ -1530,6 +5517,404 @@
           "state": "UP",
           "annual_income_inr": 60000,
           "area_type": "urban",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      }
+    ]
+  },
+  {
+    "id": "up-widow-pension",
+    "slug": "up-widow-pension",
+    "version": "1.0.0",
+    "level": "state",
+    "state": "UP",
+    "category": "women",
+    "title": {
+      "en": "Uttar Pradesh Widow Pension (Rani Laxmibai Pension)",
+      "hi": "उत्तर प्रदेश विधवा पेंशन (रानी लक्ष्मीबाई पेंशन)"
+    },
+    "summary": {
+      "en": "Monthly social-security pension for widowed residents of Uttar Pradesh whose household income is within the official area-specific ceiling and who are not receiving a conflicting pension.",
+      "hi": "उत्तर प्रदेश की विधवा निवासियों के लिए मासिक सामाजिक सुरक्षा पेंशन, जिनकी पारिवारिक आय आधिकारिक क्षेत्र-विशिष्ट सीमा के भीतर है और जो किसी परस्पर विरोधी पेंशन का लाभ नहीं ले रही हैं।"
+    },
+    "benefit_summary": {
+      "en": "Monthly pension credited by direct benefit transfer. The draft estimate is INR 12,000 per year (INR 1,000 per month) and must be confirmed against the current official order.",
+      "hi": "प्रत्यक्ष लाभ अंतरण द्वारा मासिक पेंशन। प्रारूपिक अनुमान प्रति वर्ष ₹12,000 (प्रति माह ₹1,000) है और इसे वर्तमान आधिकारिक आदेश से सत्यापित करना आवश्यक है।"
+    },
+    "who_is_it_for": {
+      "en": "Widowed women aged 18 or older residing in Uttar Pradesh with annual household income within the official ceiling of INR 46,080 in rural areas and INR 56,460 in urban areas. This draft applies the lower rural ceiling uniformly as a conservative placeholder until the area-specific rule is reviewed.",
+      "hi": "उत्तर प्रदेश की 18 वर्ष या अधिक आयु की विधवा महिलाएँ, जिनकी वार्षिक पारिवारिक आय ग्रामीण क्षेत्रों में ₹46,080 और शहरी क्षेत्रों में ₹56,460 की आधिकारिक सीमा के भीतर है। क्षेत्र-विशिष्ट नियम की समीक्षा तक यह प्रारूप एकरूपता से निचली ग्रामीण सीमा लागू करता है।"
+    },
+    "estimated_annual_benefit_inr": 12000,
+    "benefit_type": "pension",
+    "mutually_exclusive_with": [
+      "up-vriddhavastha-pension",
+      "up-divyangjan-pension"
+    ],
+    "eligibility_rules": {
+      "and": [
+        {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "marital_status"
+            },
+            "widowed"
+          ]
+        },
+        {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            46080
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        }
+      ]
+    },
+    "rule_clauses": [
+      {
+        "id": "state_uttar_pradesh",
+        "field": "state",
+        "condition": {
+          "==": [
+            {
+              "var": "state"
+            },
+            "UP"
+          ]
+        },
+        "pass_reason_en": "Applicant's state is recorded as Uttar Pradesh.",
+        "fail_reason_en": "Applicant's state is not recorded as Uttar Pradesh.",
+        "pass_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज है।",
+        "fail_reason_hi": "आवेदक का राज्य उत्तर प्रदेश दर्ज नहीं है।"
+      },
+      {
+        "id": "female_applicant",
+        "field": "gender",
+        "condition": {
+          "==": [
+            {
+              "var": "gender"
+            },
+            "female"
+          ]
+        },
+        "pass_reason_en": "Applicant is recorded as female, which the widow pension requires.",
+        "fail_reason_en": "Applicant is not recorded as female, so the widow pension rule is not met.",
+        "pass_reason_hi": "आवेदक महिला दर्ज है, जिसकी आवश्यकता विधवा पेंशन रखती है।",
+        "fail_reason_hi": "आवेदक महिला दर्ज नहीं है, इसलिए विधवा पेंशन नियम पूरा नहीं होता।"
+      },
+      {
+        "id": "widowed_marital_status",
+        "field": "marital_status",
+        "condition": {
+          "==": [
+            {
+              "var": "marital_status"
+            },
+            "widowed"
+          ]
+        },
+        "pass_reason_en": "Applicant's marital status is recorded as widowed.",
+        "fail_reason_en": "Applicant's marital status is not recorded as widowed.",
+        "pass_reason_hi": "आवेदक की वैवाहिक स्थिति विधवा दर्ज है।",
+        "fail_reason_hi": "आवेदक की वैवाहिक स्थिति विधवा दर्ज नहीं है।"
+      },
+      {
+        "id": "age_18_plus",
+        "field": "age",
+        "condition": {
+          ">=": [
+            {
+              "var": "age"
+            },
+            18
+          ]
+        },
+        "pass_reason_en": "Applicant is 18 years of age or older.",
+        "fail_reason_en": "Applicant is under 18 years of age.",
+        "pass_reason_hi": "आवेदक की आयु 18 वर्ष या उससे अधिक है।",
+        "fail_reason_hi": "आवेदक की आयु 18 वर्ष से कम है।"
+      },
+      {
+        "id": "income_within_draft_ceiling",
+        "field": "annual_income_inr",
+        "condition": {
+          "<=": [
+            {
+              "var": "annual_income_inr"
+            },
+            46080
+          ]
+        },
+        "pass_reason_en": "Annual household income is INR 46,080 or less, within the conservative draft ceiling.",
+        "fail_reason_en": "Annual household income is above the conservative draft ceiling of INR 46,080, or the urban ceiling needs verification.",
+        "pass_reason_hi": "वार्षिक पारिवारिक आय ₹46,080 या उससे कम है, जो रूढ़िवादी प्रारूपिक सीमा के भीतर है।",
+        "fail_reason_hi": "वार्षिक पारिवारिक आय रूढ़िवादी प्रारूपिक सीमा ₹46,080 से अधिक है, या शहरी सीमा सत्यापन की मांग करती है।"
+      },
+      {
+        "id": "bank_account_ready",
+        "field": "has_bank_account",
+        "condition": {
+          "==": [
+            {
+              "var": "has_bank_account"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant has a bank account for pension credit.",
+        "fail_reason_en": "Applicant does not have a bank account for pension credit.",
+        "pass_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता है।",
+        "fail_reason_hi": "पेंशन जमा करने के लिए आवेदक का बैंक खाता नहीं है।"
+      },
+      {
+        "id": "dbt_enabled",
+        "field": "is_dbt_enabled",
+        "condition": {
+          "==": [
+            {
+              "var": "is_dbt_enabled"
+            },
+            true
+          ]
+        },
+        "pass_reason_en": "Applicant's bank account is enabled for direct benefit transfer.",
+        "fail_reason_en": "Applicant's bank account is not enabled for direct benefit transfer.",
+        "pass_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम है।",
+        "fail_reason_hi": "आवेदक का बैंक खाता प्रत्यक्ष लाभ अंतरण के लिए सक्षम नहीं है।"
+      }
+    ],
+    "required_documents": [
+      {
+        "id": "widow_status_proof",
+        "name_en": "Proof of widow status as specified by the official authority",
+        "name_hi": "आधिकारिक प्राधिकरण द्वारा निर्दिष्ट विधवा स्थिति का प्रमाण",
+        "mandatory": true,
+        "note": "The official office may verify it with the issuing authority. Do not upload identity numbers to YojanaSetu."
+      },
+      {
+        "id": "age_proof",
+        "name_en": "Age proof such as voter card, ration card, or birth record",
+        "name_hi": "आयु प्रमाण, जैसे मतदाता कार्ड, राशन कार्ड या जन्म अभिलेख",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "income_certificate",
+        "name_en": "Income certificate issued by the competent authority",
+        "name_hi": "सक्षम प्राधिकारी द्वारा जारी आय प्रमाण पत्र",
+        "mandatory": true,
+        "note": "The official office may verify the certificate with the issuing authority."
+      },
+      {
+        "id": "residence_proof",
+        "name_en": "Proof of residence in Uttar Pradesh",
+        "name_hi": "उत्तर प्रदेश में निवास का प्रमाण",
+        "mandatory": true,
+        "note": null
+      },
+      {
+        "id": "bank_passbook",
+        "name_en": "Bank account passbook",
+        "name_hi": "बैंक खाता पासबुक",
+        "mandatory": true,
+        "note": "YojanaSetu stores only the non-PII booleans has_bank_account and is_dbt_enabled."
+      }
+    ],
+    "application_steps": {
+      "online": [
+        "Open the official Uttar Pradesh social pension portal at https://sspy-up.gov.in/ and use only the application or service links shown there.",
+        "Submit the pension application through the official link and keep the acknowledgement or reference number.",
+        "Check verification and payment status on the official portal; YojanaSetu does not submit applications."
+      ],
+      "offline": [
+        "Apply through the Gram Panchayat or the local municipal or block social welfare office as instructed on the official portal.",
+        "Ask for a written receipt and confirm that the bank details entered by the official office are correct."
+      ]
+    },
+    "official_url": "https://sspy-up.gov.in/",
+    "helpline": "Not verified for this draft; confirm current contact details on the official portal.",
+    "deadlines": "Not verified for this draft; check the official portal for current application or verification dates.",
+    "source_url": "https://sspy-up.gov.in/",
+    "last_verified": "2026-12-30",
+    "owner": "YojanaSetu data steward (to be assigned before verification)",
+    "needs_verification": true,
+    "safety_note": "Never pay an agent, share an OTP, or share Aadhaar or bank account numbers to apply for or continue a widow pension. Pension payments are credited only to the beneficiary's own bank account. Verify any door-to-door verification visit through the local office before sharing documents.",
+    "test_cases": [
+      {
+        "name": "Widow aged 45 within the income ceiling is eligible",
+        "profile": {
+          "age": 45,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 40000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Exact boundaries of age 18 and income 46080 pass",
+        "profile": {
+          "age": 18,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 46080,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "ELIGIBLE"
+      },
+      {
+        "name": "Missing bank-account flag returns LIKELY",
+        "profile": {
+          "age": 50,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 30000,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "has_bank_account"
+        ]
+      },
+      {
+        "name": "Missing DBT flag returns LIKELY",
+        "profile": {
+          "age": 50,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 30000,
+          "has_bank_account": true
+        },
+        "expected_status": "LIKELY",
+        "expected_missing_fields": [
+          "is_dbt_enabled"
+        ]
+      },
+      {
+        "name": "Missing income returns NEED_MORE_INFO",
+        "profile": {
+          "age": 50,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NEED_MORE_INFO",
+        "expected_missing_fields": [
+          "annual_income_inr"
+        ]
+      },
+      {
+        "name": "Male applicant is not eligible",
+        "profile": {
+          "age": 50,
+          "gender": "male",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Married applicant is not eligible",
+        "profile": {
+          "age": 45,
+          "gender": "female",
+          "marital_status": "married",
+          "state": "UP",
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant outside Uttar Pradesh is not eligible",
+        "profile": {
+          "age": 45,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "MH",
+          "annual_income_inr": 30000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Income above the draft ceiling is not eligible",
+        "profile": {
+          "age": 45,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 60000,
+          "has_bank_account": true,
+          "is_dbt_enabled": true
+        },
+        "expected_status": "NOT_ELIGIBLE"
+      },
+      {
+        "name": "Applicant under 18 is not eligible",
+        "profile": {
+          "age": 17,
+          "gender": "female",
+          "marital_status": "widowed",
+          "state": "UP",
+          "annual_income_inr": 30000,
           "has_bank_account": true,
           "is_dbt_enabled": true
         },
