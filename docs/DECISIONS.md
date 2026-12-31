@@ -1,6 +1,6 @@
 # Architectural Decision Records
 
-Decisions accepted during Phases 0 through 6. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
+Decisions accepted during Phases 0 through 7. Each record states the context, the decision, and the consequences. A later change to an accepted decision requires a new or superseding ADR.
 
 | ADR | Decision | Status |
 | --- | --- | --- |
@@ -33,6 +33,11 @@ Decisions accepted during Phases 0 through 6. Each record states the context, th
 | [ADR-027](#adr-027-human-gated-change-monitor-with-hash-only-review-tasks) | Human-gated change monitor with hash-only review tasks | Accepted |
 | [ADR-028](#adr-028-deterministic-bm25-extractive-qa-with-citations-and-offline-fallback) | Deterministic BM25 extractive Q&A with citations and offline fallback | Accepted |
 | [ADR-029](#adr-029-cacheable-public-api-and-stateless-mock-messaging-adapters) | Cacheable public API and stateless mock messaging adapters | Accepted |
+| [ADR-030](#adr-030-multi-stage-docker-images-with-nginx-csp-and-cache-headers) | Multi-stage Docker images with Nginx CSP and cache headers | Accepted |
+| [ADR-031](#adr-031-180-day-scheme-freshness-gate-in-ci) | 180-day scheme freshness gate in CI | Accepted |
+| [ADR-032](#adr-032-vite-8-route-level-code-splitting-with-reactlazy) | Vite 8 route-level code splitting with `React.lazy()` | Accepted |
+| [ADR-033](#adr-033-playwright-end-to-end-suite-and-ci-report-artifacts) | Playwright end-to-end suite and CI report artifacts | Accepted |
+| [ADR-034](#adr-034-owasp-and-zero-pii-security-baseline) | OWASP and zero-PII security baseline | Accepted |
 
 ## ADR-001: Project name YojanaSetu
 
@@ -521,3 +526,92 @@ Decisions accepted during Phases 0 through 6. Each record states the context, th
 - Public responses are safe to cache because they contain only reviewed public scheme metadata and aggregate counts; no citizen PII table or log is touched.
 - Bot adapters are explicitly mock/local shapes, not production WhatsApp/SMS transports, and session state is process-local and lost on restart; there is no message persistence.
 - Aadhaar-like numbers are rejected before processing and are not echoed in error responses; tests verify table counts remain unchanged for all public and bot calls.
+
+## ADR-030: Multi-stage Docker images with Nginx CSP and cache headers
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Self-hosting needs a reproducible local stack without making Docker, PostgreSQL, or external services mandatory for development. Containerizing naively risks running as root, leaking build tooling or secrets into the image, serving stale service workers, or shipping an SPA without hardening headers. The default deployment should also keep the same offline-first, zero-PII posture as local development.
+
+**Decision.** Provide two multi-stage, non-root images built from the repository root. The API image uses `python:3.12-slim`, installs the API plus the opt-in PostgreSQL extra in a builder stage, runs as fixed UID/GID `10001` with only `/data` writable, applies `alembic upgrade head` in the entrypoint, and starts `uvicorn app.main:create_app --factory` on port 8000 with a stdlib healthcheck against `/api/v1/health`. The web image builds with `node:22-alpine` (workspace install, rules-engine build, `sync-data`, typecheck, Vite build) and serves the output from `nginxinc/nginx-unprivileged:1.27-alpine` on port 8080. It is built with `VITE_API_BASE_URL=/` so API calls are same-origin through Nginx's `/api/` proxy to `api:8000`. Nginx provides SPA fallback (`try_files $uri /index.html`), `Cache-Control: no-cache` for `index.html`, `sw.js`, and the manifest, immutable one-year caching for hashed `/assets/`, revalidation for SPA routes, and sends CSP (no inline or external scripts), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy` on every response. Compose runs `api` and `web` by default with SQLite in a named volume and no external services; PostgreSQL 17 is opt-in under `--profile postgres` with an internal-only service and `pg_isready` healthcheck. Containers use `no-new-privileges`; no secrets are committed, and `.dockerignore` excludes `.git`, `.env*`, dependencies, caches, tests, docs, and build outputs from the root build context.
+
+**Consequences.**
+
+- Local development remains Docker-free and zero-configuration; Compose is an optional self-hosting and CI validation aid.
+- The web image embeds the scheme snapshot at build time, so YAML or locale changes require rebuilding the image.
+- Nginx CSP forbids inline scripts and external script/font origins; new UI or analytics must respect this policy and stay local-first.
+- TLS termination, backup of zero-PII stores, and `ADMIN_API_TOKEN` rotation remain operator responsibilities at the reverse proxy/host layer.
+- CI validates Compose configuration for both default and PostgreSQL profiles, builds both images, and smoke-tests health through Nginx, SPA fallback, security headers, service-worker revalidation, and immutable asset caching.
+
+## ADR-031: 180-day scheme freshness gate in CI
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** A scheme record can be schema-valid and still describe an outdated benefit amount, deadline, or eligibility rule. Citizens rely on `last_verified` as an honest signal of human review. Without an automated gate, stale records could silently remain labelled current, and a weekly gap in code activity would hide expiry.
+
+**Decision.** Add `scripts/check_scheme_freshness.py` as the single freshness guard. It scans `schemes/**/*.yaml` and `.yml`, reads top-level or `metadata.last_verified` as a YAML date or `YYYY-MM-DD` string, rejects missing, malformed, invalid-calendar, and future dates, reports records older than 150 days as `DUE SOON` without failing, and exits non-zero once a record is older than 180 days. `--root` and `--today YYYY-MM-DD` make audits and tests deterministic. The policy is current at 0–150 days, due soon at 151–180 days, and stale beyond 180 days; `last_verified` is the date a reviewer actually opened and confirmed the official source. A dedicated CI job runs the script on push and pull request to `main`, on the weekly Monday 03:15 UTC schedule, and on manual dispatch. Five script tests cover fresh, boundary, stale, invalid/missing/future, unquoted YAML dates, and a missing `schemes/` directory.
+
+**Consequences.**
+
+- Pull requests that add or edit schemes fail when `last_verified` is stale, missing, malformed, or future-dated.
+- The weekly schedule surfaces expiry even with no pushes; maintainers must re-verify sources or set `needs_verification: true` rather than silently extending dates.
+- The guard checks dates only; schema validity, QA cases, parity, and citation quality remain separate gates.
+- Any change to the freshness window must update the script, tests, scheme folder policies, and this ADR together.
+
+## ADR-032: Vite 8 route-level code splitting with `React.lazy()`
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Phase 6 grew the web app to 20 schemes, 147 QA cases, admin tooling, and grounded Q&A. The production build emitted a single main entry chunk of about 233 kB gzip (more than half a megabyte raw) and triggered Vite's chunk-size warning. Low-end phones and slow networks need a small initial payload before any route beyond onboarding/intake is used, while the offline PWA still needs all routes precached for offline use after install.
+
+**Decision.** Keep `/` onboarding and `/intake` static in the entry, and load every secondary route — `/results`, `/checklist`, `/family`, `/help`, `/reminders`, `/ask`, `/admin`, `/schemes/:slug`, and `/voice` — through `React.lazy()` plus a `<Suspense>` boundary in `Layout` with an accessible `role="status"` loading fallback. Split the scheme catalogue out of the shared data module (`lib/languages.ts` for generated language metadata, `lib/schemes.ts` for generated schemes, with `lib/data.ts` retained as a compatibility re-export for existing tests), and split household evaluation helpers into `lib/household.ts` while keeping pure family helpers in `lib/family.ts`. Dynamically import Dexie, Web Crypto storage, evaluation, and scheme data inside state/services where they are not needed for first paint. Use only standard dynamic `import()` (no vendor-specific bundler magic). The production entry is 426.32 kB raw / 135.50 kB gzip, under the 150 kB gzip budget; route chunks range from about 2.0 kB to 32.2 kB gzip, with lazy `hi` and `ta` locale chunks at 13.80 kB and 14.34 kB gzip. Vitest excludes `e2e/**` and adds an async helper that waits for the route-loading fallback to clear.
+
+**Consequences.**
+
+- First load ships only onboarding/intake plus the shell; navigating to a secondary route briefly shows the localized loading status while its chunk loads.
+- The Workbox precache includes all lazy chunks, so routes remain available offline after installation; the PWA build still emits `dist/sw.js` and `dist/manifest.webmanifest`.
+- Keep the initial entry under 150 kB gzip; move new heavy features behind route-level imports and keep shared modules small.
+- New lazy routes need Suspense-aware tests, and code that runs before hydration must not assume browser-only storage or crypto APIs exist synchronously.
+- Any deliberate change to the splitting boundary or budget should update this ADR and the bundle figures in `docs/PROGRESS.md`.
+
+## ADR-033: Playwright end-to-end suite and CI report artifacts
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Vitest with jsdom verifies components and accessibility in isolation, but it cannot prove that the built PWA works in a real browser with routing, lazy chunks, `localStorage`/`sessionStorage`, service-worker-blocked preview, offline mode, and real network interception. Release hardening needs repeatable end-to-end coverage of the critical citizen and admin journeys with no external backend or network dependency.
+
+**Decision.** Add `@playwright/test` to `apps/web` with a Chromium-only configuration. The canonical config is `apps/web/playwright.config.ts`; a root `playwright.config.ts` re-exposes the same absolute paths so `npx --prefix apps/web playwright test` works from the repository root as well as from `apps/web`. The config starts the built preview server automatically (`npm run preview -- --host 127.0.0.1` on `http://127.0.0.1:4173`), blocks service workers for deterministic navigation, runs with trace on first retry and screenshot on failure, and writes list + HTML reports to `apps/web/playwright-report/` and `test-results/`. Four specs under `apps/web/e2e/` cover: (1) onboarding → intake → results with PM-KISAN eligible and zero PII in web storage; (2) language switching `en → hi → ta` with easy-read and font-scale controls updating the document; (3) `/ask` online mocked citations and offline local fallback; and (4) `/admin` render, tab navigation, token not persisted, token-required alert, and zero console/page errors. External API traffic is mocked or aborted inside the specs so the suite stays deterministic and network-independent. Vitest excludes `e2e/**`. CI adds an `e2e` job: Node 22, `npm ci`, rules-engine build, production web build, `npx playwright install --with-deps chromium`, `npx playwright test`, and an `actions/upload-artifact@v5` step guarded by `if: ${{ !cancelled() }}` that uploads `apps/web/playwright-report/`.
+
+**Consequences.**
+
+- The E2E job adds CI minutes and requires a successful production build before tests run; local first-time setup downloads Chromium.
+- The root and `apps/web` Playwright configs must stay aligned; keep shared settings in sync when either changes.
+- Browser-level regressions (broken lazy chunks, offline fallback failures, console errors on admin) now fail CI and preserve reports/screenshots as artifacts.
+- Keep specs self-contained with deterministic fixtures; do not add tests that depend on a live API or external network.
+
+## ADR-034: OWASP and zero-PII security baseline
+
+- **Status:** Accepted
+- **Date:** 2026-12-31
+
+**Context.** Phase 7B performed a security and privacy audit across the optional FastAPI service, admin surface, change monitor, Q&A/voice endpoints, and browser storage/rendering. The project needs a documented threat model and enforceable baseline so future features do not regress zero-PII guarantees, introduce injection/XSS sinks, or expose administrative and network-fetching surfaces.
+
+**Decision.** Adopt `docs/SECURITY.md` as the security model and map controls to OWASP Top 10 (2021). Enforce the following concrete baseline:
+
+- **Admin access:** `/api/v1/admin/*` stays behind constant-time `X-Admin-Token` comparison; the default `dev-admin-token` is refused with HTTP 503 outside `development`/`local`/`test` until `ADMIN_API_TOKEN` is set. The web admin token remains in React state only.
+- **Headers and caching:** API responses carry `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and a restrictive CSP (`default-src 'none'; frame-ancestors 'none'; base-uri 'none'`), and default to `Cache-Control: no-store` unless a public catalog route explicitly sets public caching.
+- **SSRF:** the change monitor validates `source_url` and every redirect hop with `validate_public_http_url`: only absolute `http(s)` URLs without credentials, rejects localhost/`.local`/`.localhost`/`.internal`, resolves DNS and requires every address to be globally routable, follows at most three redirects manually with revalidation, and uses bounded timeouts.
+- **Input and PII:** strict Pydantic models reject identifier patterns in Q&A/TTS/translate/feedback text, validate base64 ASR audio and `client_report_id` patterns, and never echo rejected values in 422 responses; `redact_pii` strips identifiers before intake/LLM adapter calls. The `/ask` page blocks submissions containing sensitive identifiers with a localized warning before any lookup.
+- **Browser rendering:** QR sharing parses SVG with `DOMParser` and rebuilds allowlisted React elements in `QrSvg.tsx` instead of `dangerouslySetInnerHTML`; no `dangerouslySetInnerHTML`, `innerHTML`, `eval`, or `new Function` remains in `apps/web/src`. Profile data stays in AES-GCM encrypted Dexie storage, never `localStorage`/`sessionStorage`.
+- **Regression tests:** `apps/api/tests/test_security_hardening.py` (17 tests) covers default-token refusal, cache defaults, PII rejection without echo, malformed feedback/ASR payloads, redaction, and SSRF URL/redirect validation.
+
+**Consequences.**
+
+- Security behaviour is documented, tested, and reviewed as part of the release gate; new free-text inputs, external fetches, admin endpoints, or HTML rendering paths must add tests and update `docs/SECURITY.md`.
+- Pattern-based PII rejection is a guardrail, not a complete DLP system; schemas must continue to exclude identifier fields entirely.
+- The admin portal remains a shared-secret trusted-operator tool without per-user accounts or MFA; restrict it to private networks and rotate tokens if exposed.
+- In-memory rate limiting and server-side storage still require operator hardening (shared limiter/edge limiting, OS/volume encryption, backups); these residual risks are listed in `docs/SECURITY.md`.

@@ -1,10 +1,10 @@
 # Progress tracker
 
-**Current phase:** Phase 7A complete (containerization, CI, scheme freshness guard)
-**Next phase:** Phase 7B (Playwright end-to-end tests, route splitting, release hardening) — not started
+**Current phase:** Phase 7 complete — v1.0 release ready
+**Next phase:** None active; post-v1.0 directions are listed in `docs/ROADMAP.md`
 **Last updated:** 2026-12-31
 
-Phases 0 through 6 are complete. Phase 7 is being delivered in sub-phases: 7A is complete and 7B has not started. Sessions stop at the end of each approved sub-phase for review.
+Phases 0 through 7 are complete. Phase 7 was delivered in three sub-phases: 7A (containerization, CI, scheme freshness guard), 7B (route-level code splitting, Playwright end-to-end suite, OWASP and zero-PII security hardening), and 7C (release documentation: `README.md`, post-v1.0 roadmap, ADRs, and final verification). v1.0 is ready for release sign-off.
 
 > **Phase 5 re-plan note (2026-12-30):** At the Phase 4 boundary, Phase 5 was re-planned to deliver Family Mode, the What-If Simulator, the offline Nearby Help directory with scam safety and report status, opt-in local reminders, and zero-persistence Assisted CSC Mode. The earlier planning outline (additional Scheduled Language bundles and RTL locale verification) was not implemented in this phase and remains deferred; the superseded entry criteria are retained below for history.
 
@@ -19,7 +19,7 @@ Phases 0 through 6 are complete. Phase 7 is being delivered in sub-phases: 7A is
 | **4** | Voice, offline PWA persistence, and action plan | **Complete** | Workbox service worker (`dist/sw.js`) and installable manifest with valid 192/512/maskable icons; encrypted Dexie IndexedDB storage with AES-GCM, one-way legacy migration, and one-tap wipe; browser-first voice TTS/ASR with EN/HI commands, guided `/voice` flow, top-bar read-aloud, intake microphone, and opt-in BHASHINI fallback; deduplicated document checklist persisted in Dexie; print CSS + `.txt` export + zero-PII WhatsApp/SMS/copy/SVG-QR share; Vitest + axe tests green (65 tests, 8 files, zero critical/serious violations on six pages); Phase 5 entry criteria recorded below |
 | **5** | Family Mode, What-If Simulator, offline Nearby Help, local reminders, and Assisted CSC Mode | **Complete** | Up to 8 non-PII household members with deterministic per-member evaluation and conflict-aware combined benefit summary; non-mutating What-If Simulator on `/results`; offline-first `/help` directory with bundled fallback, scam guidance, and queued report status; Dexie `reminders` with opt-in browser notifications and RFC 5545 `.ics`; zero-persistence Assisted Mode with one-tap Next Citizen reset; Vitest + axe tests green (82 tests, 12 files, zero critical/serious violations on ten surfaces); Phase 6 entry criteria recorded below |
 | **6** | 20-scheme catalogue, admin rule portal, change monitor, grounded Q&A, public API, and mock messaging adapters | **Complete** | 20 schema-valid Central+UP schemes across 10 categories with 147 passing QA cases and 294 exact Python/TS parity evaluations; token-guarded `/admin` with validated diff, append-only versions, and rollback; human-gated hash-only change monitor with optional Celery beat stub; deterministic cited BM25 Q&A with offline `/ask` fallback; cacheable public API and stateless WhatsApp/SMS mock webhooks; 80 backend + 159 TS + 92 frontend tests passing; zero critical/serious axe violations on 12 surfaces; Phase 7 entry criteria recorded below |
-| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | **In progress — 7A complete** | **7A:** optional local-first Docker/Compose stack (SQLite default, PostgreSQL profile), non-root multi-stage API/web images with Nginx SPA/cache/security headers and `/api/` proxy, 180-day scheme freshness guard, and GitHub Actions CI covering Python lint/tests, TS rules engine, freshness, web typecheck/tests/build, and Docker build validation. **7B:** Playwright end-to-end tests, route-level code splitting, and release sign-off remain not started |
+| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | **Complete** | **7A:** optional local-first Docker/Compose stack (SQLite default, PostgreSQL profile), non-root multi-stage API/web images with Nginx SPA/cache/security headers and `/api/` proxy, 180-day scheme freshness guard, and GitHub Actions CI covering Python lint/tests, TS rules engine, freshness, web typecheck/tests/build, and Docker build validation. **7B:** Vite 8 route-level code splitting (entry `135.50 kB` gzip), Playwright Chromium E2E suite (4 specs) with CI report artifacts, and OWASP/zero-PII hardening documented in `docs/SECURITY.md` with 17 regression tests. **7C:** finalized `README.md`, `docs/ROADMAP.md`, ADR-030 through ADR-034, and v1.0 verification evidence. Final gates: ruff clean, 20/20 fresh schemes, 102 backend tests, 159 TS parity tests, 93 web unit/a11y tests, 4 Playwright E2E tests, and a clean production build with PWA artifacts |
 
 ## Phase 0 completion evidence
 
@@ -651,6 +651,66 @@ schemes/up/up-widow-pension.yaml
 | Docker/Compose execution | **Skipped locally** — Docker CLI is not installed on this Windows machine. `docker-compose.yml` and `.github/workflows/ci.yml` were parsed as valid YAML; `pyproject.toml` parsed as valid TOML; Dockerfile/Nginx definitions were reviewed statically. The CI `docker` job performs `docker compose config`, both image builds, and the runtime smoke test on Linux |
 | `git diff --check` | Clean; all new text files use LF |
 
+## Phase 7B completion evidence
+
+- **Scope delivered:** Phase 7B only — Vite 8 route-level code splitting, Playwright end-to-end suite with CI artifacts, and OWASP/zero-PII security hardening. Root `README.md`, `docs/ROADMAP.md`, and this tracker were intentionally left for Phase 7C.
+- **Route code splitting (`apps/web/src/App.tsx`, `apps/web/src/components/Layout.tsx`):** `/` onboarding and `/intake` stay in the initial entry. `/results`, `/checklist`, `/family`, `/help`, `/reminders`, `/ask`, `/admin`, `/schemes/:slug`, and `/voice` load through `React.lazy()` with a `<Suspense>` fallback that exposes `app.routeLoading`, `role="status"`, `aria-live="polite"`, and `data-testid="route-loading"`. `lib/data.ts` was split into `lib/languages.ts` (`generated/languages.json`) and `lib/schemes.ts` (`generated/schemes.json`) with `lib/data.ts` kept as a compatibility re-export; pure family helpers moved to `lib/family.ts` while `lib/household.ts` owns `evaluateHousehold`, `memberBenefitTotal`, and summary types.
+- **Bundle and PWA result:** Vite reports the entry `dist/assets/index-CmHVWylz.js` at **426.32 kB raw / 135.50 kB gzip** (baseline was ~851 kB raw / ~225 kB gzip), under the 150 kB gzip target and with no chunk-size warning. Major lazy chunks: `db` 32.16 kB gzip, `schemes` 29.11, `ta` 14.34, `hi` 13.80, `ShareSheet` 12.12, `AdminPage` 6.39, `SchemeDetailPage` 4.08, `AskPage` 3.87, `ResultsPage` 3.56, `HelpPage` 3.26, `FamilyPage` 2.77, `RemindersPage` 2.36, `VoiceFlowPage` 2.37, and `ChecklistPage` 2.04. `dist/sw.js` (41 precache entries, 1058.80 KiB) and `dist/manifest.webmanifest` are still emitted, so lazy routes are precached for offline use.
+- **Playwright (`apps/web/playwright.config.ts`, root `playwright.config.ts`, `apps/web/e2e/`):** added `@playwright/test` (`^1.66.1`). Chromium-only, `serviceWorkers: "block"`, `baseURL: "http://127.0.0.1:4173"`, and a `webServer` running `npm run preview -- --host 127.0.0.1` from `apps/web`. The canonical config uses absolute paths; the root config mirrors the same settings so `npx --prefix apps/web playwright test` works from the repository root as well. Reports go to `apps/web/playwright-report/` and results to `apps/web/test-results/` (both gitignored); Vitest excludes `e2e/**`. Four specs: `eligibility-and-privacy.spec.ts` (home → intake → results as an UP farmer, PM-KISAN `ELIGIBLE`, 3 active schemes, zero PII in `localStorage`/`sessionStorage`), `language-and-accessibility.spec.ts` (`en → hi → ta` via the TopBar dialog, easy-read `data-low-literacy`, and font scale `data-font-scale`), `ask-qa.spec.ts` (mocked `/api/v1/qa` grounded citations, then offline fallback with `ask.offlineBadge`/`ask.offlineNotice`), and `admin-portal.spec.ts` (`/admin` renders, token stays out of storage, all four tabs navigate, token-required alert, zero console/page errors).
+- **Security hardening (`docs/SECURITY.md`, `apps/api/tests/test_security_hardening.py`):** `docs/SECURITY.md` records trust boundaries, the zero-PII threat model, OWASP Top 10 mapping, backend configuration, security headers, residual risks, and verification steps. Backend: the default `dev-admin-token` is refused with HTTP 503 outside `development`/`local`/`test`; API responses send CSP `default-src 'none'; frame-ancestors 'none'; base-uri 'none'` and default to `Cache-Control: no-store` unless a public catalog route explicitly opts into caching; the change monitor validates public `http(s)` URLs and DNS/global IPs and manually revalidates up to 3 redirects; PII is rejected or redacted on QA, TTS, translate, intake, and LLM paths; base64 ASR payloads and `client_report_id` values are validated; 17 new regression tests cover these controls and confirm rejected values are not echoed. Frontend: `AskPage.tsx` blocks sensitive identifiers with the localized `ask.piiWarning` before lookup; `ShareSheet.tsx` no longer uses `dangerouslySetInnerHTML`; `components/share/QrSvg.tsx` parses SVG with `DOMParser` and rebuilds allowlisted React elements.
+- **CI (`.github/workflows/ci.yml`):** added the `e2e` job (Node 22, `npm ci`, rules-engine build, web production build, `npx playwright install --with-deps chromium`, `npx playwright test` from `apps/web`) and `actions/upload-artifact@v5` uploading `apps/web/playwright-report/` with `if: ${{ !cancelled() }}`.
+- **Commit:** `0e07185` — `feat(phase-7b): add route code-splitting, Playwright E2E suite, and OWASP security hardening`.
+
+### Verification results
+
+| Command | Result |
+| --- | --- |
+| `npx --prefix apps/web tsc --noEmit` | Passed, exit code 0 |
+| `npm --prefix apps/web test -- --run` | 14 test files passed, **93 tests passed** |
+| `npm --prefix apps/web run build` | Passed; entry `135.50 kB` gzip; `dist/sw.js` and `dist/manifest.webmanifest` emitted |
+| `npx --prefix apps/web playwright test` | **4 passed** (Chromium) |
+| `python -m ruff check apps/api` | `All checks passed!` |
+| `python -m pytest -q` | **102 passed** (80 pre-existing + 5 freshness-guard + 17 security-hardening tests), 5 pre-existing Starlette/FastAPI deprecation warnings |
+| `git diff --check` | Clean |
+
+## Phase 7C completion evidence
+
+- **Scope delivered:** documentation-only release finalization. No application code, tests, or CI workflows were changed.
+- **Root `README.md`:** rewritten as the v1.0 project entry point: overview; architecture and component map (offline PWA, optional FastAPI backend, shared Python/TypeScript tri-state rules engine with 100% parity, 20 Central/UP YAML schemes, zero-PII AES-GCM local storage, en/hi/ta plus low-literacy/low-bandwidth accessibility, OpenDesignMD `DESIGN.md`); Windows PowerShell and Linux/macOS quickstart for the optional API, TS engine, and web dev server; Docker Compose usage for the default SQLite stack and the optional `--profile postgres` stack; full verification command table; and a contribution guide for adding or updating YAML schemes (schema and folder rules, non-PII profile constraints, at least 5 QA cases, 180-day `last_verified` policy, `npm run sync-data`, and verification commands).
+- **`docs/ROADMAP.md`:** added a concise post-v1.0 roadmap covering state expansion beyond Uttar Pradesh, live BHASHINI credentials, a production WhatsApp Business Cloud / SMS webhook gateway, DigiLocker/UMANG deep links, and automated scheduled scheme-monitor alerts, each with guardrails and cross-cutting requirements.
+- **`docs/DECISIONS.md`:** added Phase 7 ADRs: ADR-030 multi-stage Docker images with Nginx CSP and cache headers; ADR-031 180-day scheme freshness gate in CI; ADR-032 Vite 8 route-level code splitting with `React.lazy()`; ADR-033 Playwright end-to-end suite and CI report artifacts; ADR-034 OWASP and zero-PII security baseline.
+- **`docs/PROGRESS.md`:** marked Phases 0–7 complete and recorded Phase 7B/7C evidence and the final v1.0 verification numbers below.
+- **Commit message:** `docs(phase-7c): finalize README, ROADMAP, ADRs, and v1.0 release documentation`.
+
+### Final v1.0 verification gate
+
+Single batched run on 2026-12-31 from the repository root: `python -m ruff check apps/api scripts/check_scheme_freshness.py; python scripts/check_scheme_freshness.py; python -m pytest -q; npm --prefix packages/rules-engine-ts test; npx --prefix apps/web tsc --noEmit; npm --prefix apps/web test -- --run; npm --prefix apps/web run build; npx --prefix apps/web playwright test`.
+
+| Command | Result |
+| --- | --- |
+| `python -m ruff check apps/api scripts/check_scheme_freshness.py` | `All checks passed!` |
+| `python scripts/check_scheme_freshness.py` | **PASS** — 20 checked, 20 fresh, 0 due soon, 0 stale, 0 invalid (as of 2026-12-31) |
+| `python -m pytest -q` | **102 passed**, 5 pre-existing deprecation warnings (86.02s) |
+| `npm --prefix packages/rules-engine-ts test` | **2 files, 159 tests passed** (includes 294 Python/TS parity evaluations across 20 schemes) |
+| `npx --prefix apps/web tsc --noEmit` | Passed, exit code 0 |
+| `npm --prefix apps/web test -- --run` | **14 files, 93 tests passed** (Vitest, Testing Library, `vitest-axe`) |
+| `npm --prefix apps/web run build` | Passed in 3.10s; entry `dist/assets/index-CmHVWylz.js` **426.32 kB raw / 135.50 kB gzip**; CSS `44.22 kB / 8.64 kB gzip`; PWA 41 precache entries (1058.80 KiB); `dist/sw.js` and `dist/manifest.webmanifest` emitted |
+| `npx --prefix apps/web playwright test` | **4 passed** (Chromium, 16.0s) |
+
+### v1.0 release scorecard
+
+| Area | v1.0 result |
+| --- | --- |
+| Phase status | Phases 0–7 complete |
+| Scheme catalogue | 20/20 fresh — 10 Central + 10 Uttar Pradesh, 10 categories, 147 embedded QA cases |
+| Backend tests | 102 passed (`pytest`) |
+| Rules parity | 159 TypeScript tests passed; 294 Python/TypeScript parity evaluations at 100% agreement |
+| Web unit and accessibility | 93 passed across 14 files with `vitest-axe` |
+| Browser end-to-end | 4 Playwright Chromium specs passed |
+| Production entry bundle | `135.50 kB` gzip (`426.32 kB` raw), under the 150 kB gzip target |
+| PWA artifacts | `dist/sw.js` (41 precache entries, 1058.80 KiB) and `dist/manifest.webmanifest` |
+| Release commit | `docs(phase-7c): finalize README, ROADMAP, ADRs, and v1.0 release documentation` |
+
 ## Phase 3 entry criteria (satisfied; retained for history)
 
 Phase 3 (React frontend and offline PWA foundation) did not begin until every item below was true and recorded in the review thread or issue tracker.
@@ -701,7 +761,7 @@ Phase 6 (admin portal, change monitor, optional RAG Q&A, and extra scheme seeds)
 6. **i18n and accessibility plan.** Any new UI strings are added to `en.json`, `hi.json`, and `ta.json` in parity, axe coverage extends to new surfaces, and Read Aloud plus font-scale/low-literacy/low-bandwidth modes continue to work. Family Mode, What-If Simulator, Nearby Help, reminders, and Assisted Mode behaviors are treated as regression surfaces.
 7. **Phase 6 started explicitly.** `docs/PROGRESS.md` is updated to show Phase 6 in progress with its agreed scope. No Phase 6 task may be merged during Phase 5 close-out, and no Phase 7 task may be merged during Phase 6.
 
-## Phase 7 entry criteria
+## Phase 7 entry criteria (satisfied; retained for history)
 
 Phase 7 (containers, CI, Playwright end-to-end tests, and release hardening) does not begin until every item below is true and recorded in the review thread or issue tracker.
 
@@ -718,3 +778,4 @@ Phase 7 (containers, CI, Playwright end-to-end tests, and release hardening) doe
 - One phase or sub-phase per session, followed by the verification gate and review.
 - A phase is complete only when its exit gate above is met and recorded here with a verification result.
 - Do not start Phase 7 as part of Phase 6 close-out.
+- Post-v1.0 work follows `docs/ROADMAP.md` and requires a newly planned phase with its own entry criteria.
