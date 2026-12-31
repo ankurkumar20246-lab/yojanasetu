@@ -1,0 +1,93 @@
+# Optional local/self-hosted stack for YojanaSetu.
+#
+# Default (zero external dependencies; SQLite + mock adapters):
+#   docker compose up --build
+#   Web: http://localhost:8080   API: http://localhost:8000   Health: /api/v1/health
+#
+# PostgreSQL profile (opt-in; API waits for a healthy database, runs Alembic):
+#   USE_SQLITE=false DATABASE_URL=postgresql+psycopg://yojanasetu:yojanasetu@postgres:5432/yojanasetu \
+#     docker compose --profile postgres up --build
+#   PowerShell:
+#     $env:USE_SQLITE="false"; $env:DATABASE_URL="postgresql+psycopg://yojanasetu:yojanasetu@postgres:5432/yojanasetu"; docker compose --profile postgres up --build
+#
+# In PostgreSQL mode, set USE_SQLITE=false and DATABASE_URL explicitly (or place
+# them in an untracked .env file) so the api service switches off SQLite. All
+# other settings use the local-first defaults from apps/api/app/config.py.
+# Never commit secrets; override POSTGRES_PASSWORD and ADMIN_API_TOKEN in .env.
+
+name: yojanasetu
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: yojanasetu-api:local
+    environment:
+      APP_NAME: ${APP_NAME:-YojanaSetu}
+      ENV: ${ENV:-development}
+      MOCK_MODE: ${MOCK_MODE:-true}
+      USE_SQLITE: ${USE_SQLITE:-true}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/yojanasetu.db}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-60}
+      # Local development default only. Set a strong value for any shared host.
+      ADMIN_API_TOKEN: ${ADMIN_API_TOKEN:-dev-admin-token}
+      ADMIN_RULES_DIR: ${ADMIN_RULES_DIR:-}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      # Writable only for the unprivileged API user; holds the SQLite database.
+      - api_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        # "/" becomes an empty base in the web API client, so calls go
+        # same-origin through nginx's /api/ proxy to api:8000.
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-/}
+        VITE_VOICE_BACKEND: ${VITE_VOICE_BACKEND:-}
+    image: yojanasetu-web:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-yojanasetu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-yojanasetu}
+      POSTGRES_DB: ${POSTGRES_DB:-yojanasetu}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-yojanasetu} -d ${POSTGRES_DB:-yojanasetu}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  api_data:
+  postgres_data:

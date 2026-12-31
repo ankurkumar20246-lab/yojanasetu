@@ -1,10 +1,10 @@
 # Progress tracker
 
-**Current phase:** Phase 6 complete
-**Next phase:** Phase 7, not started
+**Current phase:** Phase 7A complete (containerization, CI, scheme freshness guard)
+**Next phase:** Phase 7B (Playwright end-to-end tests, route splitting, release hardening) — not started
 **Last updated:** 2026-12-31
 
-Only Phases 0 through 6 are approved by this document. The Phase 7 scope is a planning outline; it must be confirmed at its boundary, and sessions stop at the end of the current phase for review.
+Phases 0 through 6 are complete. Phase 7 is being delivered in sub-phases: 7A is complete and 7B has not started. Sessions stop at the end of each approved sub-phase for review.
 
 > **Phase 5 re-plan note (2026-12-30):** At the Phase 4 boundary, Phase 5 was re-planned to deliver Family Mode, the What-If Simulator, the offline Nearby Help directory with scam safety and report status, opt-in local reminders, and zero-persistence Assisted CSC Mode. The earlier planning outline (additional Scheduled Language bundles and RTL locale verification) was not implemented in this phase and remains deferred; the superseded entry criteria are retained below for history.
 
@@ -19,7 +19,7 @@ Only Phases 0 through 6 are approved by this document. The Phase 7 scope is a pl
 | **4** | Voice, offline PWA persistence, and action plan | **Complete** | Workbox service worker (`dist/sw.js`) and installable manifest with valid 192/512/maskable icons; encrypted Dexie IndexedDB storage with AES-GCM, one-way legacy migration, and one-tap wipe; browser-first voice TTS/ASR with EN/HI commands, guided `/voice` flow, top-bar read-aloud, intake microphone, and opt-in BHASHINI fallback; deduplicated document checklist persisted in Dexie; print CSS + `.txt` export + zero-PII WhatsApp/SMS/copy/SVG-QR share; Vitest + axe tests green (65 tests, 8 files, zero critical/serious violations on six pages); Phase 5 entry criteria recorded below |
 | **5** | Family Mode, What-If Simulator, offline Nearby Help, local reminders, and Assisted CSC Mode | **Complete** | Up to 8 non-PII household members with deterministic per-member evaluation and conflict-aware combined benefit summary; non-mutating What-If Simulator on `/results`; offline-first `/help` directory with bundled fallback, scam guidance, and queued report status; Dexie `reminders` with opt-in browser notifications and RFC 5545 `.ics`; zero-persistence Assisted Mode with one-tap Next Citizen reset; Vitest + axe tests green (82 tests, 12 files, zero critical/serious violations on ten surfaces); Phase 6 entry criteria recorded below |
 | **6** | 20-scheme catalogue, admin rule portal, change monitor, grounded Q&A, public API, and mock messaging adapters | **Complete** | 20 schema-valid Central+UP schemes across 10 categories with 147 passing QA cases and 294 exact Python/TS parity evaluations; token-guarded `/admin` with validated diff, append-only versions, and rollback; human-gated hash-only change monitor with optional Celery beat stub; deterministic cited BM25 Q&A with offline `/ask` fallback; cacheable public API and stateless WhatsApp/SMS mock webhooks; 80 backend + 159 TS + 92 frontend tests passing; zero critical/serious axe violations on 12 surfaces; Phase 7 entry criteria recorded below |
-| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | Not started | Docker/Compose, CI workflows, Playwright, route-level code splitting, and release sign-off remain out of scope until Phase 7 is approved |
+| **7** | Containers, CI, Playwright end-to-end tests, and release hardening | **In progress — 7A complete** | **7A:** optional local-first Docker/Compose stack (SQLite default, PostgreSQL profile), non-root multi-stage API/web images with Nginx SPA/cache/security headers and `/api/` proxy, 180-day scheme freshness guard, and GitHub Actions CI covering Python lint/tests, TS rules engine, freshness, web typecheck/tests/build, and Docker build validation. **7B:** Playwright end-to-end tests, route-level code splitting, and release sign-off remain not started |
 
 ## Phase 0 completion evidence
 
@@ -623,6 +623,33 @@ schemes/up/up-pre-matric-scholarship.yaml
 schemes/up/up-vishwakarma-shram-samman.yaml
 schemes/up/up-widow-pension.yaml
 ```
+
+## Phase 7A completion evidence
+
+- **Scope delivered:** Phase 7A only — Docker/Compose containerization, GitHub Actions CI, and the 180-day scheme freshness guard. Playwright, route-level code splitting, security/README hardening documents, and release sign-off (Phase 7B) were not started.
+- **API image (`apps/api/Dockerfile`, `apps/api/docker-entrypoint.sh`):** multi-stage `python:3.12-slim`; builder installs the API plus the new optional `postgres` extra (`psycopg[binary]>=3.2,<4.0`) from `pyproject.toml`; runtime runs as fixed UID/GID `10001` with only `/data` writable. The entrypoint applies `alembic upgrade head`, then execs `uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000` (single worker; the factory form is required because `app.main` exposes `create_app()`). `HEALTHCHECK` calls `GET /api/v1/health` with the Python standard library. Defaults remain local-first: `MOCK_MODE=true`, `USE_SQLITE=true`, `DATABASE_URL=sqlite:////data/yojanasetu.db`.
+- **Web image (`apps/web/Dockerfile`, `apps/web/nginx.conf`):** multi-stage `node:22-alpine` build (workspace `npm ci`, rules-engine build, `sync-schemes.mjs` via `prebuild`, typecheck, Vite build) to unprivileged `nginxinc/nginx-unprivileged:1.27-alpine` on port 8080. Built with `VITE_API_BASE_URL=/`, which normalises to an empty base in `apps/web/src/services/api.ts` so browser calls are same-origin and reach Nginx's `/api/` proxy to `api:8000`. Nginx provides SPA fallback (`try_files $uri /index.html`), `Cache-Control: no-cache` for `index.html`, `sw.js`, and the manifest, immutable one-year caching for hashed `/assets/`, cache revalidation for SPA routes, and every response carries CSP (no inline or external scripts; fonts are system-provided), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`. The manifest is served as `application/manifest+json`.
+- **Compose and build context (`docker-compose.yml`, `.dockerignore`):** `api` and `web` run by default with SQLite in a named volume and no external services; `postgres` (`postgres:17-alpine`, internal-only, `pg_isready` healthcheck) is opt-in under `--profile postgres`. The API `depends_on` PostgreSQL with `condition: service_healthy` and `required: false`; PostgreSQL mode is selected with `USE_SQLITE=false` and a `postgresql+psycopg://` `DATABASE_URL`. Containers use `no-new-privileges`; no secrets are committed (only local default placeholders, overridable via environment or an untracked `.env`). `.dockerignore` keeps the repository-root build context free of `.git`, `.env*`, `node_modules`, caches, tests, docs, and build outputs.
+- **Freshness guard (`scripts/check_scheme_freshness.py`):** scans `schemes/**/*.yaml` and `.yml`, reads top-level `last_verified` or `metadata.last_verified`, accepts YAML dates or `YYYY-MM-DD` strings, and prints a summary table. Exits `1` if any record is older than 180 days, missing, malformed, not a valid calendar date, or future-dated; records older than 150 days are reported as `DUE SOON` without failing. Supports `--root` and `--today` for deterministic audits. Five new tests in `apps/api/tests/test_scheme_freshness_script.py` cover fresh, 180-day boundary, stale, invalid/missing/future, unquoted YAML dates, and a missing `schemes/` directory.
+- **CI (`.github/workflows/ci.yml`):** runs on push and pull request to `main`, every Monday at 03:15 UTC (`cron: "15 3 * * 1"`), and manual dispatch, with `contents: read` permissions and concurrency cancellation. Jobs: (1) `python-api` — `pip install -e "apps/api[dev]"`, `ruff check apps/api`, `python -m pytest -q`; (2) `rules-engine-ts` — Python parity dependencies (`PyYAML`, `jsonschema`), `npm ci`, `npm --prefix packages/rules-engine-ts test`; (3) `scheme-freshness` — `python scripts/check_scheme_freshness.py`; (4) `web` — `npm ci`, rules-engine build, `npx --prefix apps/web tsc --noEmit`, `npm --prefix apps/web test -- --run`, `npm --prefix apps/web run build`, and assertions that `apps/web/dist/sw.js`, `apps/web/dist/manifest.webmanifest`, and the hashed entry bundle exist; (5) `docker` — Compose config validation for the default stack and `postgres` profile, both image builds, and a Compose smoke test (health through the Nginx proxy with 20 schemes, SPA fallback, security headers, `sw.js` revalidation, immutable asset caching).
+- **Docs:** `infra/README.md` documents files, quick start, PostgreSQL profile, ports, runtime settings, caching, and CI. The Uvicorn commands in `README.md` and `apps/api/README.md` were corrected to `app.main:create_app --factory` so they match the application factory.
+
+### Verification results
+
+| Command | Result |
+| --- | --- |
+| `python scripts/check_scheme_freshness.py` | **PASS** — 20 checked, 20 fresh, 0 due soon, 0 stale, 0 invalid (as of 2026-12-31; all dates `2026-12-28` or `2026-12-30`) |
+| `python -m ruff check apps/api` | `All checks passed!` |
+| `python -m ruff check scripts/check_scheme_freshness.py --line-length 100` | `All checks passed!` |
+| `python -m pytest -q` (repository root) | **85 passed**, 5 pre-existing Starlette/FastAPI deprecation warnings (80 pre-existing + 5 freshness-guard tests) |
+| `npm --prefix packages/rules-engine-ts test` | **2 test files passed, 159 tests passed** (including 294 exact Python/TS parity evaluations across 20 schemes) |
+| `npx --prefix apps/web tsc --noEmit` | Passed, exit code 0 |
+| `npm --prefix apps/web test -- --run` | **14 test files passed, 92 tests passed** |
+| `npm --prefix packages/rules-engine-ts run build` then `npm --prefix apps/web run build` | Passed; `dist/sw.js` (14 precache entries) and `dist/manifest.webmanifest` present (Vite chunk-size warning retained as before) |
+| `VITE_API_BASE_URL=/ npm --prefix apps/web run build` | Passed; same-origin build, hashed assets present, no hardcoded `127.0.0.1:8000` fallback in the entry bundle |
+| Local API runtime smoke (temporary SQLite) | `alembic upgrade head` applied `0001_initial` and `0002_admin_rules`; `uvicorn app.main:create_app --factory` served `GET /api/v1/health` → `{"status":"ok","app_name":"YojanaSetu","mock_mode":true,"db_backend":"sqlite","schemes_loaded":20}` |
+| Docker/Compose execution | **Skipped locally** — Docker CLI is not installed on this Windows machine. `docker-compose.yml` and `.github/workflows/ci.yml` were parsed as valid YAML; `pyproject.toml` parsed as valid TOML; Dockerfile/Nginx definitions were reviewed statically. The CI `docker` job performs `docker compose config`, both image builds, and the runtime smoke test on Linux |
+| `git diff --check` | Clean; all new text files use LF |
 
 ## Phase 3 entry criteria (satisfied; retained for history)
 

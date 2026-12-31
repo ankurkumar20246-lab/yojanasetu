@@ -87,7 +87,7 @@ Run the API locally (optional; the offline PWA does not require it):
 ```powershell
 Set-Location apps/api
 python -m alembic upgrade head
-python -m uvicorn app.main:app --reload
+python -m uvicorn app.main:create_app --factory --reload
 Set-Location ../..
 ```
 

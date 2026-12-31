@@ -1,0 +1,56 @@
+# Build context for both images is the repository root (see docker-compose.yml).
+# Keep the context small and never send local secrets, dependencies, or outputs.
+
+# Version control and editor metadata
+.git
+.github
+.gitignore
+.editorconfig
+.vscode
+.idea
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and caches
+node_modules
+**/node_modules
+.venv
+venv
+env
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.ruff_cache
+**/.mypy_cache
+**/*.egg-info
+.coverage
+.coverage.*
+htmlcov
+
+# Build outputs and local data
+dist
+**/dist
+apps/web/src/generated
+.data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Test artifacts, tests not needed at runtime, and docs
+apps/api/tests
+coverage
+playwright-report
+test-results
+docs
+
+# Container definition files are not needed inside the images
+docker-compose*.yml
+.dockerignore
+apps/api/Dockerfile
+apps/web/Dockerfile

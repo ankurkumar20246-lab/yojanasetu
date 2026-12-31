@@ -28,6 +28,9 @@ dev = [
 sentry = [
   "sentry-sdk>=2.0,<3.0",
 ]
+postgres = [
+  "psycopg[binary]>=3.2,<4.0",
+]
 
 [tool.setuptools]
 packages = []
