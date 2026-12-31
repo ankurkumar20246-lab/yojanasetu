@@ -18,9 +18,14 @@ export function Footer() {
           <Link to="/ask">{t("footer.ask")}</Link>
           <Link to="/admin">{t("footer.admin")}</Link>
         </nav>
-        <p>{t("footer.note")}</p>
-        <p>{t("footer.privacy")}</p>
-        <p>{t("footer.offline")}</p>
+        <div className="footer-meta">
+          <p>{t("footer.note")}</p>
+          <p>{t("footer.privacy")}</p>
+          <p>{t("footer.offline")}</p>
+        </div>
+        <p className="footer-brand" aria-hidden="true">
+          {t("app.brand")}
+        </p>
       </div>
     </footer>
   );
