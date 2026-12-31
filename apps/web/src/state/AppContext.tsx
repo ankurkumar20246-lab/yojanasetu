@@ -17,7 +17,7 @@ import {
 import { useTranslation } from "react-i18next";
 import "../i18n";
 import { setI18nLanguage } from "../i18n";
-import { getLanguage, isSupportedLanguage } from "../lib/data";
+import { getLanguage, isSupportedLanguage } from "../lib/languages";
 import {
   addableRelationships,
   copiedHouseholdFields,
@@ -43,12 +43,6 @@ import {
   type ReminderInput,
   type ReminderRecord,
 } from "../services/reminders";
-import {
-  clearPersistedAppState,
-  loadStoredAppState,
-  migrateLegacyLocalStorage,
-  persistAppState,
-} from "../storage/appState";
 import {
   readAppState,
   type AppState,
@@ -121,11 +115,12 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
     let cancelled = false;
     async function boot() {
       try {
-        await migrateLegacyLocalStorage();
+        const storage = await import("../storage/appState");
+        await storage.migrateLegacyLocalStorage();
         if (initialStateRef.current.assistedMode) {
           return;
         }
-        const stored = await loadStoredAppState();
+        const stored = await storage.loadStoredAppState();
         if (!cancelled && stored !== null && !dirtyRef.current) {
           setState(stored);
         }
@@ -147,7 +142,9 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
       skipPersistRef.current = false;
       return;
     }
-    void persistAppState(state).catch(() => undefined);
+    void import("../storage/appState")
+      .then(({ persistAppState }) => persistAppState(state))
+      .catch(() => undefined);
   }, [state, storageReady]);
 
   useEffect(() => {
@@ -281,7 +278,9 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
       setReminders([]);
       setRemindersLoaded(true);
       // Leaving normal mode removes previously saved citizen rows; Assisted Mode writes nothing.
-      void clearPersistedAppState().catch(() => undefined);
+      void import("../storage/appState")
+        .then(({ clearPersistedAppState }) => clearPersistedAppState())
+        .catch(() => undefined);
     } else {
       skipPersistRef.current = false;
       setState((previous) => ({ ...previous, assistedMode: false }));
@@ -408,7 +407,9 @@ export function AppProvider({ children }: { readonly children: ReactNode }) {
       consentAccepted: false,
     }));
     setReminders([]);
-    void clearPersistedAppState().catch(() => undefined);
+    void import("../storage/appState")
+      .then(({ clearPersistedAppState }) => clearPersistedAppState())
+      .catch(() => undefined);
   }, [state.assistedMode]);
 
   const activeProfile = useMemo(

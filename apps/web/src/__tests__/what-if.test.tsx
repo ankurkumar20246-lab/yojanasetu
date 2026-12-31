@@ -21,7 +21,7 @@ const SENIOR_NEAR_BOUNDARY = {
 describe("What-If Simulator", () => {
   it("shows Newly Eligible without mutating saved answers, then resets and applies", async () => {
     const user = userEvent.setup();
-    renderApp({
+    await renderApp({
       route: "/results",
       state: { profile: SENIOR_NEAR_BOUNDARY, consentAccepted: true },
     });

@@ -17,7 +17,7 @@ function languageButton(code: string, scope: ParentNode = document): HTMLButtonE
 describe("Onboarding page", () => {
   it("lists all 22 Scheduled Languages plus English in native script", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
 
     const languagesHeading = screen.getByRole("heading", { name: en.onboarding.languageHeading });
     const languageSection = languagesHeading.closest("section");
@@ -61,7 +61,7 @@ describe("Onboarding page", () => {
 
   it("switches to Hindi, translates the UI, and updates <html lang>", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
 
     expect(screen.getByRole("heading", { level: 1, name: en.onboarding.title })).toBeInTheDocument();
 
@@ -87,7 +87,7 @@ describe("Onboarding page", () => {
 
   it("sets dir=rtl for Urdu and shows the English fallback notice", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
 
     const banner = screen.getByRole("banner");
     await user.click(within(banner).getByRole("button", { name: "Language: English" }));
@@ -110,7 +110,7 @@ describe("Onboarding page", () => {
 
   it("toggles low-literacy and low-bandwidth modes and text size", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
     const banner = screen.getByRole("banner");
 
     const easyReadToggle = within(banner).getByRole("button", { name: en.topbar.easyRead });
@@ -149,7 +149,7 @@ describe("Onboarding page", () => {
 
   it("deletes answers after confirmation and keeps the language preference", async () => {
     const user = userEvent.setup();
-    renderApp({
+    await renderApp({
       route: "/",
       state: { profile: FARMER_PROFILE, consentAccepted: true, language: "en" },
     });

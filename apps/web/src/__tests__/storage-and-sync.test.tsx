@@ -88,7 +88,7 @@ describe("Encrypted Dexie storage and legacy migration", () => {
       ]),
     );
 
-    renderApp({ route: "/results" });
+    await renderApp({ route: "/results" });
 
     await waitFor(async () => {
       expect(localStorage.getItem(APP_STORAGE_KEY)).toBeNull();
@@ -340,7 +340,7 @@ describe("Offline feedback sync", () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, feedbackBody()));
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
     const banner = screen.getByRole("banner");
     expect(await screen.findByText(en.sync.offline)).toBeInTheDocument();
     expect(
@@ -386,7 +386,7 @@ describe("Offline feedback sync", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     const user = userEvent.setup();
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
 
     const syncButton = await screen.findByRole(
       "button",
@@ -414,7 +414,7 @@ describe("Offline feedback sync", () => {
 
   it("shows Install app when the browser fires beforeinstallprompt", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
     expect(screen.queryByRole("button", { name: en.sync.installApp })).toBeNull();
 
     const prompt = vi.fn().mockResolvedValue(undefined);

@@ -613,11 +613,16 @@ def test_security_headers_present_on_success_and_error_responses(client: TestCli
     ):
         for header, value in SECURITY_HEADERS:
             assert response.headers.get(header) == value, (response.status_code, header)
+        assert response.headers.get("cache-control") == "no-store"
     assert SECURITY_HEADERS == (
         ("X-Content-Type-Options", "nosniff"),
         ("X-Frame-Options", "DENY"),
         ("Referrer-Policy", "strict-origin-when-cross-origin"),
         ("Permissions-Policy", "geolocation=(), camera=()"),
+        (
+            "Content-Security-Policy",
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+        ),
     )
 
 

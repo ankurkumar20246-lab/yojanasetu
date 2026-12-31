@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router-dom";
 import { BookOpen, ExternalLink, Search } from "lucide-react";
 import { findBundledScheme, answerLocally } from "../lib/localQa";
-import { localized, schemes } from "../lib/data";
+import { containsSensitiveIdentifier } from "../lib/privacy";
+import { localized, schemes } from "../lib/schemes";
 import { askQuestion, type QAResponse } from "../services/api";
 import { useApp } from "../state/AppContext";
 import { useSyncStatus } from "../state/SyncContext";
@@ -56,6 +57,11 @@ export function AskPage() {
     const trimmed = question.trim();
     if (trimmed === "") {
       setValidationError(t("ask.questionRequired"));
+      setState({ status: "idle" });
+      return;
+    }
+    if (containsSensitiveIdentifier(trimmed)) {
+      setValidationError(t("ask.piiWarning"));
       setState({ status: "idle" });
       return;
     }

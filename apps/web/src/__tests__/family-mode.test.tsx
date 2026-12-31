@@ -2,7 +2,8 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import en from "../i18n/locales/en.json";
-import { evaluateHousehold, type FamilyMember } from "../lib/family";
+import type { FamilyMember } from "../lib/family";
+import { evaluateHousehold } from "../lib/household";
 import { loadStoredAppState } from "../storage/appState";
 import { db } from "../storage/db";
 import { currentLocation, FARMER_PROFILE, renderApp } from "../test/utils";
@@ -64,7 +65,7 @@ describe("Family Mode", () => {
 
   it("shows the combined household summary and expandable per-member cards", async () => {
     const user = userEvent.setup();
-    renderApp({
+    await renderApp({
       route: "/family",
       state: {
         profile: FARMER_PROFILE,
@@ -102,7 +103,7 @@ describe("Family Mode", () => {
 
   it("adds a non-Self member, persists encrypted family state, and clears everything", async () => {
     const user = userEvent.setup();
-    renderApp({
+    await renderApp({
       route: "/family",
       state: { profile: FARMER_PROFILE, consentAccepted: true },
     });

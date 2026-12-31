@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from ..config import Settings, get_settings
 from ..rules_engine.loader import schema_dir
+from ..services.privacy import redact_pii
 from .llm_base import (
     ExplanationResult,
     ExtractionResult,
@@ -164,7 +165,7 @@ class OpenAICompatibleLLMAdapter(LLMAdapter):
         self, text: str, current_profile: dict[str, object], lang: str
     ) -> ExtractionResult:
         user_payload = json.dumps(
-            {"language": lang, "current_profile": current_profile, "text": text},
+            {"language": lang, "current_profile": current_profile, "text": redact_pii(text)},
             ensure_ascii=False,
         )
         messages: list[dict[str, str]] = [

@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "pretest": "npm run sync-data",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@yojanasetu/rules-engine": "*",
@@ -28,6 +29,7 @@
     "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^8.0.0",

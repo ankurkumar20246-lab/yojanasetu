@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronUp, Headphones, ShieldCheck } from "lucide-react";
-import { coreLanguages, otherLanguages } from "../lib/data";
+import { coreLanguages, otherLanguages } from "../lib/languages";
 import { countAnsweredFields } from "../lib/profileFields";
 import { useApp } from "../state/AppContext";
 

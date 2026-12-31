@@ -5,7 +5,7 @@
  */
 
 import type { TFunction } from "i18next";
-import { documentText, findSchemeById, localized } from "../lib/data";
+import { documentText, findSchemeById, localized } from "../lib/schemes";
 import { evaluateProfile } from "../lib/evaluation";
 import { fieldLabel, formatAnswer, intlLocale } from "../lib/format";
 import { PROFILE_FIELDS, isAnswered, type Profile } from "../lib/profileFields";

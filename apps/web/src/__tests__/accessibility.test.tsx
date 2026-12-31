@@ -5,7 +5,7 @@ import { expectNoSeriousA11yViolations, FARMER_PROFILE, renderApp } from "../tes
 
 describe("Accessibility (axe-core, zero critical or serious violations)", () => {
   it("Onboarding page", async () => {
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
     expect(screen.getByRole("heading", { level: 1, name: en.onboarding.title })).toBeInTheDocument();
     expect(screen.getByRole("banner")).toBeInTheDocument();
     expect(screen.getByRole("main")).toBeInTheDocument();
@@ -15,28 +15,28 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   });
 
   it("Intake page", async () => {
-    renderApp({ route: "/intake" });
+    await renderApp({ route: "/intake" });
     expect(screen.getByRole("heading", { level: 1, name: en.intake.title })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { level: 2, name: en.fields.state.question })).toBeInTheDocument();
     await expectNoSeriousA11yViolations();
   });
 
   it("Results page", async () => {
-    renderApp({ route: "/results", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/results", state: { profile: FARMER_PROFILE } });
     expect(screen.getByRole("heading", { level: 1, name: en.results.title })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: en.results.safetyTitle })).toBeInTheDocument();
     await expectNoSeriousA11yViolations();
   });
 
   it("Scheme detail page", async () => {
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
     expect(screen.getByRole("heading", { level: 1, name: /PM-KISAN/ })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: en.detail.helperTitle })).toBeInTheDocument();
     await expectNoSeriousA11yViolations();
   });
 
   it("Checklist page", async () => {
-    renderApp({ route: "/checklist", state: { profile: FARMER_PROFILE, consentAccepted: true } });
+    await renderApp({ route: "/checklist", state: { profile: FARMER_PROFILE, consentAccepted: true } });
     expect(screen.getByRole("heading", { level: 1, name: en.checklist.title })).toBeInTheDocument();
     expect(
       await screen.findByRole("progressbar", { name: en.checklist.progressLabel }),
@@ -46,7 +46,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   });
 
   it("Voice flow page", async () => {
-    renderApp({ route: "/voice" });
+    await renderApp({ route: "/voice" });
     expect(screen.getByRole("heading", { level: 1, name: en.voice.pageTitle })).toBeInTheDocument();
     expect(
       await screen.findByRole("heading", { level: 2, name: en.fields.state.question }),
@@ -57,7 +57,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   });
 
   it("Family page", async () => {
-    renderApp({
+    await renderApp({
       route: "/family",
       state: {
         profile: FARMER_PROFILE,
@@ -80,7 +80,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   });
 
   it("Help page with offline directory and safety guidance", async () => {
-    renderApp({ route: "/help" });
+    await renderApp({ route: "/help" });
     expect(screen.getByRole("heading", { level: 1, name: en.help.title })).toBeInTheDocument();
     expect(await screen.findByText(en.help.offlineBadge)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 2, name: en.help.scamHeading })).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   });
 
   it("Reminders page", async () => {
-    renderApp({ route: "/reminders?scheme=pm-kisan&title=PM-KISAN" });
+    await renderApp({ route: "/reminders?scheme=pm-kisan&title=PM-KISAN" });
     expect(screen.getByRole("heading", { level: 1, name: en.reminders.title })).toBeInTheDocument();
     expect(screen.getByLabelText(en.reminders.schemeTitleLabel)).toHaveValue("PM-KISAN");
     await expectNoSeriousA11yViolations();
@@ -97,7 +97,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   it("Results page with What-If Simulator panel open", async () => {
     const userEvent = (await import("@testing-library/user-event")).default;
     const user = userEvent.setup();
-    renderApp({ route: "/results", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/results", state: { profile: FARMER_PROFILE } });
     await user.click(screen.getByRole("button", { name: en.whatIf.open }));
     expect(screen.getByLabelText(en.fields.age.label)).toBeInTheDocument();
     expect(screen.getByText(en.whatIf.deltaHeading)).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   it("Ask page (grounded Q&A)", async () => {
     const userEvent = (await import("@testing-library/user-event")).default;
     const user = userEvent.setup();
-    renderApp({ route: "/ask" });
+    await renderApp({ route: "/ask" });
     expect(screen.getByRole("heading", { level: 1, name: en.ask.title })).toBeInTheDocument();
     await user.type(screen.getByLabelText(en.ask.questionLabel), "PM-KISAN income support");
     await user.click(screen.getByRole("button", { name: en.ask.askButton }));
@@ -116,7 +116,7 @@ describe("Accessibility (axe-core, zero critical or serious violations)", () => 
   });
 
   it("Admin page (rule steward console)", async () => {
-    renderApp({ route: "/admin" });
+    await renderApp({ route: "/admin" });
     expect(screen.getByRole("heading", { level: 1, name: en.admin.title })).toBeInTheDocument();
     expect(screen.getByRole("tablist", { name: en.admin.tabsLabel })).toBeInTheDocument();
     await expectNoSeriousA11yViolations();

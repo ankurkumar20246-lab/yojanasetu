@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import axe from "axe-core";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { expect } from "vitest";
@@ -26,11 +26,14 @@ export function seedAppState(partial: Partial<AppState>): void {
   localStorage.setItem(APP_STORAGE_KEY, JSON.stringify({ ...DEFAULT_APP_STATE, ...partial }));
 }
 
-/** Render the real providers and routes inside a MemoryRouter. */
-export function renderApp(options: RenderAppOptions = {}) {
+/**
+ * Render the real providers and routes inside a MemoryRouter, then wait for
+ * any lazily loaded route chunk to finish suspending.
+ */
+export async function renderApp(options: RenderAppOptions = {}) {
   const { route = "/", state } = options;
   if (state) seedAppState(state);
-  return render(
+  const result = render(
     <MemoryRouter initialEntries={[route]}>
       <AppProviders>
         <LocationProbe />
@@ -38,6 +41,13 @@ export function renderApp(options: RenderAppOptions = {}) {
       </AppProviders>
     </MemoryRouter>,
   );
+  await waitFor(
+    () => {
+      expect(screen.queryByTestId("route-loading")).not.toBeInTheDocument();
+    },
+    { timeout: 10000 },
+  );
+  return result;
 }
 
 export function currentLocation(): string {

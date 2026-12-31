@@ -5,7 +5,7 @@ import {
   rollbackAdminScheme,
   type RuleVersion,
 } from "../../services/adminApi";
-import { localized, schemes } from "../../lib/data";
+import { localized, schemes } from "../../lib/schemes";
 import { useApp } from "../../state/AppContext";
 import { feedbackFromError, tokenRequiredFeedback, type OnAdminFeedback } from "./feedback";
 

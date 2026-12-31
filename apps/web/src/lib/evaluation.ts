@@ -9,7 +9,7 @@ import {
 } from "@yojanasetu/rules-engine";
 import type { TFunction } from "i18next";
 import type { Scheme } from "../types/scheme";
-import { schemes } from "./data";
+import { schemes } from "./schemes";
 import { toEngineProfile, type Profile } from "./profileFields";
 
 export type StatusTone = "pass" | "accent" | "warn" | "fail";

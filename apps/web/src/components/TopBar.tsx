@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
@@ -11,7 +11,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { hasLocaleBundle } from "../i18n";
-import { allLanguages, languageName, schemeCopyNeedsEnglishFallback } from "../lib/data";
+import { allLanguages, languageName } from "../lib/languages";
 import { useApp } from "../state/AppContext";
 import { useSyncStatus } from "../state/SyncContext";
 import type { FontScale } from "../state/storage";
@@ -29,10 +29,25 @@ export function TopBar() {
   const [openDialog, setOpenDialog] = useState<OpenDialog>("none");
   const [deletedNotice, setDeletedNotice] = useState(false);
   const [readNotice, setReadNotice] = useState<string | null>(null);
+  const [needsDataFallback, setNeedsDataFallback] = useState(false);
 
   const localeAvailable = hasLocaleBundle(app.language);
-  const showDataFallback = localeAvailable && schemeCopyNeedsEnglishFallback(app.language);
+  const showDataFallback = localeAvailable && needsDataFallback;
   const scaleIndex = FONT_SCALES.indexOf(app.fontScale);
+
+  useEffect(() => {
+    let cancelled = false;
+    setNeedsDataFallback(false);
+    if (!localeAvailable) return;
+    void import("../lib/schemes")
+      .then(({ schemeCopyNeedsEnglishFallback }) => {
+        if (!cancelled) setNeedsDataFallback(schemeCopyNeedsEnglishFallback(app.language));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [app.language, localeAvailable]);
   const showSyncMessage =
     sync.syncMessage === "failed" ||
     (sync.syncMessage === "synced" && sync.pendingCount === 0);

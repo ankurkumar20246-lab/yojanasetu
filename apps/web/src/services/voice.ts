@@ -10,7 +10,7 @@
  */
 
 import type { TFunction } from "i18next";
-import { getLanguage } from "../lib/data";
+import { getLanguage } from "../lib/languages";
 import {
   ENUM_OPTIONS,
   INPUT_KIND,

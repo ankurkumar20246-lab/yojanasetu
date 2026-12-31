@@ -263,7 +263,7 @@ describe("Browser text-to-speech and adapter fallback", () => {
   it("reads the active page aloud from the persistent top-bar control", async () => {
     const user = userEvent.setup();
     const speech = installSpeechSynthesis({ manual: true });
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
     const banner = screen.getByRole("banner");
     const readButton = within(banner).getByRole("button", { name: en.voice.readAloud });
     expect(readButton).toHaveAttribute("aria-pressed", "false");
@@ -296,7 +296,7 @@ describe("Browser text-to-speech and adapter fallback", () => {
     const user = userEvent.setup();
     vi.stubGlobal("speechSynthesis", undefined);
     vi.stubGlobal("SpeechSynthesisUtterance", undefined);
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
     await user.click(screen.getByRole("button", { name: en.voice.readAloud }));
     expect(await screen.findByText(en.voice.readUnsupported)).toBeInTheDocument();
   });
@@ -349,7 +349,7 @@ describe("Speech recognition", () => {
     setNavigatorOnline(true);
     const recognition = installSpeechRecognition();
     const speech = installSpeechSynthesis({ manual: true });
-    renderApp({ route: "/intake" });
+    await renderApp({ route: "/intake" });
 
     expect(
       await screen.findByRole("heading", { level: 2, name: en.fields.state.question }),
@@ -388,7 +388,7 @@ describe("Speech recognition", () => {
   it("announces unsupported voice input on the intake microphone", async () => {
     const user = userEvent.setup();
     uninstallSpeechRecognition();
-    renderApp({ route: "/intake" });
+    await renderApp({ route: "/intake" });
     await user.click(screen.getByRole("button", { name: en.voice.micLabel }));
     expect(await screen.findByText(en.voice.unsupportedAsr)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: en.voice.micLabel })).toHaveAttribute(
@@ -402,7 +402,7 @@ describe("Speech recognition", () => {
     setNavigatorOnline(true);
     const recognition = installSpeechRecognition();
     const speech = installSpeechSynthesis({ manual: true });
-    renderApp({ route: "/voice" });
+    await renderApp({ route: "/voice" });
 
     expect(
       await screen.findByRole("heading", { level: 1, name: en.voice.pageTitle }),
@@ -468,8 +468,8 @@ describe("Speech recognition", () => {
 });
 
 describe("Voice flow reachability", () => {
-  it("links onboarding to the guided voice flow and the top bar to the checklist", () => {
-    renderApp({ route: "/" });
+  it("links onboarding to the guided voice flow and the top bar to the checklist", async () => {
+    await renderApp({ route: "/" });
     const startByVoice = screen.getByRole("link", { name: en.onboarding.startByVoice });
     expect(startByVoice).toHaveAttribute("href", "/voice");
     const checklist = screen.getByRole("link", { name: en.topbar.checklistLink });

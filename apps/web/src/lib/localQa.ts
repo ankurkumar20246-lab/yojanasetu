@@ -5,7 +5,7 @@
  */
 
 import type { QACitation, QAResponse } from "../services/api";
-import { localized, schemes } from "./data";
+import { localized, schemes } from "./schemes";
 import type { Scheme } from "../types/scheme";
 
 export const UNKNOWN_ANSWER = "I don't know — this is not covered in YojanaSetu's verified scheme records.";

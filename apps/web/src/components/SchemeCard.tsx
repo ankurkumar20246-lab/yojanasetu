@@ -3,7 +3,7 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { localized } from "../lib/data";
+import { localized } from "../lib/schemes";
 import type { Scheme } from "../types/scheme";
 import { Reasons } from "./Reasons";
 import { StatusBadge } from "./StatusBadge";

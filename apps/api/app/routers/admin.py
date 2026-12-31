@@ -55,6 +55,12 @@ def require_admin(
     """Require the configured admin token in the ``X-Admin-Token`` header."""
 
     expected = context.settings.admin_api_token
+    env = context.settings.env.strip().lower()
+    if expected == "dev-admin-token" and env not in {"development", "local", "test"}:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Admin portal is disabled until ADMIN_API_TOKEN is configured",
+        )
     if not expected or x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

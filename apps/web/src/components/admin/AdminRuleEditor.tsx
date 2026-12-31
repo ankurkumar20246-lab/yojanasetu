@@ -6,7 +6,7 @@ import {
   submitAdminRuleChange,
   type RulePreviewResponse,
 } from "../../services/adminApi";
-import { localized, schemes } from "../../lib/data";
+import { localized, schemes } from "../../lib/schemes";
 import {
   buildSchemeYaml,
   patchSchemeField,

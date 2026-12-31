@@ -41,7 +41,7 @@ describe("Nearby Help, Scam Safety and Reports", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/help" });
+    await renderApp({ route: "/help" });
 
     expect(await screen.findByText(remoteCenter.name)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("Nearby Help, Scam Safety and Reports", () => {
     setNavigatorOnline(true);
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
 
-    renderApp({ route: "/help" });
+    await renderApp({ route: "/help" });
 
     expect(await screen.findByText(en.help.offlineBadge)).toBeInTheDocument();
     expect(
@@ -67,7 +67,7 @@ describe("Nearby Help, Scam Safety and Reports", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/help" });
+    await renderApp({ route: "/help" });
 
     expect(
       await screen.findByRole("heading", { level: 3, name: "District Social Welfare Office, Lucknow" }),
@@ -125,7 +125,7 @@ describe("Nearby Help, Scam Safety and Reports", () => {
     });
     await markFeedbackSynced("queued-synced");
 
-    renderApp({ route: "/help" });
+    await renderApp({ route: "/help" });
 
     expect(screen.getByRole("heading", { level: 2, name: en.help.scamHeading })).toBeInTheDocument();
     const cyberLink = screen.getByRole("link", {

@@ -8,11 +8,14 @@ never edits, approves, or rewrites scheme YAML automatically.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
+import socket
 import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from typing import TypedDict
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 from sqlalchemy import select
@@ -22,6 +25,8 @@ from ..db.models import ChangeReviewTask
 
 HASH_ALGORITHM = "sha256"
 DEFAULT_TIMEOUT_SECONDS = 10.0
+MAX_REDIRECTS = 3
+BLOCKED_HOST_SUFFIXES = (".local", ".localhost", ".internal")
 
 
 class ChangeMonitorFetchError(RuntimeError):
@@ -52,17 +57,70 @@ class MockSourceFetcher(SourceFetcher):
         return f"YojanaSetu mock official source snapshot for {url}"
 
 
+def validate_public_http_url(url: str) -> str:
+    """Reject non-HTTP schemes, credentials, and private/loopback destinations.
+
+    The change monitor only hashes public government pages. Resolving the host
+    before each request also protects redirects from reaching the local network
+    or cloud metadata endpoints (SSRF).
+    """
+
+    try:
+        parsed = urlsplit(url)
+        port = parsed.port
+    except ValueError as exc:
+        raise ChangeMonitorFetchError("Source URL is not valid") from exc
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ChangeMonitorFetchError("Source URL must be an absolute HTTP(S) URL")
+    if parsed.username is not None or parsed.password is not None:
+        raise ChangeMonitorFetchError("Source URL must not contain credentials")
+    host = parsed.hostname.rstrip(".").lower()
+    if host == "localhost" or host.endswith(BLOCKED_HOST_SUFFIXES):
+        raise ChangeMonitorFetchError("Source URL must be a public host")
+    try:
+        addresses = socket.getaddrinfo(
+            host,
+            port or (443 if parsed.scheme == "https" else 80),
+            type=socket.SOCK_STREAM,
+        )
+    except OSError as exc:
+        raise ChangeMonitorFetchError("Source host could not be resolved") from exc
+    if not addresses:
+        raise ChangeMonitorFetchError("Source host could not be resolved")
+    for address in addresses:
+        raw_ip = str(address[4][0]).split("%", 1)[0]
+        try:
+            ip = ipaddress.ip_address(raw_ip)
+        except ValueError as exc:
+            raise ChangeMonitorFetchError("Source host resolved to an invalid address") from exc
+        if not ip.is_global:
+            raise ChangeMonitorFetchError("Source URL must resolve to a public address")
+    return url
+
+
 class HttpSourceFetcher(SourceFetcher):
-    """Production fetcher using ``httpx`` with a bounded timeout."""
+    """Production fetcher using ``httpx`` with a bounded timeout and SSRF guard."""
 
     def __init__(self, *, timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS) -> None:
-        self._client = httpx.Client(timeout=timeout_seconds, follow_redirects=True)
+        self._client = httpx.Client(timeout=timeout_seconds, follow_redirects=False)
 
     def fetch(self, url: str) -> str:
+        current = url
         try:
-            response = self._client.get(url)
-            response.raise_for_status()
-            return response.text
+            for redirect_count in range(MAX_REDIRECTS + 1):
+                validate_public_http_url(current)
+                response = self._client.get(current)
+                if response.is_redirect:
+                    location = response.headers.get("location")
+                    if not location or redirect_count >= MAX_REDIRECTS:
+                        raise ChangeMonitorFetchError("Too many or invalid redirects")
+                    current = urljoin(current, location)
+                    continue
+                response.raise_for_status()
+                return response.text
+            raise ChangeMonitorFetchError("Too many redirects")
+        except ChangeMonitorFetchError:
+            raise
         except (httpx.HTTPError, ValueError) as exc:
             raise ChangeMonitorFetchError(f"Failed to fetch {url}") from exc
 
@@ -244,4 +302,5 @@ __all__ = [
     "page_hash",
     "resolve_change_task",
     "run_change_monitor",
+    "validate_public_http_url",
 ]

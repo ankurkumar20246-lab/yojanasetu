@@ -4,7 +4,7 @@
  * Assisted Mode keeps all citizen data in React memory only.
  */
 
-import { isSupportedLanguage } from "../lib/data";
+import { isSupportedLanguage } from "../lib/languages";
 import {
   createSelfMember,
   resolveActiveMemberId,

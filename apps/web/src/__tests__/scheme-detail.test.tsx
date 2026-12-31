@@ -24,8 +24,8 @@ function pmKisanScheme(): Scheme {
 }
 
 describe("Scheme detail page", () => {
-  it("shows verified metadata, official links, live status, reasons, and draft disclaimer", () => {
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+  it("shows verified metadata, official links, live status, reasons, and draft disclaimer", async () => {
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
 
     expect(
       screen.getByRole("heading", {
@@ -88,7 +88,7 @@ describe("Scheme detail page", () => {
 
   it("lists read-only helper answers and copies each field with Copied! feedback", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
 
     const helper = screen.getByRole("region", { name: en.detail.helperTitle });
     expect(within(helper).getByText(en.detail.helperNote)).toBeInTheDocument();
@@ -122,8 +122,8 @@ describe("Scheme detail page", () => {
     await expect(navigator.clipboard.readText()).resolves.toBe("Farmer");
   });
 
-  it("points unanswered helper rows and missing fields back to focused intake", () => {
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: {} } });
+  it("points unanswered helper rows and missing fields back to focused intake", async () => {
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: {} } });
 
     const eligibility = screen.getByRole("region", { name: en.detail.eligibilityTitle });
     expect(within(eligibility).getByText(en.results.status.NEED_MORE_INFO)).toBeInTheDocument();
@@ -148,7 +148,7 @@ describe("Scheme detail page", () => {
       throw new TypeError("Failed to fetch");
     });
     vi.stubGlobal("fetch", fetchMock);
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
 
     await user.click(screen.getByRole("button", { name: en.detail.explainButton }));
 
@@ -176,7 +176,7 @@ describe("Scheme detail page", () => {
       }),
     }));
     vi.stubGlobal("fetch", fetchMock);
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
 
     await user.click(screen.getByRole("button", { name: en.detail.feedbackButton }));
     const dialog = await screen.findByRole("dialog", { name: en.detail.feedbackTitle });
@@ -224,7 +224,7 @@ describe("Scheme detail page", () => {
       throw new TypeError("Failed to fetch");
     });
     vi.stubGlobal("fetch", fetchMock);
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
 
     await user.click(screen.getByRole("button", { name: en.detail.feedbackButton }));
     const dialog = await screen.findByRole("dialog", { name: en.detail.feedbackTitle });
@@ -266,7 +266,7 @@ describe("Scheme detail page", () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
+    await renderApp({ route: "/schemes/pm-kisan", state: { profile: FARMER_PROFILE } });
 
     await user.click(screen.getByRole("button", { name: en.detail.feedbackButton }));
     const dialog = await screen.findByRole("dialog", { name: en.detail.feedbackTitle });
@@ -282,8 +282,8 @@ describe("Scheme detail page", () => {
     expect(await readFeedbackQueue()).toEqual([]);
   });
 
-  it("shows a clear not-found state for unknown schemes", () => {
-    renderApp({ route: "/schemes/not-a-real-scheme" });
+  it("shows a clear not-found state for unknown schemes", async () => {
+    await renderApp({ route: "/schemes/not-a-real-scheme" });
     expect(screen.getByRole("heading", { level: 1, name: en.detail.notFoundTitle })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: en.detail.goHome })).toHaveAttribute("href", "/");
   });

@@ -44,7 +44,7 @@ describe("Grounded scheme Q&A (/ask)", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/ask" });
+    await renderApp({ route: "/ask" });
     await user.type(
       screen.getByLabelText(en.ask.questionLabel),
       "What income support does PM-Kisan give farmers?",
@@ -98,7 +98,7 @@ describe("Grounded scheme Q&A (/ask)", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/ask" });
+    await renderApp({ route: "/ask" });
     await user.type(screen.getByLabelText(en.ask.questionLabel), "quantum flux capacitor");
     await user.click(screen.getByRole("button", { name: en.ask.askButton }));
 
@@ -114,7 +114,7 @@ describe("Grounded scheme Q&A (/ask)", () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/ask" });
+    await renderApp({ route: "/ask" });
     await user.type(screen.getByLabelText(en.ask.questionLabel), "PM-Kisan income support");
     await user.click(screen.getByRole("button", { name: en.ask.askButton }));
 
@@ -137,13 +137,31 @@ describe("Grounded scheme Q&A (/ask)", () => {
     const fetchMock = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/ask" });
+    await renderApp({ route: "/ask" });
     await user.type(screen.getByLabelText(en.ask.questionLabel), "PM-Kisan income support");
     await user.click(screen.getByRole("button", { name: en.ask.askButton }));
 
     expect(await screen.findByText(en.ask.offlineNotice)).toBeInTheDocument();
     expect(screen.getByText(en.ask.offlineBadge)).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks questions containing identifier numbers before any lookup", async () => {
+    setNavigatorOnline(true);
+    const user = userEvent.setup();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await renderApp({ route: "/ask" });
+    await user.type(
+      screen.getByLabelText(en.ask.questionLabel),
+      "Check my Aadhaar 1234 5678 9012 for PM-Kisan",
+    );
+    await user.click(screen.getByRole("button", { name: en.ask.askButton }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(en.ask.piiWarning);
+    expect(screen.queryByRole("heading", { level: 2, name: en.ask.resultHeading })).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("returns grounded: false for questions outside the bundled scheme records", () => {

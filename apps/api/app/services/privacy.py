@@ -32,4 +32,13 @@ def contains_pii_pattern(text: str) -> bool:
     return any(pattern.search(text) is not None for pattern in _PII_PATTERNS)
 
 
-__all__ = ["contains_pii_pattern"]
+def redact_pii(text: str) -> str:
+    """Replace identifier-like substrings before text leaves the local boundary."""
+
+    redacted = text
+    for pattern in _PII_PATTERNS:
+        redacted = pattern.sub("[redacted]", redacted)
+    return redacted
+
+
+__all__ = ["contains_pii_pattern", "redact_pii"]

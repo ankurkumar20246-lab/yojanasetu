@@ -34,7 +34,7 @@ afterEach(() => {
 describe("Reminders", () => {
   it("creates and persists a reminder, shows Due Soon, and offers a valid RFC 5545 .ics", async () => {
     const user = userEvent.setup();
-    renderApp({
+    await renderApp({
       route: "/reminders?scheme=pm-kisan&title=PM-KISAN",
     });
 
@@ -82,7 +82,7 @@ describe("Reminders", () => {
   it("never asks for notification permission automatically and handles denied permission", async () => {
     const user = userEvent.setup();
     const mock = installNotificationMock("default", "denied");
-    renderApp({ route: "/reminders" });
+    await renderApp({ route: "/reminders" });
 
     expect(mock.requestPermission).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: en.reminders.enableNotifications }));
@@ -90,11 +90,11 @@ describe("Reminders", () => {
     expect(await screen.findByText(en.reminders.notificationsDenied)).toBeInTheDocument();
   });
 
-  it("degrades with zero errors when browser notifications are unsupported", () => {
+  it("degrades with zero errors when browser notifications are unsupported", async () => {
     const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, "Notification");
     try {
       Reflect.deleteProperty(globalThis, "Notification");
-      renderApp({ route: "/reminders" });
+      await renderApp({ route: "/reminders" });
       expect(screen.getByRole("button", { name: en.reminders.enableNotifications })).toBeDisabled();
       expect(screen.queryByText(en.reminders.notificationsEnabled)).toBeNull();
       expect(screen.getByRole("heading", { level: 1, name: en.reminders.title })).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe("Reminders", () => {
   it("fires native notifications only when permission is granted and not already notified today", async () => {
     const mock = installNotificationMock("granted", "granted");
     const dueDate = addDaysToDateKey(localDateKey(), 1);
-    renderApp({ route: "/reminders" });
+    await renderApp({ route: "/reminders" });
     fireEvent.change(screen.getByLabelText(en.reminders.schemeSlugLabel), {
       target: { value: "pm-kisan" },
     });
@@ -135,7 +135,7 @@ describe("Reminders", () => {
 describe("Assisted CSC Mode", () => {
   it("toggles on from the top bar, shows the exact banner, and keeps all citizen data in memory only", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/intake?focus=age" });
+    await renderApp({ route: "/intake?focus=age" });
 
     // Wait for the normal-mode boot persistence pass to settle before installing
     // write spies; otherwise the empty initial state can race the Assisted toggle.

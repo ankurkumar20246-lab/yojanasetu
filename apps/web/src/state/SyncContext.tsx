@@ -14,8 +14,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { pendingFeedbackCount } from "../services/feedbackQueue";
-import { syncPendingFeedback } from "../services/sync";
 import { STORAGE_CLEARED_EVENT } from "../storage/keys";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -58,6 +56,7 @@ export function SyncProvider({ children }: { readonly children: ReactNode }) {
 
   const refreshPending = useCallback(async () => {
     try {
+      const { pendingFeedbackCount } = await import("../services/feedbackQueue");
       setPendingCount(await pendingFeedbackCount());
     } catch {
       setPendingCount(0);
@@ -75,6 +74,7 @@ export function SyncProvider({ children }: { readonly children: ReactNode }) {
       syncingRef.current = true;
       setSyncing(true);
       try {
+        const { syncPendingFeedback } = await import("../services/sync");
         const result = await syncPendingFeedback();
         setPendingCount(result.pending);
         if (result.synced > 0) {

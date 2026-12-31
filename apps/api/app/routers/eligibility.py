@@ -31,6 +31,7 @@ from ..schemas import (
 from ..services.analytics import record_evaluation_metrics
 from ..services.catalog import find_scheme_by_id, localized_title
 from ..services.intake import build_intake_plan
+from ..services.privacy import redact_pii
 
 router = APIRouter(tags=["eligibility"])
 
@@ -59,7 +60,9 @@ def _run_extraction(
     """Call the configured adapter and degrade cleanly on transport failures."""
 
     try:
-        return context.llm_adapter.extract_profile_fields(text, dict(base_profile), lang)
+        return context.llm_adapter.extract_profile_fields(
+            redact_pii(text), dict(base_profile), lang
+        )
     except LLMAdapterError:
         return ExtractionResult(
             extracted_fields={},

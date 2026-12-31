@@ -3,15 +3,15 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { ChevronDown, Pencil, Plus, Trash2, UserPlus, Users } from "lucide-react";
 import { StatusBadge } from "../components/StatusBadge";
-import { findSchemeById, localized } from "../lib/data";
+import { findSchemeById, localized } from "../lib/schemes";
 import {
   addableRelationships,
-  evaluateHousehold,
   isValidMemberLabel,
   MAX_FAMILY_MEMBERS,
   sanitizeMemberLabel,
   type FamilyMemberRelationship,
 } from "../lib/family";
+import { evaluateHousehold } from "../lib/household";
 import { formatINR } from "../lib/format";
 import { countAnsweredFields } from "../lib/profileFields";
 import { useApp } from "../state/AppContext";

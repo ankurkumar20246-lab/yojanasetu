@@ -15,7 +15,7 @@ import { HelperCard } from "../components/HelperCard";
 import { Reasons } from "../components/Reasons";
 import { StatusBadge } from "../components/StatusBadge";
 import { extractPhoneNumber } from "../lib/clipboard";
-import { documentText, findSchemeBySlug, localized } from "../lib/data";
+import { documentText, findSchemeBySlug, localized } from "../lib/schemes";
 import { evaluateSchemeForProfile, plainLanguageSummary } from "../lib/evaluation";
 import { formatINR } from "../lib/format";
 import { explainResult } from "../services/api";

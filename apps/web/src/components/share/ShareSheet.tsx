@@ -16,6 +16,7 @@ import {
 import { useApp } from "../../state/AppContext";
 import { useChecklist } from "../../state/useChecklist";
 import { Dialog } from "../Dialog";
+import { QrSvg } from "./QrSvg";
 
 interface ShareSheetProps {
   readonly triggerClassName?: string;
@@ -148,15 +149,7 @@ export function ShareSheet({ triggerClassName = "btn", checked }: ShareSheetProp
 
           {qrOpen ? (
             <div className="qr-panel">
-              {qrSvg ? (
-                <div
-                  className="qr-frame"
-                  role="img"
-                  aria-label={t("share.qrLabel")}
-                  // The SVG comes from the bundled qrcode renderer for our own summary text.
-                  dangerouslySetInnerHTML={{ __html: qrSvg }}
-                />
-              ) : null}
+              {qrSvg ? <QrSvg svg={qrSvg} label={t("share.qrLabel")} /> : null}
               {qrFailed ? (
                 <p role="alert" className="form-error">
                   {t("share.qrFailed")}

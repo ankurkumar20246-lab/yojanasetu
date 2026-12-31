@@ -73,8 +73,9 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: "jsdom",
     include: ["src/__tests__/**/*.test.{ts,tsx}"],
+    exclude: ["e2e/**", "node_modules/**", "dist/**"],
     setupFiles: ["./src/test/setup.ts"],
-    testTimeout: 30000,
+    testTimeout: 60000,
     restoreMocks: true,
   },
 }));

@@ -5,7 +5,7 @@
  */
 
 import type { Scheme } from "../types/scheme";
-import { localized } from "./data";
+import { localized } from "./schemes";
 
 export type LocalizedFieldKey = "title" | "summary" | "benefit_summary" | "who_is_it_for";
 export type ScalarFieldKey =

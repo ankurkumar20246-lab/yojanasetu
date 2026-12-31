@@ -7,7 +7,7 @@ import { ActiveMemberPill } from "../components/ActiveMemberPill";
 import { SchemeCard } from "../components/SchemeCard";
 import { ShareSheet } from "../components/share/ShareSheet";
 import { WhatIfSimulator } from "../components/WhatIfSimulator";
-import { findSchemeById } from "../lib/data";
+import { findSchemeById } from "../lib/schemes";
 import { evaluateProfile } from "../lib/evaluation";
 import { formatINR } from "../lib/format";
 import { countAnsweredFields } from "../lib/profileFields";

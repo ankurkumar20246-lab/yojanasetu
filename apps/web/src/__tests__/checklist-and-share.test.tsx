@@ -36,8 +36,8 @@ function decodeDataUrl(href: string): string {
 }
 
 describe("Personalised document checklist", () => {
-  it("shows an empty state that links to intake when no schemes are matched", () => {
-    renderApp({ route: "/checklist" });
+  it("shows an empty state that links to intake when no schemes are matched", async () => {
+    await renderApp({ route: "/checklist" });
     expect(
       screen.getByRole("heading", { level: 1, name: en.checklist.title }),
     ).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe("Personalised document checklist", () => {
   });
 
   it("deduplicates documents, persists ticks in Dexie, updates progress, prints, and downloads text", async () => {
-    renderApp({ route: "/checklist", state: { profile: PROFILE, consentAccepted: true } });
+    await renderApp({ route: "/checklist", state: { profile: PROFILE, consentAccepted: true } });
 
     const matched = matchedSchemes(PROFILE, "en");
     const items = aggregateChecklist(matched, "en");
@@ -238,7 +238,7 @@ describe("Zero-PII sharing and offline QR", () => {
   });
 
   it("opens the share sheet on results with WhatsApp, SMS, copy, and QR options", async () => {
-    renderApp({ route: "/results", state: { profile: PROFILE, consentAccepted: true } });
+    await renderApp({ route: "/results", state: { profile: PROFILE, consentAccepted: true } });
 
     expect(screen.getByRole("link", { name: en.results.viewChecklist })).toHaveAttribute(
       "href",

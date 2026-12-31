@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
-import { findSchemeById, localized } from "../lib/data";
+import { findSchemeById, localized } from "../lib/schemes";
 import {
   filterHelpCenters,
   loadHelpDirectory,

@@ -9,8 +9,7 @@ import {
   type FeedbackIssueType,
 } from "../services/api";
 import type { NewFeedbackItem } from "../services/feedbackQueue";
-import { isSupportedLanguage } from "../lib/data";
-import { evaluateProfile } from "../lib/evaluation";
+import { isSupportedLanguage } from "../lib/languages";
 import {
   getActiveMember,
   resolveActiveMemberId,
@@ -94,6 +93,9 @@ async function writeState(state: AppState): Promise<void> {
   await saveEncryptedState("preferences", preferencesFromState(state));
   await saveEncryptedState("familyMembers", familyMembers);
   await saveEncryptedState("activeMemberId", activeMemberId);
+  // Load the rules engine and scheme catalogue on demand so the entry chunk
+  // stays lean; the snapshot is still persisted encrypted like every other slice.
+  const { evaluateProfile } = await import("../lib/evaluation");
   await saveEncryptedState(
     "lastEvaluationSnapshot",
     evaluateProfile(activeProfile, state.language),

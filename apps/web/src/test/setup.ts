@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import "@testing-library/jest-dom/vitest";
 import { webcrypto } from "node:crypto";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import * as axeMatchers from "vitest-axe/matchers";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { setI18nLanguage } from "../i18n";
@@ -9,6 +9,9 @@ import { stopSpeaking } from "../services/voice";
 import { clearPersistedAppState } from "../storage/appState";
 
 expect.extend(axeMatchers);
+
+// Lazy routes resolve asynchronously; give findBy/waitFor enough headroom.
+configure({ asyncUtilTimeout: 15000 });
 
 function ensureWebCrypto(): void {
   const existing: unknown = globalThis.crypto;

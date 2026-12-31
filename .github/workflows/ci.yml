@@ -126,6 +126,46 @@ jobs:
           test -n "$(find apps/web/dist/assets -maxdepth 1 -name 'index-*.js' -print -quit)"
           echo "PWA artifacts verified: dist/sw.js and dist/manifest.webmanifest"
 
+  e2e:
+    name: Playwright end-to-end tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Node workspace
+        run: npm ci
+
+      - name: Build rules-engine workspace
+        run: npm --prefix packages/rules-engine-ts run build
+
+      - name: Build production PWA
+        run: npm --prefix apps/web run build
+
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        working-directory: apps/web
+        run: npx playwright test
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
+
   docker:
     name: Docker build validation
     runs-on: ubuntu-latest

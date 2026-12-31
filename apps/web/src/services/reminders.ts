@@ -4,7 +4,7 @@
  */
 
 import { containsSensitiveIdentifier } from "../lib/privacy";
-import { db, type ReminderRecord } from "../storage/db";
+import type { ReminderRecord } from "../storage/db";
 
 export type { ReminderRecord };
 
@@ -165,15 +165,23 @@ export function remindersToNotify(
 
 // ---------- Dexie persistence (normal mode only; Assisted Mode uses React memory) ----------
 
+async function remindersTable() {
+  // Dexie is loaded on demand so the main entry chunk stays lean.
+  const { db } = await import("../storage/db");
+  return db.reminders;
+}
+
 export async function listReminders(): Promise<ReminderRecord[]> {
-  const rows = await db.reminders.toArray();
+  const table = await remindersTable();
+  const rows = await table.toArray();
   return sortReminders(rows);
 }
 
 export async function createReminder(input: ReminderInput): Promise<ReminderRecord | null> {
   const record = buildReminderRecord(input);
   if (!record) return null;
-  await db.reminders.put(record);
+  const table = await remindersTable();
+  await table.put(record);
   return record;
 }
 
@@ -181,25 +189,28 @@ export async function markReminderDoneInDb(
   id: string,
   done: boolean = true,
 ): Promise<ReminderRecord | null> {
-  const existing = await db.reminders.get(id);
+  const table = await remindersTable();
+  const existing = await table.get(id);
   if (!existing) return null;
   const updated: ReminderRecord = { ...existing, enabled: !done };
-  await db.reminders.put(updated);
+  await table.put(updated);
   return updated;
 }
 
 export async function deleteReminderFromDb(id: string): Promise<void> {
-  await db.reminders.delete(id);
+  const table = await remindersTable();
+  await table.delete(id);
 }
 
 export async function markReminderNotifiedInDb(
   id: string,
   notifiedAt: string = new Date().toISOString(),
 ): Promise<ReminderRecord | null> {
-  const existing = await db.reminders.get(id);
+  const table = await remindersTable();
+  const existing = await table.get(id);
   if (!existing) return null;
   const updated: ReminderRecord = { ...existing, lastNotifiedAt: notifiedAt };
-  await db.reminders.put(updated);
+  await table.put(updated);
   return updated;
 }
 

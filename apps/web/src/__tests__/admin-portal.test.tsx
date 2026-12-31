@@ -104,7 +104,7 @@ describe("Admin rule portal (/admin)", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/admin" });
+    await renderApp({ route: "/admin" });
     await user.type(screen.getByLabelText(en.admin.tokenLabel), "secret-token");
 
     const titleInput = screen.getByLabelText(en.admin.editor.fields.titleEn);
@@ -198,7 +198,7 @@ describe("Admin rule portal (/admin)", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/admin" });
+    await renderApp({ route: "/admin" });
     await user.type(screen.getByLabelText(en.admin.tokenLabel), "secret-token");
     await user.click(screen.getByRole("tab", { name: en.admin.tabs.review }));
 
@@ -278,7 +278,7 @@ describe("Admin rule portal (/admin)", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    renderApp({ route: "/admin" });
+    await renderApp({ route: "/admin" });
     await user.type(screen.getByLabelText(en.admin.tokenLabel), "secret-token");
     await user.click(screen.getByRole("tab", { name: en.admin.tabs.monitor }));
 

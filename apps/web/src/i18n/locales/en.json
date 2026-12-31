@@ -4,6 +4,7 @@
     "documentTitle": "YojanaSetu — Find government schemes you may qualify for",
     "tagline": "Government schemes, made simpler",
     "skipToContent": "Skip to main content",
+    "routeLoading": "Loading this page...",
     "freeTool": "Free tool. No login. Your answers stay on this device."
   },
   "topbar": {
@@ -675,6 +676,7 @@
     "questionPlaceholder": "For example: What income support does PM-Kisan give farmers?",
     "privacyNote": "Do not type Aadhaar, PAN, bank account, or phone numbers.",
     "questionRequired": "Type a question first.",
+    "piiWarning": "Remove Aadhaar, PAN, bank account, or phone numbers before asking a question.",
     "askButton": "Ask",
     "asking": "Searching scheme records...",
     "onlineBadge": "Scheme service",

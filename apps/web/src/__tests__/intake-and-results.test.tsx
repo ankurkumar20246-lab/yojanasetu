@@ -32,7 +32,7 @@ describe("Conversational intake and deterministic results", () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    renderApp({ route: "/" });
+    await renderApp({ route: "/" });
 
     await user.click(screen.getByRole("button", { name: en.onboarding.cta }));
     await expectQuestion(en.fields.state.question);
@@ -192,7 +192,7 @@ describe("Conversational intake and deterministic results", () => {
       throw new TypeError("Failed to fetch");
     });
     vi.stubGlobal("fetch", fetchMock);
-    renderApp({ route: "/intake" });
+    await renderApp({ route: "/intake" });
     await expectQuestion(en.fields.state.question);
 
     const wordsBox = screen.getByLabelText(en.intake.freeTextLabel);
@@ -230,7 +230,7 @@ describe("Conversational intake and deterministic results", () => {
 
   it("supports Back navigation without losing earlier answers", async () => {
     const user = userEvent.setup();
-    renderApp({ route: "/intake" });
+    await renderApp({ route: "/intake" });
     await expectQuestion(en.fields.state.question);
     expect(screen.getByRole("button", { name: en.intake.back })).toBeDisabled();
 

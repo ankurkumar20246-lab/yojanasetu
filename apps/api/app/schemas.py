@@ -6,6 +6,8 @@ Citizen profile inputs forbid extra keys so PII fields such as
 
 from __future__ import annotations
 
+import base64
+import binascii
 from datetime import date, datetime
 from typing import Annotated, Literal
 
@@ -109,6 +111,16 @@ ScalarValue = str | int | float | bool
 
 IDENTIFIER_PATTERN = r"^[a-z0-9]+(?:[._-][a-z0-9]+)*$"
 SLUG_PATTERN = r"^[a-z0-9]+(?:-[a-z0-9]+)*$"
+CLIENT_REPORT_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+
+
+def _reject_pii_text(value: str) -> str:
+    stripped = value.strip()
+    if not stripped:
+        raise ValueError("text must not be blank")
+    if contains_pii_pattern(stripped):
+        raise ValueError("text must not contain Aadhaar, PAN, bank account, or phone numbers")
+    return stripped
 
 
 class ProfileModel(BaseModel):
@@ -334,6 +346,17 @@ class AsrRequest(BaseModel):
     audio_base64: str = Field(min_length=1, max_length=10_000_000)
     source_lang: LanguageCode
 
+    @field_validator("audio_base64")
+    @classmethod
+    def _valid_base64_audio(cls, value: str) -> str:
+        try:
+            decoded = base64.b64decode(value, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise ValueError("audio_base64 must be valid base64") from exc
+        if not decoded:
+            raise ValueError("audio_base64 must not be empty")
+        return value
+
 
 class AsrResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -349,6 +372,11 @@ class TtsRequest(BaseModel):
 
     text: str = Field(min_length=1, max_length=5000)
     target_lang: LanguageCode
+
+    @field_validator("text")
+    @classmethod
+    def _clean_text(cls, value: str) -> str:
+        return _reject_pii_text(value)
 
 
 class TtsResponse(BaseModel):
@@ -368,6 +396,11 @@ class TranslateRequest(BaseModel):
     source_lang: LanguageCode
     target_lang: LanguageCode
 
+    @field_validator("text")
+    @classmethod
+    def _clean_text(cls, value: str) -> str:
+        return _reject_pii_text(value)
+
 
 class TranslateResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -382,7 +415,9 @@ class TranslateResponse(BaseModel):
 class FeedbackCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    client_report_id: str | None = Field(default=None, max_length=100)
+    client_report_id: str | None = Field(
+        default=None, min_length=1, max_length=100, pattern=CLIENT_REPORT_ID_PATTERN
+    )
     scheme_id: str = Field(min_length=1, max_length=100, pattern=IDENTIFIER_PATTERN)
     issue_type: FeedbackIssueType
     description: str = Field(min_length=1, max_length=1000)
@@ -481,10 +516,7 @@ class QARequest(BaseModel):
     @field_validator("question")
     @classmethod
     def _non_blank_question(cls, value: str) -> str:
-        stripped = value.strip()
-        if not stripped:
-            raise ValueError("question must not be blank")
-        return stripped
+        return _reject_pii_text(value)
 
 
 class QACitationModel(BaseModel):

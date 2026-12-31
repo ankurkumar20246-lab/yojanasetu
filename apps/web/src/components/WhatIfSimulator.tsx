@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, RotateCcw, SlidersHorizontal } from "lucide-react";
-import { findSchemeById, localized } from "../lib/data";
+import { findSchemeById, localized } from "../lib/schemes";
 import { evaluateProfile } from "../lib/evaluation";
 import { formatINR } from "../lib/format";
 import {

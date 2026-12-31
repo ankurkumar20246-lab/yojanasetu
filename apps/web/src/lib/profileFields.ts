@@ -1,6 +1,15 @@
 /** Non-PII profile field registry shared by intake, results, helper, and storage. */
 
-import { isMissingValue } from "@yojanasetu/rules-engine";
+// Mirrors `isMissingValue` from @yojanasetu/rules-engine/json_logic so the
+// profile registry does not pull the whole evaluator into the entry chunk.
+function isMissingValue(value: unknown): boolean {
+  return (
+    value === null ||
+    value === undefined ||
+    value === "unknown" ||
+    value === "UNKNOWN"
+  );
+}
 
 export type ProfileValue = string | number | boolean;
 export type Profile = Readonly<Record<string, ProfileValue>>;
