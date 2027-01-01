@@ -33,7 +33,23 @@
     "familyLink": "Family",
     "helpLink": "Nearby help",
     "remindersLink": "Reminders",
-    "askLink": "Ask a question"
+    "askLink": "Ask a question",
+    "brandEnglish": "YojanaSetu",
+    "brandHindi": "योजनासेतु",
+    "brandSubtitle": "Citizen Welfare Scheme Eligibility Portal · Central & Uttar Pradesh",
+    "trustBadge": "20 Verified Schemes · Zero-PII · Works Offline",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
+  },
+  "notice": {
+    "tag": "INFO",
+    "privacy": "Your answers stay private on this device — works offline in Hindi, Tamil & English"
+  },
+  "steps": {
+    "label": "Application progress",
+    "language": "Language",
+    "household": "Household Details",
+    "schemes": "Eligible Schemes"
   },
   "onboarding": {
     "eyebrow": "Step 1 of 3",
@@ -400,7 +416,7 @@
     "home": "Home",
     "checkSchemes": "Check schemes",
     "results": "View results",
-    "note": "YojanaSetu is an independent, free tool and is not a government website.",
+    "note": "YojanaSetu is an independent, open-source citizen portal. It is not an official Government of India website and does not represent any government department.",
     "privacy": "Your answers stay on this device.",
     "offline": "Works offline after the first load.",
     "checklist": "Document checklist",
@@ -409,7 +425,15 @@
     "help": "Nearby help and safety",
     "reminders": "Deadline reminders",
     "ask": "Ask a question",
-    "admin": "Admin rules"
+    "admin": "Admin rules",
+    "quickLinksHeading": "Quick links",
+    "freshnessHeading": "Scheme information",
+    "freshnessBody": "Scheme rules, benefits, and deadlines are checked against official sources. Confirm current details and apply only on official government portals.",
+    "privacyHeading": "Privacy by design",
+    "officialPortals": "Official government portals",
+    "portalIndia": "National Portal of India",
+    "portalMyScheme": "MyScheme",
+    "portalUp": "Uttar Pradesh Government"
   },
   "sync": {
     "statusLabel": "Connection and sync status",

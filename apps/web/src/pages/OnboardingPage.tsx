@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronUp, Headphones, ShieldCheck } from "lucide-react";
+import { StepIndicator } from "../components/StepIndicator";
 import { coreLanguages, otherLanguages } from "../lib/languages";
 import { countAnsweredFields } from "../lib/profileFields";
 import { useApp } from "../state/AppContext";
@@ -20,8 +21,8 @@ export function OnboardingPage() {
 
   return (
     <div className="page onboarding-page">
+      <StepIndicator current={1} />
       <div className="page-intro">
-        <p className="eyebrow">{t("onboarding.eyebrow")}</p>
         <h1 className="page-title">
           {t(app.lowLiteracyMode ? "onboarding.titleShort" : "onboarding.title")}
         </h1>

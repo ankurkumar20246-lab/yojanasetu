@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Send } from "lucide-react";
 import { ActiveMemberPill } from "../components/ActiveMemberPill";
+import { StepIndicator } from "../components/StepIndicator";
 import { QuestionForm } from "../components/intake/QuestionForm";
 import { VoiceMicButton } from "../components/voice/VoiceMicButton";
 import {
@@ -276,8 +277,8 @@ export function IntakePage() {
   if (!currentField) {
     return (
       <div className="page intake-page">
+        <StepIndicator current={2} />
         <div className="page-intro">
-          <p className="eyebrow">{t("intake.eyebrow")}</p>
           <h1 className="page-title">{t("intake.title")}</h1>
         </div>
         <ActiveMemberPill />
@@ -296,8 +297,8 @@ export function IntakePage() {
 
   return (
     <div className="page intake-page">
+      <StepIndicator current={2} />
       <div className="page-intro">
-        <p className="eyebrow">{t("intake.eyebrow")}</p>
         <h1 className="page-title">{t("intake.title")}</h1>
       </div>
 

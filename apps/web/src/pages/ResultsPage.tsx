@@ -5,6 +5,7 @@ import type { EvaluationStatus } from "@yojanasetu/rules-engine";
 import { AlertTriangle, ArrowRight, ClipboardList, ShieldCheck } from "lucide-react";
 import { ActiveMemberPill } from "../components/ActiveMemberPill";
 import { SchemeCard } from "../components/SchemeCard";
+import { StepIndicator } from "../components/StepIndicator";
 import { ShareSheet } from "../components/share/ShareSheet";
 import { WhatIfSimulator } from "../components/WhatIfSimulator";
 import { findSchemeById } from "../lib/schemes";
@@ -64,8 +65,8 @@ export function ResultsPage() {
 
   return (
     <div className="page results-page">
+      <StepIndicator current={3} />
       <div className="page-intro">
-        <p className="eyebrow">{t("results.eyebrow")}</p>
         <h1 className="page-title">{t("results.title")}</h1>
         <p className="lede">{t("results.subtitle")}</p>
       </div>
