@@ -10,12 +10,15 @@ WORKDIR /repo
 
 ENV CI=true
 
-# Install locked dependencies first for a cache-friendly layer. Lifecycle
-# scripts are skipped here because the workspace `prepare` build runs only
-# once the rules-engine source is copied below.
+# Install locked dependencies first for a cache-friendly layer. The workspace
+# `prepare` lifecycle runs during `npm ci` even with --ignore-scripts, so copy
+# the rules-engine tsconfig and sources it needs to build alongside its
+# package.json.
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/rules-engine-ts/package.json packages/rules-engine-ts/package.json
+COPY packages/rules-engine-ts/tsconfig.json packages/rules-engine-ts/tsconfig.json
+COPY packages/rules-engine-ts/src packages/rules-engine-ts/src
 RUN npm ci --ignore-scripts
 
 COPY packages/rules-engine-ts packages/rules-engine-ts

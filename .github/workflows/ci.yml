@@ -110,7 +110,8 @@ jobs:
         run: npm --prefix packages/rules-engine-ts run build
 
       - name: Typecheck
-        run: npx --prefix apps/web tsc --noEmit
+        working-directory: apps/web
+        run: npx tsc --noEmit
 
       - name: Test with Vitest and axe
         run: npm --prefix apps/web test -- --run
